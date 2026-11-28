@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# novi push na istu granu ili PR prekida stari run, vazan je samo zadnji
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   code-checks:
     name: Code checks
@@ -37,6 +42,7 @@ jobs:
 
   android-tests:
     name: Android tests
+    needs: code-checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -62,3 +68,9 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: ./gradlew :app:connectedDebugAndroidTest
+      # izvjestaji se spremaju samo ako neki prethodni korak padne
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-test-reports
+          path: app/build/reports/
