@@ -110,4 +110,13 @@
     <string name="team_join_invalid_code">Momčad s tim kodom ne postoji. Provjeri kod.</string>
     <string name="team_join_already_member">Već si član ove momčadi.</string>
     <string name="team_join_unavailable">Pridruživanje trenutno nije moguće. Pokušaj ponovno.</string>
+    <!-- SCRUM-67: raspored treninga -->
+    <string name="training_create_title">Novi trening</string>
+    <string name="training_create_description">Odaberi datum i vrijeme početka treninga za ovu momčad.</string>
+    <string name="training_date_label">Datum treninga</string>
+    <string name="training_time_label">Vrijeme početka</string>
+    <string name="training_choose_date">Odaberi datum</string>
+    <string name="training_choose_time">Odaberi vrijeme</string>
+    <string name="training_save">Spremi trening</string>
+    <string name="training_cancel">Odustani</string>
 </resources>
