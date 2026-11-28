@@ -104,6 +104,69 @@ class CreateTrainingViewModelTest {
         viewModel.onDateChange(date)
         viewModel.onTimeChange(time)
     }
+
+    @Test fun unavailableStorageKeepsFormAndDoesNotReportSuccess() = runTest {
+        val withoutStorage = CreateTrainingViewModel(null, "seniori", { now })
+        withoutStorage.onDateChange(date)
+        withoutStorage.onTimeChange(time)
+        withoutStorage.createTraining()
+        runCurrent()
+
+        assertEquals(date, withoutStorage.uiState.value.date)
+        assertEquals(time, withoutStorage.uiState.value.time)
+        assertNotNull(withoutStorage.uiState.value.error)
+        assertFalse(withoutStorage.uiState.value.isCreated)
+        assertFalse(withoutStorage.uiState.value.isSaving)
+    }
+
+    @Test fun closingCompletedFormClearsItAndAllowsAnotherTraining() = runTest {
+        fillForm()
+        viewModel.createTraining()
+        runCurrent()
+        assertTrue(viewModel.uiState.value.isCreated)
+
+        viewModel.onScreenClosed()
+        assertNull(viewModel.uiState.value.date)
+        assertNull(viewModel.uiState.value.time)
+        assertFalse(viewModel.uiState.value.isCreated)
+
+        fillForm()
+        viewModel.createTraining()
+        runCurrent()
+        assertEquals(2, repository.calls)
+    }
+
+    @Test fun closingFormCancelsPendingSaveAndClearsItsState() = runTest {
+        repository.gate = CompletableDeferred()
+        fillForm()
+        viewModel.createTraining()
+        runCurrent()
+
+        viewModel.onScreenClosed()
+        repository.gate!!.complete(Unit)
+        runCurrent()
+
+        assertNull(viewModel.uiState.value.date)
+        assertNull(viewModel.uiState.value.time)
+        assertFalse(viewModel.uiState.value.isSaving)
+        assertFalse(viewModel.uiState.value.isCreated)
+        assertNull(repository.savedTeamId)
+    }
+
+    @Test fun choicesCannotChangeWhileSaving() = runTest {
+        repository.gate = CompletableDeferred()
+        fillForm()
+        viewModel.createTraining()
+        runCurrent()
+
+        viewModel.onDateChange(date.plusDays(1))
+        viewModel.onTimeChange(time.plusHours(1))
+        assertEquals(date, viewModel.uiState.value.date)
+        assertEquals(time, viewModel.uiState.value.time)
+
+        viewModel.onScreenClosed()
+        runCurrent()
+    }
 }
 
 private class FakeTrainingRepository : TrainingRepository {

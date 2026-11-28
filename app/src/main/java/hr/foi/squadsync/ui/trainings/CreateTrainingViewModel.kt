@@ -9,25 +9,34 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class CreateTrainingViewModel(
-    private val repository: TrainingRepository,
+    private val repository: TrainingRepository?,
     private val teamId: String,
     private val now: () -> LocalDateTime = LocalDateTime::now
 ) : ViewModel() {
     private val state = MutableStateFlow(CreateTrainingUiState())
     val uiState = state.asStateFlow()
+    private var saveJob: Job? = null
 
     fun onDateChange(date: LocalDate) {
-        if (!state.value.isSaving) state.update { it.copy(date = date, error = null) }
+        if (!state.value.isSaving && !state.value.isCreated) {
+            state.update { it.copy(date = date, error = null) }
+        }
     }
 
     fun onTimeChange(time: LocalTime) {
-        if (!state.value.isSaving) state.update { it.copy(time = time, error = null) }
+        if (!state.value.isSaving && !state.value.isCreated) {
+            state.update { it.copy(time = time, error = null) }
+        }
     }
 
     fun createTraining() {
@@ -42,18 +51,34 @@ class CreateTrainingViewModel(
             state.update { it.copy(error = trainingErrorMessage(TrainingError.INVALID_TIME)) }
             return
         }
+        val trainingRepository = repository
+        if (trainingRepository == null) {
+            state.update { it.copy(error = "Spremanje termina trenutačno nije dostupno.") }
+            return
+        }
         state.update { it.copy(isSaving = true, error = null) }
-        viewModelScope.launch {
+        saveJob = viewModelScope.launch {
             try {
-                repository.createTraining(teamId, startsAt)
+                trainingRepository.createTraining(teamId, startsAt)
+                currentCoroutineContext().ensureActive()
                 state.update { it.copy(isSaving = false, isCreated = true) }
             } catch (e: CancellationException) {
+                if (currentCoroutineContext().isActive) {
+                    state.update { it.copy(isSaving = false) }
+                }
                 throw e
             } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
                 val error = (e as? TrainingException)?.error ?: TrainingError.DATA_UNAVAILABLE
                 state.update { it.copy(isSaving = false, error = trainingErrorMessage(error)) }
             }
         }
+    }
+
+    fun onScreenClosed() {
+        saveJob?.cancel()
+        saveJob = null
+        state.value = CreateTrainingUiState()
     }
 }
 
