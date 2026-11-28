@@ -18,7 +18,8 @@ import kotlinx.coroutines.CancellationException
 fun MyCreatedTeamsScreen(
     repository: TeamRepository,
     onShowMembers: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onCreateTraining: (Team) -> Unit = {}
 ) {
     var teams by remember {
         mutableStateOf<List<Team>>(emptyList())
@@ -109,6 +110,14 @@ fun MyCreatedTeamsScreen(
                                     .testTag("show_members_${team.id}")
                             ) {
                                 Text(stringResource(R.string.teams_show_members))
+                            }
+
+                            OutlinedButton(
+                                onClick = { onCreateTraining(team) },
+                                modifier = Modifier.fillMaxWidth()
+                                    .testTag("create_training_${team.id}")
+                            ) {
+                                Text(stringResource(R.string.training_create_title))
                             }
                         }
                     }

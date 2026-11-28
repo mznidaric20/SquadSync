@@ -38,7 +38,7 @@ fun CreateTrainingScreen(
     val context = LocalContext.current
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize().testTag("create_training_form")
             .verticalScroll(rememberScrollState())
             .safeDrawingPadding()
             .padding(24.dp),
@@ -48,7 +48,8 @@ fun CreateTrainingScreen(
             stringResource(R.string.training_create_title),
             style = MaterialTheme.typography.headlineLarge
         )
-        Text(teamName, style = MaterialTheme.typography.titleLarge)
+        Text(teamName, style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.testTag("training_team_name"))
         Text(stringResource(R.string.training_create_description))
 
         Text(stringResource(R.string.training_date_label))
@@ -91,7 +92,7 @@ fun CreateTrainingScreen(
         }
 
         if (state.isSaving) {
-            CircularProgressIndicator()
+            CircularProgressIndicator(modifier = Modifier.testTag("training_saving"))
         }
         Button(
             onClick = onCreate,

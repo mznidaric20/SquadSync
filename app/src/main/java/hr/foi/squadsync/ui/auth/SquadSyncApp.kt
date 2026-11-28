@@ -15,6 +15,7 @@ import hr.foi.squadsync.domain.teams.TeamRepository
 import hr.foi.squadsync.domain.teams.CreateTeamRepository
 import hr.foi.squadsync.domain.teams.CreateTeamError
 import hr.foi.squadsync.domain.teams.CreateTeamException
+import hr.foi.squadsync.domain.trainings.TrainingRepository
 import hr.foi.squadsync.data.remote.SupabaseTeamListRepository
 import hr.foi.squadsync.ui.teams.CreateTeamScreen
 import hr.foi.squadsync.ui.teams.JoinTeamUiState
@@ -23,6 +24,7 @@ import hr.foi.squadsync.ui.teams.MyCreatedTeamsScreen
 import hr.foi.squadsync.ui.teams.TeamsRoute
 import hr.foi.squadsync.ui.teams.teamViewModelFactory
 import hr.foi.squadsync.ui.access.RoleAwareScreen
+import hr.foi.squadsync.ui.trainings.CreateTrainingRoute
 import kotlinx.coroutines.launch
 
 private enum class AuthDestination {
@@ -34,7 +36,8 @@ private enum class TeamDestination {
     HOME,
     CREATE_TEAM,
     MY_TEAMS,
-    MEMBERS
+    MEMBERS,
+    CREATE_TRAINING
 }
 
 @Composable
@@ -43,7 +46,8 @@ fun SquadSyncApp(
     teamJoinRepository: TeamJoinRepository,
     createTeamRepository: CreateTeamRepository? = null,
     teamListRepository: SupabaseTeamListRepository? = null,
-    teamRepository: TeamRepository? = null
+    teamRepository: TeamRepository? = null,
+    trainingRepository: TrainingRepository? = null
 ) {
     val factory = remember(repository) {
         authViewModelFactory(repository)
@@ -131,7 +135,8 @@ fun SquadSyncApp(
                     onAccessCodeChange = joinTeamViewModel::onAccessCodeChange,
                     onJoinTeam = joinTeamViewModel::submit,
                     createTeamRepository = createTeamRepository,
-                    teamRepository = teamListRepository ?: teamRepository
+                    teamRepository = teamListRepository ?: teamRepository,
+                    trainingRepository = trainingRepository
                 )
             }
         }
@@ -177,7 +182,8 @@ private fun AuthenticatedContent(
     onAccessCodeChange: (String) -> Unit,
     onJoinTeam: () -> Unit,
     createTeamRepository: CreateTeamRepository?,
-    teamRepository: TeamRepository?
+    teamRepository: TeamRepository?,
+    trainingRepository: TrainingRepository?
 ) {
     var teamDestination by rememberSaveable {
         mutableStateOf(TeamDestination.HOME)
@@ -185,6 +191,10 @@ private fun AuthenticatedContent(
 
     var selectedTeamId by rememberSaveable {
         mutableStateOf<String?>(null)
+    }
+
+    var selectedTeamName by rememberSaveable {
+        mutableStateOf("")
     }
 
     var formMessage by rememberSaveable {
@@ -208,7 +218,8 @@ private fun AuthenticatedContent(
         enabled = teamDestination != TeamDestination.HOME
     ) {
         if (!isSavingTeam) {
-            teamDestination = if (teamDestination == TeamDestination.MEMBERS) {
+            teamDestination = if (teamDestination == TeamDestination.MEMBERS ||
+                teamDestination == TeamDestination.CREATE_TRAINING) {
                 TeamDestination.MY_TEAMS
             } else {
                 TeamDestination.HOME
@@ -233,9 +244,26 @@ private fun AuthenticatedContent(
                     },
                     onBack = {
                         teamDestination = TeamDestination.HOME
+                    },
+                    onCreateTraining = { team ->
+                        selectedTeamId = team.id
+                        selectedTeamName = team.name
+                        teamDestination = TeamDestination.CREATE_TRAINING
                     }
                 )
             }
+        }
+
+        coach &&
+                teamDestination == TeamDestination.CREATE_TRAINING &&
+                selectedTeamId != null -> {
+            CreateTrainingRoute(
+                coachId = user.id,
+                teamId = selectedTeamId!!,
+                teamName = selectedTeamName,
+                repository = trainingRepository,
+                onBack = { teamDestination = TeamDestination.MY_TEAMS }
+            )
         }
 
         // Kreiranje momcadi - SCRUM-17
