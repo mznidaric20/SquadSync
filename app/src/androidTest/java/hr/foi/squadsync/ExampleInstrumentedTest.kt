@@ -19,7 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        // privremeno namjerno krivo, provjera da CI padne
-        assertEquals("hr.foi.wrong", appContext.packageName)
+        assertEquals("hr.foi.squadsync", appContext.packageName)
     }
 }
