@@ -119,4 +119,11 @@
     <string name="training_choose_time">Odaberi vrijeme</string>
     <string name="training_save">Spremi trening</string>
     <string name="training_cancel">Odustani</string>
+    <string name="training_schedule_title">Raspored treninga</string>
+    <string name="training_schedule_all">Svi planirani termini</string>
+    <string name="training_schedule_session">Trening</string>
+    <string name="training_schedule_empty">Ova momčad još nema planiranih treninga.</string>
+    <string name="training_schedule_empty_date">Za odabrani datum nema planiranih treninga.</string>
+    <string name="training_schedule_unavailable">Raspored treninga trenutačno nije dostupan. Pokušaj ponovno.</string>
+    <string name="training_schedule_reload">Osvježi raspored</string>
 </resources>
