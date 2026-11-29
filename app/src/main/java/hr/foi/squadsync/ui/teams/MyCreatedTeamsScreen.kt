@@ -19,7 +19,8 @@ fun MyCreatedTeamsScreen(
     repository: TeamRepository,
     onShowMembers: (String) -> Unit,
     onBack: () -> Unit,
-    onCreateTraining: (Team) -> Unit = {}
+    onCreateTraining: (Team) -> Unit = {},
+    onShowSchedule: (Team) -> Unit = {}
 ) {
     var teams by remember {
         mutableStateOf<List<Team>>(emptyList())
@@ -118,6 +119,14 @@ fun MyCreatedTeamsScreen(
                                     .testTag("create_training_${team.id}")
                             ) {
                                 Text(stringResource(R.string.training_create_title))
+                            }
+
+                            OutlinedButton(
+                                onClick = { onShowSchedule(team) },
+                                modifier = Modifier.fillMaxWidth()
+                                    .testTag("show_schedule_${team.id}")
+                            ) {
+                                Text(stringResource(R.string.training_schedule_title))
                             }
                         }
                     }

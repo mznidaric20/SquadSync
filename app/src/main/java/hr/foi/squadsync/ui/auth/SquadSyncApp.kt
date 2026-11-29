@@ -25,6 +25,7 @@ import hr.foi.squadsync.ui.teams.TeamsRoute
 import hr.foi.squadsync.ui.teams.teamViewModelFactory
 import hr.foi.squadsync.ui.access.RoleAwareScreen
 import hr.foi.squadsync.ui.trainings.CreateTrainingRoute
+import hr.foi.squadsync.ui.trainings.TrainingScheduleRoute
 import kotlinx.coroutines.launch
 
 private enum class AuthDestination {
@@ -37,7 +38,8 @@ private enum class TeamDestination {
     CREATE_TEAM,
     MY_TEAMS,
     MEMBERS,
-    CREATE_TRAINING
+    CREATE_TRAINING,
+    TRAINING_SCHEDULE
 }
 
 @Composable
@@ -197,6 +199,10 @@ private fun AuthenticatedContent(
         mutableStateOf("")
     }
 
+    var createFromSchedule by rememberSaveable {
+        mutableStateOf(false)
+    }
+
     var formMessage by rememberSaveable {
         mutableStateOf<String?>(null)
     }
@@ -218,11 +224,14 @@ private fun AuthenticatedContent(
         enabled = teamDestination != TeamDestination.HOME
     ) {
         if (!isSavingTeam) {
-            teamDestination = if (teamDestination == TeamDestination.MEMBERS ||
-                teamDestination == TeamDestination.CREATE_TRAINING) {
-                TeamDestination.MY_TEAMS
-            } else {
-                TeamDestination.HOME
+            teamDestination = when (teamDestination) {
+                TeamDestination.MEMBERS, TeamDestination.TRAINING_SCHEDULE -> TeamDestination.MY_TEAMS
+                TeamDestination.CREATE_TRAINING -> if (createFromSchedule) {
+                    TeamDestination.TRAINING_SCHEDULE
+                } else {
+                    TeamDestination.MY_TEAMS
+                }
+                else -> TeamDestination.HOME
             }
             formMessage = null
             formSuccess = null
@@ -246,9 +255,15 @@ private fun AuthenticatedContent(
                         teamDestination = TeamDestination.HOME
                     },
                     onCreateTraining = { team ->
+                        createFromSchedule = false
                         selectedTeamId = team.id
                         selectedTeamName = team.name
                         teamDestination = TeamDestination.CREATE_TRAINING
+                    },
+                    onShowSchedule = { team ->
+                        selectedTeamId = team.id
+                        selectedTeamName = team.name
+                        teamDestination = TeamDestination.TRAINING_SCHEDULE
                     }
                 )
             }
@@ -262,6 +277,28 @@ private fun AuthenticatedContent(
                 teamId = selectedTeamId!!,
                 teamName = selectedTeamName,
                 repository = trainingRepository,
+                onBack = {
+                    teamDestination = if (createFromSchedule) {
+                        TeamDestination.TRAINING_SCHEDULE
+                    } else {
+                        TeamDestination.MY_TEAMS
+                    }
+                }
+            )
+        }
+
+        coach &&
+                teamDestination == TeamDestination.TRAINING_SCHEDULE &&
+                selectedTeamId != null -> {
+            TrainingScheduleRoute(
+                coachId = user.id,
+                teamId = selectedTeamId!!,
+                teamName = selectedTeamName,
+                repository = trainingRepository,
+                onCreateTraining = {
+                    createFromSchedule = true
+                    teamDestination = TeamDestination.CREATE_TRAINING
+                },
                 onBack = { teamDestination = TeamDestination.MY_TEAMS }
             )
         }
