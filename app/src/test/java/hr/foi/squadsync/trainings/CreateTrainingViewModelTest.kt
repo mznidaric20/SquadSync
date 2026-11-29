@@ -11,9 +11,12 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -167,6 +170,31 @@ class CreateTrainingViewModelTest {
         viewModel.onScreenClosed()
         runCurrent()
     }
+
+    @Test fun lateResponseFromClosedFormDoesNotChangeTheNextFormsInputs() = runTest {
+        // Simuliramo zahtjev koji se dovrši i nakon što smo napustili obrazac.
+        repository.gate = CompletableDeferred()
+        repository.ignoreCancellation = true
+        fillForm()
+        viewModel.createTraining()
+        runCurrent()
+
+        viewModel.onScreenClosed()
+        val nextDate = date.plusDays(1)
+        val nextTime = time.plusHours(1)
+        viewModel.onDateChange(nextDate)
+        viewModel.onTimeChange(nextTime)
+
+        repository.gate!!.complete(Unit)
+        runCurrent()
+
+        assertEquals("seniori", repository.savedTeamId)
+        assertEquals(nextDate, viewModel.uiState.value.date)
+        assertEquals(nextTime, viewModel.uiState.value.time)
+        assertFalse(viewModel.uiState.value.isCreated)
+        assertFalse(viewModel.uiState.value.isSaving)
+        assertNull(viewModel.uiState.value.error)
+    }
 }
 
 private class FakeTrainingRepository : TrainingRepository {
@@ -175,10 +203,19 @@ private class FakeTrainingRepository : TrainingRepository {
     var savedStart: LocalDateTime? = null
     var error: TrainingError? = null
     var gate: CompletableDeferred<Unit>? = null
+    var ignoreCancellation = false
 
     override suspend fun createTraining(teamId: String, startsAt: LocalDateTime): Training {
         calls++
-        gate?.await()
+        if (ignoreCancellation) {
+            try {
+                withContext(NonCancellable) { gate?.await() }
+            } catch (_: CancellationException) {
+                // Samo testni izvor namjerno vraća zakašnjeli rezultat.
+            }
+        } else {
+            gate?.await()
+        }
         error?.let { throw TrainingException(it) }
         savedTeamId = teamId
         savedStart = startsAt

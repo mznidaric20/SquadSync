@@ -17,7 +17,10 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import hr.foi.squadsync.data.local.LocalTeamJoinRepository
+import hr.foi.squadsync.domain.auth.SessionState
 import hr.foi.squadsync.domain.trainings.Training
+import hr.foi.squadsync.domain.trainings.TrainingError
+import hr.foi.squadsync.domain.trainings.TrainingException
 import hr.foi.squadsync.domain.trainings.TrainingRepository
 import hr.foi.squadsync.teams.TeamStoryScenario
 import hr.foi.squadsync.ui.auth.SquadSyncApp
@@ -30,6 +33,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -123,6 +127,48 @@ class CreateTrainingScreenTest {
         compose.onNodeWithTag("create_training_form").assertDoesNotExist()
     }
 
+    @Test fun failedSaveKeepsInputsAndAllowsRetryWithoutEnteringThemAgain() {
+        repository.error = TrainingError.DATA_UNAVAILABLE
+        showApp(repository)
+        openForm(scenario.first.id)
+        chooseDateAndTime()
+        compose.onNodeWithTag("training_save").performScrollTo().performClick()
+        waitFor("training_form_error")
+
+        compose.onNodeWithText(date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy."))).assertExists()
+        compose.onNodeWithText("18:30").assertExists()
+        compose.onNodeWithTag("training_save").assertIsEnabled()
+        compose.onNodeWithTag("training_cancel").assertIsEnabled()
+        assertEquals(1, repository.calls)
+        assertNull(repository.savedTeamId)
+
+        compose.runOnIdle { repository.error = null }
+        compose.onNodeWithTag("training_save").performScrollTo().performClick()
+        waitFor("my_teams")
+
+        assertEquals(2, repository.calls)
+        assertEquals(scenario.first.id, repository.savedTeamId)
+        assertEquals(LocalDateTime.of(date, time), repository.savedStart)
+    }
+
+    @Test fun signingOutDuringSaveClosesFormAndCancelsPendingRequest() {
+        repository.gate = CompletableDeferred()
+        showApp(repository)
+        openForm(scenario.first.id)
+        chooseDateAndTime()
+        compose.onNodeWithTag("training_save").performScrollTo().performClick()
+        waitFor("training_saving")
+
+        compose.runOnIdle { scenario.auth.sessionState.value = SessionState.SignedOut }
+        waitFor("login_email")
+        compose.runOnIdle { repository.gate!!.complete(Unit) }
+
+        compose.onNodeWithTag("create_training_form").assertDoesNotExist()
+        compose.onNodeWithTag("login_email").assertExists()
+        assertEquals(1, repository.calls)
+        assertNull(repository.savedTeamId)
+    }
+
     private fun showApp(trainingRepository: TrainingRepository? = null) {
         compose.setContent {
             SquadSyncTheme(darkTheme = false) {
@@ -190,10 +236,12 @@ private class FormTestRepository : TrainingRepository {
     var calls = 0
     var savedTeamId: String? = null
     var savedStart: LocalDateTime? = null
+    var error: TrainingError? = null
 
     override suspend fun createTraining(teamId: String, startsAt: LocalDateTime): Training {
         calls++
         gate?.await()
+        error?.let { throw TrainingException(it) }
         savedTeamId = teamId
         savedStart = startsAt
         return Training("form-test-training", teamId, startsAt.atZone(ZoneId.systemDefault()).toInstant())
