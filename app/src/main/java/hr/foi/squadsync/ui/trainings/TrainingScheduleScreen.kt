@@ -127,7 +127,7 @@ fun TrainingScheduleScreen(
             }
             OutlinedButton(onClick = onBack,
                 modifier = Modifier.fillMaxWidth().testTag("schedule_back")) {
-                Text(stringResource(R.string.teams_back))
+                Text(stringResource(R.string.training_schedule_back))
             }
         }
     }

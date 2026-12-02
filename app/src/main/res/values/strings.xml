@@ -96,6 +96,8 @@
     <string name="access_create_team_info">Trener može stvarati momčadi koje vodi.</string>
     <string name="access_view_teams">Pregled vlastitih momčadi</string>
     <string name="access_view_teams_info">Pregledaj momčadi kojima upravljaš i otvori njihove članove gumbom Prikaži članove.</string>
+    <string name="access_training_schedule">Izrada rasporeda treninga</string>
+    <string name="access_training_schedule_info">Odaberi momčad, pregledaj raspored i dodaj novi termin treninga.</string>
     <string name="access_join_team">Pridruživanje momčadi</string>
     <string name="access_join_team_info">Sportaš se može pridružiti momčadi pristupnim kodom.</string>
     <string name="access_view_memberships">Pregled vlastitih članstava</string>
@@ -111,6 +113,8 @@
     <string name="team_join_already_member">Već si član ove momčadi.</string>
     <string name="team_join_unavailable">Pridruživanje trenutno nije moguće. Pokušaj ponovno.</string>
     <!-- SCRUM-67: raspored treninga -->
+    <string name="training_select_team">Odaberi momčad</string>
+    <string name="training_select_team_info">Odaberi momčad za pregled i izradu rasporeda treninga.</string>
     <string name="training_create_title">Novi trening</string>
     <string name="training_create_description">Odaberi datum i vrijeme početka treninga za ovu momčad.</string>
     <string name="training_date_label">Datum treninga</string>
@@ -126,4 +130,5 @@
     <string name="training_schedule_empty_date">Za odabrani datum nema planiranih treninga.</string>
     <string name="training_schedule_unavailable">Raspored treninga trenutačno nije dostupan. Pokušaj ponovno.</string>
     <string name="training_schedule_reload">Osvježi raspored</string>
+    <string name="training_schedule_back">Natrag</string>
 </resources>

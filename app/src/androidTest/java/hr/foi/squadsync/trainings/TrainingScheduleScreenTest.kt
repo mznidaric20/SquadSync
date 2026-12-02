@@ -52,7 +52,7 @@ class TrainingScheduleScreenTest {
         waitFor("scheduled_first")
         compose.onNodeWithTag("schedule_team_name").assertTextEquals(scenario.first.name)
         compose.onNodeWithTag("scheduled_other").assertDoesNotExist()
-        captureSchedule()
+        captureScreen()
         clickSchedule("schedule_back")
 
         waitFor("show_schedule_${scenario.second.id}")
@@ -151,6 +151,61 @@ class TrainingScheduleScreenTest {
         compose.onNodeWithTag("scheduled_first").assertDoesNotExist()
     }
 
+    @Test fun roleOverviewOpensSelectedTeamScheduleAndReturnsThroughButtons() {
+        showApp()
+        compose.onNodeWithText("Moja uloga").performClick()
+        compose.onNodeWithText("Izrada rasporeda treninga").assertIsDisplayed()
+        captureScreen("coach-role-overview.png")
+        compose.onNodeWithText("Izrada rasporeda treninga").performClick()
+        waitFor("show_schedule_${scenario.first.id}")
+        compose.onNodeWithTag("schedule_team_selection").assertExists()
+        compose.onNodeWithTag("show_members_${scenario.first.id}").assertDoesNotExist()
+        compose.onNodeWithTag("create_training_${scenario.first.id}").assertDoesNotExist()
+        compose.onNodeWithTag("show_schedule_${scenario.foreign.id}").assertDoesNotExist()
+
+        compose.onNodeWithTag("show_schedule_${scenario.first.id}").performScrollTo().performClick()
+        waitFor("schedule_empty")
+        compose.onNodeWithTag("schedule_team_name").assertTextEquals(scenario.first.name)
+        clickSchedule("schedule_create")
+        waitFor("create_training_form")
+        compose.onNodeWithTag("training_team_name").assertTextEquals(scenario.first.name)
+        compose.onNodeWithTag("training_cancel").performScrollTo().performClick()
+        waitFor("schedule_empty")
+        clickSchedule("schedule_back")
+        waitFor("schedule_team_selection")
+        compose.onNodeWithText("Natrag").performScrollTo().performClick()
+        compose.onNodeWithText("Izrada rasporeda treninga").assertIsDisplayed()
+    }
+
+    @Test fun systemBackRestoresScheduleThenTeamSelectionThenRoleOverview() {
+        showApp()
+        compose.onNodeWithText("Moja uloga").performClick()
+        compose.onNodeWithText("Izrada rasporeda treninga").performClick()
+        waitFor("show_schedule_${scenario.second.id}")
+        compose.onNodeWithTag("show_schedule_${scenario.second.id}").performScrollTo().performClick()
+        waitFor("schedule_empty")
+        compose.onNodeWithTag("schedule_team_name").assertTextEquals(scenario.second.name)
+        clickSchedule("schedule_create")
+        waitFor("create_training_form")
+
+        pressBack()
+        waitFor("training_schedule")
+        pressBack()
+        waitFor("schedule_team_selection")
+        pressBack()
+        compose.onNodeWithText("Izrada rasporeda treninga").assertIsDisplayed()
+    }
+
+    @Test fun athleteRoleOverviewDoesNotOfferTrainingSchedule() {
+        scenario.auth.signInAs(scenario.athleteUser)
+        showApp()
+        compose.onNodeWithText("Moja uloga").performClick()
+        compose.onNodeWithText("Funkcionalnosti sportaša").assertIsDisplayed()
+        compose.onNodeWithText("Izrada rasporeda treninga").assertDoesNotExist()
+        compose.onNodeWithTag("schedule_team_selection").assertDoesNotExist()
+        compose.onNodeWithTag("training_schedule").assertDoesNotExist()
+    }
+
     private fun showApp(source: TrainingRepository? = repository) {
         compose.setContent {
             SquadSyncTheme(darkTheme = false) {
@@ -196,13 +251,13 @@ class TrainingScheduleScreenTest {
         }
     }
 
-    private fun captureSchedule() {
+    private fun captureScreen(fileName: String = "training-schedule.png") {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val outputPath = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")
         val directory = outputPath?.let(::File)
             ?: File(context.getExternalFilesDir(null), "training-schedule-evidence")
         check(directory.exists() || directory.mkdirs())
-        File(directory, "training-schedule.png").outputStream().use {
+        File(directory, fileName).outputStream().use {
             check(compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it))
         }
     }

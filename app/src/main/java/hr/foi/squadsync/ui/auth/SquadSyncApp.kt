@@ -39,7 +39,8 @@ private enum class TeamDestination {
     MY_TEAMS,
     MEMBERS,
     CREATE_TRAINING,
-    TRAINING_SCHEDULE
+    TRAINING_SCHEDULE,
+    SELECT_SCHEDULE_TEAM
 }
 
 @Composable
@@ -203,6 +204,10 @@ private fun AuthenticatedContent(
         mutableStateOf(false)
     }
 
+    var scheduleFromRole by rememberSaveable {
+        mutableStateOf(false)
+    }
+
     var formMessage by rememberSaveable {
         mutableStateOf<String?>(null)
     }
@@ -225,7 +230,12 @@ private fun AuthenticatedContent(
     ) {
         if (!isSavingTeam) {
             teamDestination = when (teamDestination) {
-                TeamDestination.MEMBERS, TeamDestination.TRAINING_SCHEDULE -> TeamDestination.MY_TEAMS
+                TeamDestination.MEMBERS -> TeamDestination.MY_TEAMS
+                TeamDestination.TRAINING_SCHEDULE -> if (scheduleFromRole) {
+                    TeamDestination.SELECT_SCHEDULE_TEAM
+                } else {
+                    TeamDestination.MY_TEAMS
+                }
                 TeamDestination.CREATE_TRAINING -> if (createFromSchedule) {
                     TeamDestination.TRAINING_SCHEDULE
                 } else {
@@ -241,12 +251,17 @@ private fun AuthenticatedContent(
     when {
 
         coach &&
-                teamDestination == TeamDestination.MY_TEAMS &&
+                (teamDestination == TeamDestination.MY_TEAMS ||
+                        teamDestination == TeamDestination.SELECT_SCHEDULE_TEAM) &&
                 teamRepository != null -> {
 
-            saveableStateHolder.SaveableStateProvider(key = "my_teams") {
+            val selectingForSchedule = teamDestination == TeamDestination.SELECT_SCHEDULE_TEAM
+            saveableStateHolder.SaveableStateProvider(
+                key = if (selectingForSchedule) "schedule_teams" else "my_teams"
+            ) {
                 MyCreatedTeamsScreen(
                     repository = teamRepository,
+                    selectForSchedule = selectingForSchedule,
                     onShowMembers = { teamId ->
                         selectedTeamId = teamId
                         teamDestination = TeamDestination.MEMBERS
@@ -261,6 +276,7 @@ private fun AuthenticatedContent(
                         teamDestination = TeamDestination.CREATE_TRAINING
                     },
                     onShowSchedule = { team ->
+                        scheduleFromRole = selectingForSchedule
                         selectedTeamId = team.id
                         selectedTeamName = team.name
                         teamDestination = TeamDestination.TRAINING_SCHEDULE
@@ -299,7 +315,13 @@ private fun AuthenticatedContent(
                     createFromSchedule = true
                     teamDestination = TeamDestination.CREATE_TRAINING
                 },
-                onBack = { teamDestination = TeamDestination.MY_TEAMS }
+                onBack = {
+                    teamDestination = if (scheduleFromRole) {
+                        TeamDestination.SELECT_SCHEDULE_TEAM
+                    } else {
+                        TeamDestination.MY_TEAMS
+                    }
+                }
             )
         }
 
@@ -415,6 +437,12 @@ private fun AuthenticatedContent(
                     onMyTeamsClick = {
                         if (coach && teamRepository != null) {
                             teamDestination = TeamDestination.MY_TEAMS
+                        }
+                    },
+
+                    onTrainingScheduleClick = {
+                        if (coach && teamRepository != null) {
+                            teamDestination = TeamDestination.SELECT_SCHEDULE_TEAM
                         }
                     }
                 )
