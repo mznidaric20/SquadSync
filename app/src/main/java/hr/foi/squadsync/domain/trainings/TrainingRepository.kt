@@ -1,0 +1,19 @@
+package hr.foi.squadsync.domain.trainings
+
+import java.time.Instant
+import java.time.LocalDateTime
+
+data class Training(
+    val id: String,
+    val teamId: String,
+    val startsAt: Instant
+)
+
+interface TrainingRepository {
+    suspend fun createTraining(teamId: String, startsAt: LocalDateTime): Training
+    suspend fun getTrainings(teamId: String): List<Training>
+}
+
+enum class TrainingError { SESSION_REQUIRED, ACCESS_DENIED, INVALID_TIME, DATA_UNAVAILABLE }
+
+class TrainingException(val error: TrainingError, cause: Throwable? = null) : Exception(error.name, cause)

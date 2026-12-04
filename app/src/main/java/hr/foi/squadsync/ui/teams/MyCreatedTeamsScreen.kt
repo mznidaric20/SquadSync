@@ -18,7 +18,10 @@ import kotlinx.coroutines.CancellationException
 fun MyCreatedTeamsScreen(
     repository: TeamRepository,
     onShowMembers: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onCreateTraining: (Team) -> Unit = {},
+    onShowSchedule: (Team) -> Unit = {},
+    selectForSchedule: Boolean = false
 ) {
     var teams by remember {
         mutableStateOf<List<Team>>(emptyList())
@@ -48,16 +51,20 @@ fun MyCreatedTeamsScreen(
             .verticalScroll(rememberScrollState())
             .safeDrawingPadding()
             .padding(24.dp)
-            .testTag("my_teams"),
+            .testTag(if (selectForSchedule) "schedule_team_selection" else "my_teams"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Moje momčadi",
+            text = if (selectForSchedule) stringResource(R.string.training_select_team) else "Moje momčadi",
             style = MaterialTheme.typography.headlineLarge
         )
 
         Text(
-            text = "Popis momčadi koje si kreirao.",
+            text = if (selectForSchedule) {
+                stringResource(R.string.training_select_team_info)
+            } else {
+                "Popis momčadi koje si kreirao."
+            },
             style = MaterialTheme.typography.bodyMedium
         )
 
@@ -103,12 +110,30 @@ fun MyCreatedTeamsScreen(
                                 )
                             }
 
+                            if (!selectForSchedule) {
+                                OutlinedButton(
+                                    onClick = { onShowMembers(team.id) },
+                                    modifier = Modifier.fillMaxWidth()
+                                        .testTag("show_members_${team.id}")
+                                ) {
+                                    Text(stringResource(R.string.teams_show_members))
+                                }
+
+                                OutlinedButton(
+                                    onClick = { onCreateTraining(team) },
+                                    modifier = Modifier.fillMaxWidth()
+                                        .testTag("create_training_${team.id}")
+                                ) {
+                                    Text(stringResource(R.string.training_create_title))
+                                }
+                            }
+
                             OutlinedButton(
-                                onClick = { onShowMembers(team.id) },
+                                onClick = { onShowSchedule(team) },
                                 modifier = Modifier.fillMaxWidth()
-                                    .testTag("show_members_${team.id}")
+                                    .testTag("show_schedule_${team.id}")
                             ) {
-                                Text(stringResource(R.string.teams_show_members))
+                                Text(stringResource(R.string.training_schedule_title))
                             }
                         }
                     }

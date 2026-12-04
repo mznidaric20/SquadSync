@@ -53,10 +53,10 @@ private data class AccessEntry(
 )
 
 // Prikazujemo samo mogucnosti koje odgovaraju ulozi iz prijavljene sesije.
-// Ekrani za upravljanje momcadima nisu dio SCRUM-42; spajaju se kroz druge zadatke.
 private val accessEntries = listOf(
     AccessEntry(AccessAction.CREATE_TEAM, R.string.access_create_team, R.string.access_create_team_info),
     AccessEntry(AccessAction.VIEW_OWN_TEAMS, R.string.access_view_teams, R.string.access_view_teams_info),
+    AccessEntry(AccessAction.MANAGE_TRAINING_SCHEDULE, R.string.access_training_schedule, R.string.access_training_schedule_info),
     AccessEntry(AccessAction.JOIN_TEAM, R.string.access_join_team, R.string.access_join_team_info),
     AccessEntry(AccessAction.VIEW_OWN_MEMBERSHIPS, R.string.access_view_memberships, R.string.access_view_memberships_info)
 )
@@ -71,7 +71,8 @@ fun RoleAwareScreen(
     onAccessCodeChange: (String) -> Unit,
     onJoinTeam: () -> Unit,
     onCreateTeamClick: () -> Unit = {},
-    onMyTeamsClick: () -> Unit = {}
+    onMyTeamsClick: () -> Unit = {},
+    onTrainingScheduleClick: () -> Unit = {}
 )
  {
     var tab by rememberSaveable(user.id) { mutableStateOf(RoleTab.PROFILE) }
@@ -113,7 +114,8 @@ fun RoleAwareScreen(
                 RoleTab.ROLE_OVERVIEW -> RoleOverviewScreen(
                     user = user,
                     onCreateTeamClick = onCreateTeamClick,
-                    onMyTeamsClick = onMyTeamsClick
+                    onMyTeamsClick = onMyTeamsClick,
+                    onTrainingScheduleClick = onTrainingScheduleClick
                 )
             }
         }
@@ -121,7 +123,12 @@ fun RoleAwareScreen(
 }
 
 @Composable
-private fun RoleOverviewScreen(user: UserProfile, onCreateTeamClick: () -> Unit, onMyTeamsClick: () -> Unit) {
+private fun RoleOverviewScreen(
+    user: UserProfile,
+    onCreateTeamClick: () -> Unit,
+    onMyTeamsClick: () -> Unit,
+    onTrainingScheduleClick: () -> Unit
+) {
     val title = if (user.role == UserRole.COACH) R.string.access_role_coach else R.string.access_role_athlete
     val entries = accessEntries.filter { RoleAccessPolicy.canAccess(user.role, it.action) }
 
@@ -145,11 +152,13 @@ private fun RoleOverviewScreen(user: UserProfile, onCreateTeamClick: () -> Unit,
                     .fillMaxWidth()
                     .clickable(
                         enabled = item.action == AccessAction.CREATE_TEAM ||
-                                item.action == AccessAction.VIEW_OWN_TEAMS
+                                item.action == AccessAction.VIEW_OWN_TEAMS ||
+                                item.action == AccessAction.MANAGE_TRAINING_SCHEDULE
                     ) {
                         when (item.action) {
                             AccessAction.CREATE_TEAM -> onCreateTeamClick()
                             AccessAction.VIEW_OWN_TEAMS -> onMyTeamsClick()
+                            AccessAction.MANAGE_TRAINING_SCHEDULE -> onTrainingScheduleClick()
                             else -> Unit
                         }
                     },
