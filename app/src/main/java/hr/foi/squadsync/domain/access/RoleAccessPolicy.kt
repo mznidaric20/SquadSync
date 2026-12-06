@@ -9,7 +9,8 @@ enum class AccessAction {
     VIEW_OWN_TEAMS,
     VIEW_MEMBERS_OF_OWN_TEAMS,
     JOIN_TEAM,
-    VIEW_OWN_MEMBERSHIPS
+    VIEW_OWN_MEMBERSHIPS,
+    GIVE_CONSENT
 }
 
 object RoleAccessPolicy {
@@ -23,7 +24,8 @@ object RoleAccessPolicy {
     private val athleteActions = setOf(
         AccessAction.VIEW_OWN_PROFILE,
         AccessAction.JOIN_TEAM,
-        AccessAction.VIEW_OWN_MEMBERSHIPS
+        AccessAction.VIEW_OWN_MEMBERSHIPS,
+        AccessAction.GIVE_CONSENT
     )
 
     fun canAccess(role: UserRole, action: AccessAction): Boolean {
