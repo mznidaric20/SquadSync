@@ -37,6 +37,10 @@ class SupabaseConsentRepository(private val client: SupabaseClient) : ConsentRep
         return saveConsent(isGiven = true)
     }
 
+    override suspend fun withdrawConsent(): Consent {
+        return saveConsent(isGiven = false)
+    }
+
     // Davanje i povlacenje su oboje novi red u tablici, razlikuju se samo po stupcu dana.
     private suspend fun saveConsent(isGiven: Boolean): Consent {
         val userId = currentUserId()
