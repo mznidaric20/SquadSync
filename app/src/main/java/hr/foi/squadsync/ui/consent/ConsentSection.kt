@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,7 +26,8 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun ConsentSection(
     state: ConsentUiState,
-    onGiveConsentClick: () -> Unit
+    onGiveConsentClick: () -> Unit,
+    onWithdrawConsentClick: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.consent_title), style = MaterialTheme.typography.titleMedium)
@@ -41,6 +43,14 @@ fun ConsentSection(
                 stringResource(R.string.consent_given, formatConsentTime(consent.time)),
                 color = MaterialTheme.colorScheme.primary
             )
+            // Obrubljeni gumb da se povlacenje ne klikne slucajno
+            OutlinedButton(onClick = onWithdrawConsentClick, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) {
+                if (state.isLoading) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Text(stringResource(R.string.consent_withdraw_button))
+                }
+            }
         } else {
             // Povucena privola: prikazujemo kada je povucena, a sportas je moze ponovno dati.
             if (consent != null) {
@@ -83,7 +93,7 @@ private fun formatConsentTime(time: String): String {
 private fun ConsentSectionPreview() {
     SquadSyncTheme(darkTheme = false) {
         Column(Modifier.padding(24.dp)) {
-            ConsentSection(ConsentUiState(), {})
+            ConsentSection(ConsentUiState(), {}, {})
         }
     }
 }
@@ -93,7 +103,7 @@ private fun ConsentSectionPreview() {
 private fun ConsentSectionGivenPreview() {
     SquadSyncTheme(darkTheme = false) {
         Column(Modifier.padding(24.dp)) {
-            ConsentSection(ConsentUiState(consent = Consent(isGiven = true, time = "2026-12-06T10:00:00+00:00")), {})
+            ConsentSection(ConsentUiState(consent = Consent(isGiven = true, time = "2026-12-06T10:00:00+00:00")), {}, {})
         }
     }
 }
@@ -103,7 +113,7 @@ private fun ConsentSectionGivenPreview() {
 private fun ConsentSectionWithdrawnPreview() {
     SquadSyncTheme(darkTheme = false) {
         Column(Modifier.padding(24.dp)) {
-            ConsentSection(ConsentUiState(consent = Consent(isGiven = false, time = "2026-12-06T12:00:00+00:00")), {})
+            ConsentSection(ConsentUiState(consent = Consent(isGiven = false, time = "2026-12-06T12:00:00+00:00")), {}, {})
         }
     }
 }

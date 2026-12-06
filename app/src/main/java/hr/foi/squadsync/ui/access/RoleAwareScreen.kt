@@ -73,6 +73,7 @@ fun RoleAwareScreen(
     onJoinTeam: () -> Unit,
     consentState: ConsentUiState,
     onGiveConsent: () -> Unit,
+    onWithdrawConsent: () -> Unit,
     onCreateTeamClick: () -> Unit = {},
     onMyTeamsClick: () -> Unit = {}
 )
@@ -112,6 +113,7 @@ fun RoleAwareScreen(
                     onJoinTeam = onJoinTeam,
                     consentState = consentState,
                     onGiveConsent = onGiveConsent,
+                    onWithdrawConsent = onWithdrawConsent,
                     onCreateTeamClick = onCreateTeamClick,
                     onMyTeamsClick = onMyTeamsClick
                 )
