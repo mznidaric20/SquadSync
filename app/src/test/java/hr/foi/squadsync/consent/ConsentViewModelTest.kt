@@ -21,6 +21,7 @@ private class FakeConsentRepository : ConsentRepository {
     var latestConsent: Consent? = null
     var error: ConsentError? = null
     var giveCalls = 0
+    var withdrawCalls = 0
 
     override suspend fun getLatestConsent(): Consent? {
         val currentError = error
@@ -42,6 +43,7 @@ private class FakeConsentRepository : ConsentRepository {
     }
 
     override suspend fun withdrawConsent(): Consent {
+        withdrawCalls++
         val currentError = error
         if (currentError != null) {
             throw ConsentException(currentError)
@@ -125,5 +127,46 @@ class ConsentViewModelTest {
         runCurrent()
 
         assertEquals(1, repository.giveCalls)
+    }
+
+    @Test
+    fun givenGivenConsent_whenConsentWithdrawn_thenWithdrawnConsentShown() = runTest {
+        repository.latestConsent = Consent(isGiven = true, time = "2026-12-06T10:00:00+00:00")
+        val viewModel = ConsentViewModel(repository)
+        viewModel.loadConsent()
+        runCurrent()
+
+        viewModel.withdrawConsent()
+        runCurrent()
+
+        assertFalse(viewModel.uiState.value.consent!!.isGiven)
+        assertEquals("2026-12-06T12:00:00+00:00", viewModel.uiState.value.consent!!.time)
+        assertFalse(viewModel.uiState.value.isLoading)
+    }
+
+    @Test
+    fun givenServiceUnavailable_whenConsentWithdrawn_thenErrorShownAndConsentStaysGiven() = runTest {
+        repository.latestConsent = Consent(isGiven = true, time = "2026-12-06T10:00:00+00:00")
+        val viewModel = ConsentViewModel(repository)
+        viewModel.loadConsent()
+        runCurrent()
+        repository.error = ConsentError.SERVICE_UNAVAILABLE
+
+        viewModel.withdrawConsent()
+        runCurrent()
+
+        assertEquals(ConsentError.SERVICE_UNAVAILABLE, viewModel.uiState.value.error)
+        assertTrue(viewModel.uiState.value.consent!!.isGiven)
+    }
+
+    @Test
+    fun givenWithdrawingInProgress_whenConsentWithdrawnAgain_thenSavedOnlyOnce() = runTest {
+        val viewModel = ConsentViewModel(repository)
+
+        viewModel.withdrawConsent()
+        viewModel.withdrawConsent()
+        runCurrent()
+
+        assertEquals(1, repository.withdrawCalls)
     }
 }

@@ -35,13 +35,25 @@ class ConsentViewModel(private val repository: ConsentRepository) : ViewModel() 
     }
 
     fun giveConsent() {
+        saveConsent(isGiven = true)
+    }
+
+    fun withdrawConsent() {
+        saveConsent(isGiven = false)
+    }
+
+    private fun saveConsent(isGiven: Boolean) {
         // Dvostruki klik ne smije spremiti dva reda u bazu.
         if (_uiState.value.isLoading) return
 
         _uiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
             try {
-                val consent = repository.giveConsent()
+                val consent = if (isGiven) {
+                    repository.giveConsent()
+                } else {
+                    repository.withdrawConsent()
+                }
                 _uiState.update { it.copy(isLoading = false, consent = consent) }
             } catch (exception: ConsentException) {
                 _uiState.update { it.copy(isLoading = false, error = exception.error) }
