@@ -41,6 +41,7 @@ import hr.foi.squadsync.domain.auth.UserRole
 import hr.foi.squadsync.ui.auth.AuthIcon
 import hr.foi.squadsync.ui.auth.SessionScreen
 import hr.foi.squadsync.ui.auth.SessionUiState
+import hr.foi.squadsync.ui.consent.ConsentUiState
 import hr.foi.squadsync.ui.teams.JoinTeamUiState
 import androidx.compose.foundation.clickable
 
@@ -70,6 +71,8 @@ fun RoleAwareScreen(
     joinTeamState: JoinTeamUiState,
     onAccessCodeChange: (String) -> Unit,
     onJoinTeam: () -> Unit,
+    consentState: ConsentUiState,
+    onGiveConsent: () -> Unit,
     onCreateTeamClick: () -> Unit = {},
     onMyTeamsClick: () -> Unit = {}
 )
@@ -107,6 +110,8 @@ fun RoleAwareScreen(
                     joinTeamState = joinTeamState,
                     onAccessCodeChange = onAccessCodeChange,
                     onJoinTeam = onJoinTeam,
+                    consentState = consentState,
+                    onGiveConsent = onGiveConsent,
                     onCreateTeamClick = onCreateTeamClick,
                     onMyTeamsClick = onMyTeamsClick
                 )

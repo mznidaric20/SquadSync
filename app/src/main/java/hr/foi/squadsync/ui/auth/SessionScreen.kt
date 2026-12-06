@@ -23,6 +23,8 @@ import hr.foi.squadsync.domain.access.RoleAccessPolicy
 import hr.foi.squadsync.domain.auth.AuthError
 import hr.foi.squadsync.domain.auth.UserProfile
 import hr.foi.squadsync.domain.auth.UserRole
+import hr.foi.squadsync.ui.consent.ConsentSection
+import hr.foi.squadsync.ui.consent.ConsentUiState
 import hr.foi.squadsync.ui.teams.JoinTeamSection
 import hr.foi.squadsync.ui.teams.JoinTeamUiState
 import hr.foi.squadsync.ui.theme.SquadCyan
@@ -38,6 +40,8 @@ fun SessionScreen(
     joinTeamState: JoinTeamUiState,
     onAccessCodeChange: (String) -> Unit,
     onJoinTeam: () -> Unit,
+    consentState: ConsentUiState,
+    onGiveConsent: () -> Unit,
     onCreateTeamClick: () -> Unit = {},
     onMyTeamsClick: () -> Unit = {}
 ) {
@@ -172,6 +176,12 @@ fun SessionScreen(
                 if (RoleAccessPolicy.canAccess(user.role, AccessAction.JOIN_TEAM)) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     JoinTeamSection(joinTeamState, onAccessCodeChange, onJoinTeam)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
+
+                // Privolu daje samo sportas (RoleAccessPolicy).
+                if (RoleAccessPolicy.canAccess(user.role, AccessAction.GIVE_CONSENT)) {
+                    ConsentSection(consentState, onGiveConsent)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
 
@@ -343,6 +353,8 @@ private fun SessionPreview() {
             {},
             JoinTeamUiState(),
             {},
+            {},
+            ConsentUiState(),
             {}
         )
     }

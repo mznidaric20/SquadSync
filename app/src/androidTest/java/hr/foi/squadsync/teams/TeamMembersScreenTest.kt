@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.platform.app.InstrumentationRegistry
 import hr.foi.squadsync.R
+import hr.foi.squadsync.data.local.LocalConsentRepository
 import hr.foi.squadsync.data.local.LocalTeamJoinRepository
 import hr.foi.squadsync.domain.auth.SessionState
 import hr.foi.squadsync.ui.auth.SquadSyncApp
@@ -180,6 +181,7 @@ class TeamMembersScreenTest {
                 SquadSyncApp(
                     repository = scenario.auth,
                     teamJoinRepository = LocalTeamJoinRepository(),
+                    consentRepository = LocalConsentRepository(),
                     teamRepository = scenario.repository
                 )
             }
