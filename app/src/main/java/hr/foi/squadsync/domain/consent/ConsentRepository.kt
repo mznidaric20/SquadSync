@@ -12,6 +12,9 @@ interface ConsentRepository {
 
     // Sprema da je prijavljeni sportas dao privolu i vraca spremljeni zapis.
     suspend fun giveConsent(): Consent
+
+    // Sprema da je prijavljeni sportas povukao privolu i vraca spremljeni zapis.
+    suspend fun withdrawConsent(): Consent
 }
 
 enum class ConsentError {

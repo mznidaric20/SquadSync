@@ -40,6 +40,16 @@ private class FakeConsentRepository : ConsentRepository {
         latestConsent = consent
         return consent
     }
+
+    override suspend fun withdrawConsent(): Consent {
+        val currentError = error
+        if (currentError != null) {
+            throw ConsentException(currentError)
+        }
+        val consent = Consent(isGiven = false, time = "2026-12-06T12:00:00+00:00")
+        latestConsent = consent
+        return consent
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

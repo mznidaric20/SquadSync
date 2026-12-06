@@ -34,10 +34,15 @@ class SupabaseConsentRepository(private val client: SupabaseClient) : ConsentRep
     }
 
     override suspend fun giveConsent(): Consent {
+        return saveConsent(isGiven = true)
+    }
+
+    // Davanje i povlacenje su oboje novi red u tablici, razlikuju se samo po stupcu dana.
+    private suspend fun saveConsent(isGiven: Boolean): Consent {
         val userId = currentUserId()
         try {
             val savedRow = client.from("privole")
-                .insert(NovaPrivolaRow(sportas_id = userId, dana = true)) {
+                .insert(NovaPrivolaRow(sportas_id = userId, dana = isGiven)) {
                     select()
                 }
                 .decodeSingle<PrivolaRow>()

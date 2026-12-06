@@ -16,4 +16,8 @@ class LocalConsentRepository : ConsentRepository {
     override suspend fun giveConsent(): Consent {
         throw ConsentException(ConsentError.SERVICE_UNAVAILABLE)
     }
+
+    override suspend fun withdrawConsent(): Consent {
+        throw ConsentException(ConsentError.SERVICE_UNAVAILABLE)
+    }
 }

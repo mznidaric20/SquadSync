@@ -36,4 +36,18 @@ class LocalConsentRepositoryTest {
 
         assertEquals(ConsentError.SERVICE_UNAVAILABLE, error)
     }
+
+    @Test
+    fun givenLocalRepository_whenWithdrawingConsent_thenServiceUnavailableError() = runTest {
+        val repository = LocalConsentRepository()
+        var error: ConsentError? = null
+
+        try {
+            repository.withdrawConsent()
+        } catch (exception: ConsentException) {
+            error = exception.error
+        }
+
+        assertEquals(ConsentError.SERVICE_UNAVAILABLE, error)
+    }
 }
