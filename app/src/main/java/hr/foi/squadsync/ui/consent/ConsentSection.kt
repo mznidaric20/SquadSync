@@ -42,6 +42,13 @@ fun ConsentSection(
                 color = MaterialTheme.colorScheme.primary
             )
         } else {
+            // Povucena privola: prikazujemo kada je povucena, a sportas je moze ponovno dati.
+            if (consent != null) {
+                Text(
+                    stringResource(R.string.consent_withdrawn, formatConsentTime(consent.time)),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Button(onClick = onGiveConsentClick, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) {
                 if (state.isLoading) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -87,6 +94,16 @@ private fun ConsentSectionGivenPreview() {
     SquadSyncTheme(darkTheme = false) {
         Column(Modifier.padding(24.dp)) {
             ConsentSection(ConsentUiState(consent = Consent(isGiven = true, time = "2026-12-06T10:00:00+00:00")), {})
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 390)
+@Composable
+private fun ConsentSectionWithdrawnPreview() {
+    SquadSyncTheme(darkTheme = false) {
+        Column(Modifier.padding(24.dp)) {
+            ConsentSection(ConsentUiState(consent = Consent(isGiven = false, time = "2026-12-06T12:00:00+00:00")), {})
         }
     }
 }
