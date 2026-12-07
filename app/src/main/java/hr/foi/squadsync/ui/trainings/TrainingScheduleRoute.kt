@@ -10,6 +10,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import hr.foi.squadsync.domain.trainings.TrainingRepository
+import hr.foi.squadsync.domain.trainings.Training
 
 @Composable
 fun TrainingScheduleRoute(
@@ -18,7 +19,8 @@ fun TrainingScheduleRoute(
     teamName: String,
     repository: TrainingRepository?,
     onCreateTraining: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onAssignTraining: ((Training) -> Unit)? = null
 ) {
     val factory = remember(repository, teamId) {
         viewModelFactory {
@@ -41,6 +43,7 @@ fun TrainingScheduleRoute(
         onSelectDate = viewModel::selectDate,
         onReload = viewModel::refresh,
         onCreateTraining = onCreateTraining,
-        onBack = onBack
+        onBack = onBack,
+        onAssignTraining = onAssignTraining
     )
 }

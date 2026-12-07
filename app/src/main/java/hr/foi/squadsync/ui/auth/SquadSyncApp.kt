@@ -27,6 +27,10 @@ import hr.foi.squadsync.ui.access.RoleAwareScreen
 import hr.foi.squadsync.ui.trainings.CreateTrainingRoute
 import hr.foi.squadsync.ui.trainings.TrainingScheduleRoute
 import kotlinx.coroutines.launch
+import hr.foi.squadsync.domain.trainings.TrainingAssignmentRepository
+import hr.foi.squadsync.ui.trainings.AssignTrainingRoute
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 private enum class AuthDestination {
     LOGIN,
@@ -40,7 +44,8 @@ private enum class TeamDestination {
     MEMBERS,
     CREATE_TRAINING,
     TRAINING_SCHEDULE,
-    SELECT_SCHEDULE_TEAM
+    SELECT_SCHEDULE_TEAM,
+    ASSIGN_TRAINING
 }
 
 @Composable
@@ -50,7 +55,8 @@ fun SquadSyncApp(
     createTeamRepository: CreateTeamRepository? = null,
     teamListRepository: SupabaseTeamListRepository? = null,
     teamRepository: TeamRepository? = null,
-    trainingRepository: TrainingRepository? = null
+    trainingRepository: TrainingRepository? = null,
+    trainingAssignmentRepository: TrainingAssignmentRepository? = null
 ) {
     val factory = remember(repository) {
         authViewModelFactory(repository)
@@ -139,7 +145,8 @@ fun SquadSyncApp(
                     onJoinTeam = joinTeamViewModel::submit,
                     createTeamRepository = createTeamRepository,
                     teamRepository = teamListRepository ?: teamRepository,
-                    trainingRepository = trainingRepository
+                    trainingRepository = trainingRepository,
+                    trainingAssignmentRepository = trainingAssignmentRepository
                 )
             }
         }
@@ -186,7 +193,8 @@ private fun AuthenticatedContent(
     onJoinTeam: () -> Unit,
     createTeamRepository: CreateTeamRepository?,
     teamRepository: TeamRepository?,
-    trainingRepository: TrainingRepository?
+    trainingRepository: TrainingRepository?,
+    trainingAssignmentRepository: TrainingAssignmentRepository?
 ) {
     var teamDestination by rememberSaveable {
         mutableStateOf(TeamDestination.HOME)
@@ -197,6 +205,14 @@ private fun AuthenticatedContent(
     }
 
     var selectedTeamName by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var selectedTrainingId by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    var selectedTrainingDate by rememberSaveable {
         mutableStateOf("")
     }
 
@@ -241,6 +257,7 @@ private fun AuthenticatedContent(
                 } else {
                     TeamDestination.MY_TEAMS
                 }
+                TeamDestination.ASSIGN_TRAINING -> TeamDestination.TRAINING_SCHEDULE
                 else -> TeamDestination.HOME
             }
             formMessage = null
@@ -321,9 +338,43 @@ private fun AuthenticatedContent(
                     } else {
                         TeamDestination.MY_TEAMS
                     }
+                },
+                onAssignTraining = if (trainingAssignmentRepository != null) {
+                    { training ->
+                        selectedTrainingId = training.id
+                        selectedTrainingDate = training.startsAt
+                            .atZone(ZoneId.systemDefault())
+                            .format(DateTimeFormatter.ofPattern("dd.MM.yyyy. - HH:mm"))
+
+                        teamDestination = TeamDestination.ASSIGN_TRAINING
+                    }
+                } else {
+                    null
                 }
             )
         }
+
+        coach &&
+                teamDestination == TeamDestination.ASSIGN_TRAINING &&
+                selectedTeamId != null &&
+                selectedTrainingId != null &&
+                trainingAssignmentRepository != null -> {
+
+            AssignTrainingRoute(
+                coachId = user.id,
+                teamId = selectedTeamId!!,
+                teamName = selectedTeamName,
+                trainingId = selectedTrainingId!!,
+                trainingDate = selectedTrainingDate,
+                repository = trainingAssignmentRepository,
+                onBack = {
+                    selectedTrainingId = null
+                    selectedTrainingDate = ""
+                    teamDestination = TeamDestination.TRAINING_SCHEDULE
+                }
+            )
+        }
+
 
         // Kreiranje momcadi - SCRUM-17
         coach &&

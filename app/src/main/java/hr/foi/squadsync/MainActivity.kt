@@ -38,7 +38,8 @@ class MainActivity : ComponentActivity() {
                         createTeamRepository = container.createTeamRepository,
                         teamListRepository = container.teamListRepository,
                         teamRepository = container.teamRepository,
-                        trainingRepository = container.trainingRepository
+                        trainingRepository = container.trainingRepository,
+                        trainingAssignmentRepository = container.trainingAssignmentRepository
                     )
 
                     Spacer(

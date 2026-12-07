@@ -27,6 +27,7 @@ import hr.foi.squadsync.domain.trainings.TrainingError
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import hr.foi.squadsync.domain.trainings.Training
 
 @Composable
 fun TrainingScheduleScreen(
@@ -35,7 +36,8 @@ fun TrainingScheduleScreen(
     onSelectDate: (LocalDate?) -> Unit,
     onReload: () -> Unit,
     onCreateTraining: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onAssignTraining: ((Training) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy.")
@@ -114,6 +116,17 @@ fun TrainingScheduleScreen(
                             Text(stringResource(R.string.training_schedule_session))
                             Text(training.startsAt.atZone(zone).format(timeFormat),
                                 style = MaterialTheme.typography.titleLarge)
+                            if (onAssignTraining != null) {
+                                OutlinedButton(
+                                    onClick = { onAssignTraining(training) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 8.dp)
+                                        .testTag("assign_training_${training.id}")
+                                ) {
+                                    Text(stringResource(R.string.assignment_title))
+                                }
+                            }
                         }
                     }
                 }
