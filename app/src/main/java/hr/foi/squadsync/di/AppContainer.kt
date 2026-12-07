@@ -15,6 +15,7 @@ import hr.foi.squadsync.data.remote.SupabaseCreateTeamRepository
 import hr.foi.squadsync.data.remote.SupabaseTeamJoinRepository
 import hr.foi.squadsync.data.remote.SupabaseTeamListRepository
 import hr.foi.squadsync.data.remote.SupabaseTrainingDataSource
+import hr.foi.squadsync.data.remote.SupabasePlanExerciseRepository
 import hr.foi.squadsync.data.teams.DefaultTeamRepository
 import hr.foi.squadsync.data.teams.TeamDataSource
 import hr.foi.squadsync.data.teams.local.EncryptedTeamStore
@@ -25,6 +26,7 @@ import hr.foi.squadsync.domain.teams.TeamJoinRepository
 import hr.foi.squadsync.domain.teams.TeamRepository
 import hr.foi.squadsync.domain.teams.CreateTeamRepository
 import hr.foi.squadsync.domain.trainings.TrainingRepository
+import hr.foi.squadsync.domain.plans.PlanExerciseRepository
 import io.github.jan.supabase.SupabaseClient
 
 class AppContainer(context: Context) {
@@ -96,5 +98,9 @@ class AppContainer(context: Context) {
     // Termini koriste Supabase. Bez konfiguracije UI prikazuje nedostupnu pohranu.
     val trainingRepository: TrainingRepository? = supabaseClient?.let {
         DefaultTrainingRepository(authRepository, teamRepository, SupabaseTrainingDataSource(it))
+    }
+
+    val planExerciseRepository: PlanExerciseRepository? = supabaseClient?.let {
+        SupabasePlanExerciseRepository(it, authRepository)
     }
 }

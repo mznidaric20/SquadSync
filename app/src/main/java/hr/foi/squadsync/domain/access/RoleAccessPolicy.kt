@@ -9,6 +9,7 @@ enum class AccessAction {
     VIEW_OWN_TEAMS,
     VIEW_MEMBERS_OF_OWN_TEAMS,
     MANAGE_TRAINING_SCHEDULE,
+    CREATE_TRAINING_PLAN,
     JOIN_TEAM,
     VIEW_OWN_MEMBERSHIPS
 }
@@ -19,7 +20,8 @@ object RoleAccessPolicy {
         AccessAction.CREATE_TEAM,
         AccessAction.VIEW_OWN_TEAMS,
         AccessAction.VIEW_MEMBERS_OF_OWN_TEAMS,
-        AccessAction.MANAGE_TRAINING_SCHEDULE
+        AccessAction.MANAGE_TRAINING_SCHEDULE,
+        AccessAction.CREATE_TRAINING_PLAN
     )
 
     private val athleteActions = setOf(

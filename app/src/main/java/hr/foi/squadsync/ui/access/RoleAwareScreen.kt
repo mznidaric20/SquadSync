@@ -57,6 +57,7 @@ private val accessEntries = listOf(
     AccessEntry(AccessAction.CREATE_TEAM, R.string.access_create_team, R.string.access_create_team_info),
     AccessEntry(AccessAction.VIEW_OWN_TEAMS, R.string.access_view_teams, R.string.access_view_teams_info),
     AccessEntry(AccessAction.MANAGE_TRAINING_SCHEDULE, R.string.access_training_schedule, R.string.access_training_schedule_info),
+    AccessEntry(AccessAction.CREATE_TRAINING_PLAN, R.string.access_training_plan, R.string.access_training_plan_info),
     AccessEntry(AccessAction.JOIN_TEAM, R.string.access_join_team, R.string.access_join_team_info),
     AccessEntry(AccessAction.VIEW_OWN_MEMBERSHIPS, R.string.access_view_memberships, R.string.access_view_memberships_info)
 )
@@ -72,7 +73,8 @@ fun RoleAwareScreen(
     onJoinTeam: () -> Unit,
     onCreateTeamClick: () -> Unit = {},
     onMyTeamsClick: () -> Unit = {},
-    onTrainingScheduleClick: () -> Unit = {}
+    onTrainingScheduleClick: () -> Unit = {},
+    onTrainingPlanClick: (() -> Unit)? = null
 )
  {
     var tab by rememberSaveable(user.id) { mutableStateOf(RoleTab.PROFILE) }
@@ -115,7 +117,8 @@ fun RoleAwareScreen(
                     user = user,
                     onCreateTeamClick = onCreateTeamClick,
                     onMyTeamsClick = onMyTeamsClick,
-                    onTrainingScheduleClick = onTrainingScheduleClick
+                    onTrainingScheduleClick = onTrainingScheduleClick,
+                    onTrainingPlanClick = onTrainingPlanClick
                 )
             }
         }
@@ -127,7 +130,8 @@ private fun RoleOverviewScreen(
     user: UserProfile,
     onCreateTeamClick: () -> Unit,
     onMyTeamsClick: () -> Unit,
-    onTrainingScheduleClick: () -> Unit
+    onTrainingScheduleClick: () -> Unit,
+    onTrainingPlanClick: (() -> Unit)?
 ) {
     val title = if (user.role == UserRole.COACH) R.string.access_role_coach else R.string.access_role_athlete
     val entries = accessEntries.filter { RoleAccessPolicy.canAccess(user.role, it.action) }
@@ -153,12 +157,14 @@ private fun RoleOverviewScreen(
                     .clickable(
                         enabled = item.action == AccessAction.CREATE_TEAM ||
                                 item.action == AccessAction.VIEW_OWN_TEAMS ||
-                                item.action == AccessAction.MANAGE_TRAINING_SCHEDULE
+                                item.action == AccessAction.MANAGE_TRAINING_SCHEDULE ||
+                                (item.action == AccessAction.CREATE_TRAINING_PLAN && onTrainingPlanClick != null)
                     ) {
                         when (item.action) {
                             AccessAction.CREATE_TEAM -> onCreateTeamClick()
                             AccessAction.VIEW_OWN_TEAMS -> onMyTeamsClick()
                             AccessAction.MANAGE_TRAINING_SCHEDULE -> onTrainingScheduleClick()
+                            AccessAction.CREATE_TRAINING_PLAN -> onTrainingPlanClick?.invoke()
                             else -> Unit
                         }
                     },

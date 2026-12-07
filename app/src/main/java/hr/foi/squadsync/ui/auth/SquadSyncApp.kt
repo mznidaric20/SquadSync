@@ -16,6 +16,7 @@ import hr.foi.squadsync.domain.teams.CreateTeamRepository
 import hr.foi.squadsync.domain.teams.CreateTeamError
 import hr.foi.squadsync.domain.teams.CreateTeamException
 import hr.foi.squadsync.domain.trainings.TrainingRepository
+import hr.foi.squadsync.domain.plans.PlanExerciseRepository
 import hr.foi.squadsync.data.remote.SupabaseTeamListRepository
 import hr.foi.squadsync.ui.teams.CreateTeamScreen
 import hr.foi.squadsync.ui.teams.JoinTeamUiState
@@ -26,6 +27,7 @@ import hr.foi.squadsync.ui.teams.teamViewModelFactory
 import hr.foi.squadsync.ui.access.RoleAwareScreen
 import hr.foi.squadsync.ui.trainings.CreateTrainingRoute
 import hr.foi.squadsync.ui.trainings.TrainingScheduleRoute
+import hr.foi.squadsync.ui.plans.CreateTrainingPlanRoute
 import kotlinx.coroutines.launch
 
 private enum class AuthDestination {
@@ -40,7 +42,8 @@ private enum class TeamDestination {
     MEMBERS,
     CREATE_TRAINING,
     TRAINING_SCHEDULE,
-    SELECT_SCHEDULE_TEAM
+    SELECT_SCHEDULE_TEAM,
+    CREATE_TRAINING_PLAN
 }
 
 @Composable
@@ -50,7 +53,8 @@ fun SquadSyncApp(
     createTeamRepository: CreateTeamRepository? = null,
     teamListRepository: SupabaseTeamListRepository? = null,
     teamRepository: TeamRepository? = null,
-    trainingRepository: TrainingRepository? = null
+    trainingRepository: TrainingRepository? = null,
+    planExerciseRepository: PlanExerciseRepository? = null
 ) {
     val factory = remember(repository) {
         authViewModelFactory(repository)
@@ -139,7 +143,8 @@ fun SquadSyncApp(
                     onJoinTeam = joinTeamViewModel::submit,
                     createTeamRepository = createTeamRepository,
                     teamRepository = teamListRepository ?: teamRepository,
-                    trainingRepository = trainingRepository
+                    trainingRepository = trainingRepository,
+                    planExerciseRepository = planExerciseRepository
                 )
             }
         }
@@ -186,7 +191,8 @@ private fun AuthenticatedContent(
     onJoinTeam: () -> Unit,
     createTeamRepository: CreateTeamRepository?,
     teamRepository: TeamRepository?,
-    trainingRepository: TrainingRepository?
+    trainingRepository: TrainingRepository?,
+    planExerciseRepository: PlanExerciseRepository?
 ) {
     var teamDestination by rememberSaveable {
         mutableStateOf(TeamDestination.HOME)
@@ -249,6 +255,14 @@ private fun AuthenticatedContent(
     }
 
     when {
+
+        coach && teamDestination == TeamDestination.CREATE_TRAINING_PLAN -> {
+            CreateTrainingPlanRoute(
+                coachId = user.id,
+                repository = planExerciseRepository,
+                onBack = { teamDestination = TeamDestination.HOME }
+            )
+        }
 
         coach &&
                 (teamDestination == TeamDestination.MY_TEAMS ||
@@ -443,6 +457,12 @@ private fun AuthenticatedContent(
                     onTrainingScheduleClick = {
                         if (coach && teamRepository != null) {
                             teamDestination = TeamDestination.SELECT_SCHEDULE_TEAM
+                        }
+                    },
+
+                    onTrainingPlanClick = {
+                        if (coach) {
+                            teamDestination = TeamDestination.CREATE_TRAINING_PLAN
                         }
                     }
                 )

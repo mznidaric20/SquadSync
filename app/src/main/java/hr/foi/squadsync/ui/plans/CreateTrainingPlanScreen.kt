@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -22,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.plans.PlanExercise
@@ -40,7 +43,7 @@ fun CreateTrainingPlanScreen(
     onSave: (() -> Unit)? = null
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)
+        modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(24.dp)
             .testTag("training_plan_form"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -54,6 +57,7 @@ fun CreateTrainingPlanScreen(
                 onValueChange = onNameChange,
                 label = { Text(stringResource(R.string.training_plan_name)) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth().testTag("plan_name")
             )
         }
