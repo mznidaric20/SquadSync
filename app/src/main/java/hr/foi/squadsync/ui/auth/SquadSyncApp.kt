@@ -29,6 +29,8 @@ import hr.foi.squadsync.ui.exercises.ExerciseScreen
 import hr.foi.squadsync.ui.exercises.ExerciseViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import android.app.Activity
+import androidx.compose.ui.platform.LocalContext
 
 private enum class AuthDestination {
     LOGIN,
@@ -255,9 +257,13 @@ private fun AuthenticatedContent(
                 exerciseViewModel.loadExercises()
             }
 
-            DisposableEffect(exerciseViewModel) {
+            val activity = LocalContext.current as? Activity
+
+            DisposableEffect(exerciseViewModel, activity) {
                 onDispose {
-                    exerciseViewModel.clear()
+                    if (activity?.isChangingConfigurations != true) {
+                        exerciseViewModel.clear()
+                    }
                 }
             }
 
