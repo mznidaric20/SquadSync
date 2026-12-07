@@ -21,6 +21,7 @@ data class ExerciseUiState(
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val error: String? = null,
+    val loadError: String? = null,
     val success: String? = null
 )
 
@@ -72,7 +73,7 @@ class ExerciseViewModel(
         if (_uiState.value.isLoading || _uiState.value.isSaving) return
 
         _uiState.update {
-            it.copy(isLoading = true, error = null)
+            it.copy(isLoading = true, loadError = null)
         }
 
         viewModelScope.launch {
@@ -82,7 +83,8 @@ class ExerciseViewModel(
                 _uiState.update {
                     it.copy(
                         exercises = exercises,
-                        isLoading = false
+                        isLoading = false,
+                        loadError = null
                     )
                 }
             } catch (e: CancellationException) {
@@ -91,7 +93,7 @@ class ExerciseViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = "Dohvaćanje vježbi nije uspjelo."
+                        loadError = "Dohvaćanje vježbi nije uspjelo."
                     )
                 }
             }

@@ -228,6 +228,14 @@ fun ExerciseScreen(
                     )
                 }
 
+                state.loadError != null -> {
+                    Text(
+                        text = state.loadError.orEmpty(),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+
                 state.exercises.isEmpty() -> {
                     Text(
                         text = "Nema spremljenih vježbi za prikaz.",

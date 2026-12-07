@@ -158,7 +158,28 @@ class ExerciseViewModelTest {
 
         advanceUntilIdle()
 
-        assertNotNull(viewModel.uiState.value.error)
+        assertNotNull(viewModel.uiState.value.loadError)
+        assertNull(viewModel.uiState.value.error)
+        assertFalse(viewModel.uiState.value.isLoading)
+    }
+
+    @Test
+    fun successfulReloadClearsLoadingError() = runTest(dispatcher) {
+        advanceUntilIdle()
+
+        repository.failOnLoad = true
+        viewModel.loadExercises()
+
+        advanceUntilIdle()
+
+        assertNotNull(viewModel.uiState.value.loadError)
+
+        repository.failOnLoad = false
+        viewModel.loadExercises()
+
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.loadError)
         assertFalse(viewModel.uiState.value.isLoading)
     }
 
