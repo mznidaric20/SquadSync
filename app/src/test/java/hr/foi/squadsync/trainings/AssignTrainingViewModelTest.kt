@@ -67,6 +67,50 @@ class AssignTrainingViewModelTest {
     }
 
     @Test
+    fun failedLoadingIsDistinguishedFromEmptyData() = runTest {
+        repository.loadError = TrainingAssignmentError.DATA_UNAVAILABLE
+
+        val viewModel = createViewModel()
+        runCurrent()
+
+        val state = viewModel.uiState.value
+
+        assertFalse(state.hasLoadedData)
+        assertFalse(state.isLoading)
+        assertFalse(state.canAssign)
+        assertEquals(
+            TrainingAssignmentError.DATA_UNAVAILABLE,
+            state.error
+        )
+
+        repository.loadError = null
+
+        viewModel.loadData()
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.hasLoadedData)
+        assertNull(viewModel.uiState.value.error)
+    }
+
+    @Test
+    fun successfullyLoadedEmptyListsAreNotAnError() = runTest {
+        repository.plans = emptyList()
+        repository.athletes = emptyList()
+
+        val viewModel = createViewModel()
+        runCurrent()
+
+        val state = viewModel.uiState.value
+
+        assertTrue(state.hasLoadedData)
+        assertFalse(state.isLoading)
+        assertTrue(state.plans.isEmpty())
+        assertTrue(state.athletes.isEmpty())
+        assertFalse(state.canAssign)
+        assertNull(state.error)
+    }
+
+    @Test
     fun assignmentRequiresPlanAndAthletes() = runTest {
         val viewModel = createViewModel()
         runCurrent()
@@ -375,12 +419,12 @@ class AssignTrainingViewModelTest {
 private class FakeAssignmentRepository :
     TrainingAssignmentRepository {
 
-    val plans = listOf(
+    var plans = listOf(
         TrainingPlan("plan-1", "Trening snage"),
         TrainingPlan("plan-2", "Kondicijski trening")
     )
 
-    val athletes = listOf(
+    var athletes = listOf(
         TrainingParticipant("athlete-1", "Luka", "Horvat"),
         TrainingParticipant("athlete-2", "Ivan", "Kovač"),
         TrainingParticipant("athlete-3", "Marko", "Novak")

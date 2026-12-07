@@ -87,7 +87,7 @@ fun AssignTrainingScreen(
                     modifier = Modifier.testTag("assignment_success")
                 )
             }
-        } else {
+        } else if (state.hasLoadedData) {
             item {
                 Text(
                     text = stringResource(R.string.assignment_plan_label),
@@ -268,7 +268,7 @@ fun AssignTrainingScreen(
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.testTag("assignment_error")
                 )
-                if (state.plans.isEmpty() && state.athletes.isEmpty() &&
+                if (!state.hasLoadedData &&
                     !state.isLoading && !state.isSaving
                 ) {
                     OutlinedButton(

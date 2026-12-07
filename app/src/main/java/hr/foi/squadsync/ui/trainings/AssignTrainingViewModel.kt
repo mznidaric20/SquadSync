@@ -22,12 +22,14 @@ data class AssignTrainingUiState(
     val selectedAthleteIds: Set<String> = emptySet(),
     val assignedAthleteIds: Set<String> = emptySet(),
     val isLoading: Boolean = false,
+    val hasLoadedData: Boolean = false,
     val isSaving: Boolean = false,
     val isSuccess: Boolean = false,
     val error: TrainingAssignmentError? = null
 ) {
     val canAssign: Boolean
-        get() = selectedPlanId != null &&
+        get() = hasLoadedData &&
+                selectedPlanId != null &&
                 selectedAthleteIds.isNotEmpty() &&
                 !isLoading &&
                 !isSaving &&
@@ -67,7 +69,11 @@ class AssignTrainingViewModel(
         ) return
 
         _uiState.update {
-            it.copy(isLoading = true, error = null)
+            it.copy(
+                isLoading = true,
+                hasLoadedData = false,
+                error = null
+            )
         }
 
         viewModelScope.launch {
@@ -88,7 +94,8 @@ class AssignTrainingViewModel(
                         selectedPlanId = assignedPlanId,
                         selectedAthleteIds = emptySet(),
                         assignedAthleteIds = assignedIds.toSet(),
-                        isLoading = false
+                        isLoading = false,
+                        hasLoadedData = true
                     )
                 }
 
