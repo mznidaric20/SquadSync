@@ -9,9 +9,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import hr.foi.squadsync.domain.trainings.TrainingAssignmentRepository
-import androidx.compose.runtime.DisposableEffect
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 
 @Composable
 fun AssignTrainingRoute(
@@ -23,17 +21,8 @@ fun AssignTrainingRoute(
     repository: TrainingAssignmentRepository,
     onBack: () -> Unit
 ) {
-    val storeOwner = remember(coachId, teamId, trainingId) {
-        object : ViewModelStoreOwner {
-            override val viewModelStore = ViewModelStore()
-        }
-    }
 
-    DisposableEffect(storeOwner) {
-        onDispose {
-            storeOwner.viewModelStore.clear()
-        }
-    }
+    val storeOwner = rememberViewModelStoreOwner()
 
     val factory = remember(
         repository,
