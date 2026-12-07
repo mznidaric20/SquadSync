@@ -22,7 +22,7 @@ class SupabaseExerciseRepository(
     ): Exercise {
 
         ExerciseValidator.validate(request)?.let {
-            throw IllegalArgumentException(it)
+            throw IllegalArgumentException(it.name)
         }
 
         val trainerId = requireTrainer(request.trainerId)

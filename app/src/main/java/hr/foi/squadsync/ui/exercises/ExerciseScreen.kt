@@ -11,8 +11,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.exercises.Exercise
 import hr.foi.squadsync.ui.auth.CourtArtwork
 import hr.foi.squadsync.ui.auth.SquadBrand
@@ -56,7 +58,7 @@ fun ExerciseScreen(
                 Spacer(Modifier.height(32.dp))
 
                 Text(
-                    text = "PLANIRANJE TRENINGA",
+                    text = stringResource(R.string.exercise_header),
                     style = MaterialTheme.typography.labelSmall,
                     color = SquadCyan
                 )
@@ -64,7 +66,7 @@ fun ExerciseScreen(
                 Spacer(Modifier.height(12.dp))
 
                 Text(
-                    text = "Vježbe",
+                    text = stringResource(R.string.exercise_title),
                     style = MaterialTheme.typography.headlineLarge,
                     color = Color.White
                 )
@@ -72,7 +74,7 @@ fun ExerciseScreen(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    text = "Definiraj vježbe za svoje planove treninga.",
+                    text = stringResource(R.string.exercise_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color(0xFFBECEE6)
                 )
@@ -95,7 +97,7 @@ fun ExerciseScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text(
-                    text = "Nova vježba",
+                    text = stringResource(R.string.exercise_new),
                     style = MaterialTheme.typography.titleLarge
                 )
 
@@ -103,8 +105,12 @@ fun ExerciseScreen(
                     value = state.name,
                     onValueChange = viewModel::onNameChange,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Naziv vježbe *") },
-                    placeholder = { Text("Npr. Čučanj") },
+                    label = {
+                        Text(stringResource(R.string.exercise_name_label))
+                    },
+                    placeholder = {
+                        Text(stringResource(R.string.exercise_name_hint))
+                    },
                     singleLine = true,
                     enabled = !state.isSaving,
                     shape = RoundedCornerShape(14.dp)
@@ -114,8 +120,12 @@ fun ExerciseScreen(
                     value = state.sets,
                     onValueChange = viewModel::onSetsChange,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Broj serija") },
-                    placeholder = { Text("Npr. 3") },
+                    label = {
+                        Text(stringResource(R.string.exercise_sets_label))
+                    },
+                    placeholder = {
+                        Text(stringResource(R.string.exercise_sets_hint))
+                    },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number
                     ),
@@ -128,8 +138,12 @@ fun ExerciseScreen(
                     value = state.repetitions,
                     onValueChange = viewModel::onRepetitionsChange,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Broj ponavljanja") },
-                    placeholder = { Text("Npr. 12") },
+                    label = {
+                        Text(stringResource(R.string.exercise_repetitions_label))
+                    },
+                    placeholder = {
+                        Text(stringResource(R.string.exercise_repetitions_hint))
+                    },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number
                     ),
@@ -142,8 +156,12 @@ fun ExerciseScreen(
                     value = state.weightKg,
                     onValueChange = viewModel::onWeightChange,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Opterećenje (kg)") },
-                    placeholder = { Text("Npr. 25,5") },
+                    label = {
+                        Text(stringResource(R.string.exercise_weight_label))
+                    },
+                    placeholder = {
+                        Text(stringResource(R.string.exercise_weight_hint))
+                    },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal
                     ),
@@ -153,14 +171,14 @@ fun ExerciseScreen(
                 )
 
                 Text(
-                    text = "* Obvezno polje",
+                    text = stringResource(R.string.exercise_required_field),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 state.error?.let {
                     Text(
-                        text = it,
+                        text = stringResource(it),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -168,7 +186,7 @@ fun ExerciseScreen(
 
                 state.success?.let {
                     Text(
-                        text = it,
+                        text = stringResource(it),
                         color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -188,7 +206,7 @@ fun ExerciseScreen(
                             strokeWidth = 2.dp
                         )
                     } else {
-                        Text("Spremi vježbu")
+                        Text(stringResource(R.string.exercise_save))
                     }
                 }
             }
@@ -202,12 +220,15 @@ fun ExerciseScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Moje vježbe",
+                text = stringResource(R.string.exercise_my_exercises),
                 style = MaterialTheme.typography.titleLarge
             )
 
             Text(
-                text = "Broj vježbi: ${state.exercises.size}",
+                text = stringResource(
+                    R.string.exercise_count,
+                    state.exercises.size
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -218,7 +239,7 @@ fun ExerciseScreen(
                 enabled = !state.isLoading && !state.isSaving,
                 shape = RoundedCornerShape(14.dp)
             ) {
-                Text("Osvježi popis")
+                Text(stringResource(R.string.exercise_refresh))
             }
 
             when {
@@ -229,16 +250,18 @@ fun ExerciseScreen(
                 }
 
                 state.loadError != null -> {
-                    Text(
-                        text = state.loadError.orEmpty(),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    state.loadError?.let {
+                        Text(
+                            text = stringResource(it),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
 
                 state.exercises.isEmpty() -> {
                     Text(
-                        text = "Nema spremljenih vježbi za prikaz.",
+                        text = stringResource(R.string.exercise_empty),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -256,7 +279,7 @@ fun ExerciseScreen(
                 enabled = !state.isSaving,
                 shape = RoundedCornerShape(14.dp)
             ) {
-                Text("Natrag")
+                Text(stringResource(R.string.exercise_back))
             }
 
             Spacer(Modifier.height(32.dp))
@@ -282,18 +305,38 @@ private fun ExerciseCard(exercise: Exercise) {
                 style = MaterialTheme.typography.titleMedium
             )
 
+            val noValue = stringResource(R.string.exercise_no_value)
+
             Text(
-                text = "Serije: ${exercise.sets ?: "—"}"
+                text = stringResource(
+                    R.string.exercise_sets_value,
+                    exercise.sets?.toString() ?: noValue
+                )
             )
 
             Text(
-                text = "Ponavljanja: ${exercise.repetitions ?: "—"}"
+                text = stringResource(
+                    R.string.exercise_repetitions_value,
+                    exercise.repetitions?.toString() ?: noValue
+                )
             )
 
+            val weight = exercise.weightKg
+
+            val weightText = if (weight != null) {
+                stringResource(
+                    R.string.exercise_weight_kg,
+                    weight.toString()
+                )
+            } else {
+                noValue
+            }
+
             Text(
-                text = "Opterećenje: ${
-                    exercise.weightKg?.let { "$it kg" } ?: "—"
-                }"
+                text = stringResource(
+                    R.string.exercise_weight_value,
+                    weightText
+                )
             )
         }
     }

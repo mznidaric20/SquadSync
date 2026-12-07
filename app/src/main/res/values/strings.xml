@@ -122,4 +122,48 @@
     <string name="access_training_plan_info">Sastavi plan treninga od definiranih vježbi.</string>
     <string name="access_training_schedule">Izrada rasporeda treninga</string>
     <string name="access_training_schedule_info">Odaberi momčad, pregledaj raspored i dodaj novi termin treninga.</string>
+
+    <!-- SCRUM-32: Definiranje vježbi -->
+    <string name="exercise_header">PLANIRANJE TRENINGA</string>
+    <string name="exercise_title">Vježbe</string>
+    <string name="exercise_description">Definiraj vježbe za svoje planove treninga.</string>
+    <string name="exercise_new">Nova vježba</string>
+
+    <string name="exercise_name_label">Naziv vježbe *</string>
+    <string name="exercise_name_hint">Npr. Čučanj</string>
+
+    <string name="exercise_sets_label">Broj serija</string>
+    <string name="exercise_sets_hint">Npr. 3</string>
+
+    <string name="exercise_repetitions_label">Broj ponavljanja</string>
+    <string name="exercise_repetitions_hint">Npr. 12</string>
+
+    <string name="exercise_weight_label">Opterećenje (kg)</string>
+    <string name="exercise_weight_hint">Npr. 25,5</string>
+
+    <string name="exercise_required_field">* Obvezno polje</string>
+    <string name="exercise_save">Spremi vježbu</string>
+    <string name="exercise_my_exercises">Moje vježbe</string>
+    <string name="exercise_count">Broj vježbi: %1$d</string>
+    <string name="exercise_refresh">Osvježi popis</string>
+    <string name="exercise_empty">Nema spremljenih vježbi za prikaz.</string>
+    <string name="exercise_back">Natrag</string>
+
+    <string name="exercise_sets_value">Serije: %1$s</string>
+    <string name="exercise_repetitions_value">Ponavljanja: %1$s</string>
+    <string name="exercise_weight_value">Opterećenje: %1$s</string>
+    <string name="exercise_weight_kg">%1$s kg</string>
+    <string name="exercise_no_value">—</string>
+
+    <string name="exercise_save_success">Vježba je uspješno spremljena.</string>
+    <string name="exercise_save_error">Spremanje vježbe nije uspjelo.</string>
+    <string name="exercise_load_error">Dohvaćanje vježbi nije uspjelo.</string>
+
+    <string name="exercise_invalid_sets">Broj serija mora biti cijeli broj.</string>
+    <string name="exercise_invalid_repetitions">Broj ponavljanja mora biti cijeli broj.</string>
+    <string name="exercise_invalid_weight">Opterećenje mora biti valjan broj.</string>
+    <string name="exercise_validation_name_required">Naziv vježbe je obvezan.</string>
+    <string name="exercise_validation_sets">Broj serija mora biti veći od 0.</string>
+    <string name="exercise_validation_repetitions">Broj ponavljanja mora biti veći od 0.</string>
+    <string name="exercise_validation_weight">Opterećenje mora biti valjan nenegativan broj.</string>
 </resources>

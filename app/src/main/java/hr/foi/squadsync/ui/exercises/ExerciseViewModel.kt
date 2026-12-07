@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancelChildren
+import hr.foi.squadsync.R
+import hr.foi.squadsync.domain.validation.ExerciseValidationError
 data class ExerciseUiState(
     val name: String = "",
     val sets: String = "",
@@ -20,9 +22,9 @@ data class ExerciseUiState(
     val exercises: List<Exercise> = emptyList(),
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
-    val error: String? = null,
-    val loadError: String? = null,
-    val success: String? = null
+    val error: Int? = null,
+    val loadError: Int? = null,
+    val success: Int? = null
 )
 
 class ExerciseViewModel(
@@ -93,7 +95,7 @@ class ExerciseViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        loadError = "Dohvaćanje vježbi nije uspjelo."
+                        loadError = R.string.exercise_load_error
                     )
                 }
             }
@@ -112,17 +114,17 @@ class ExerciseViewModel(
             .toDoubleOrNull()
 
         if (state.sets.isNotBlank() && sets == null) {
-            showError("Broj serija mora biti cijeli broj.")
+            showError(R.string.exercise_invalid_sets)
             return
         }
 
         if (state.repetitions.isNotBlank() && repetitions == null) {
-            showError("Broj ponavljanja mora biti cijeli broj.")
+            showError(R.string.exercise_invalid_repetitions)
             return
         }
 
         if (state.weightKg.isNotBlank() && weight == null) {
-            showError("Opterećenje mora biti valjan broj.")
+            showError(R.string.exercise_invalid_weight)
             return
         }
 
@@ -137,7 +139,21 @@ class ExerciseViewModel(
         val validationError = ExerciseValidator.validate(request)
 
         if (validationError != null) {
-            showError(validationError)
+            val messageRes = when (validationError) {
+                ExerciseValidationError.NAME_REQUIRED ->
+                    R.string.exercise_validation_name_required
+
+                ExerciseValidationError.INVALID_SETS ->
+                    R.string.exercise_validation_sets
+
+                ExerciseValidationError.INVALID_REPETITIONS ->
+                    R.string.exercise_validation_repetitions
+
+                ExerciseValidationError.INVALID_WEIGHT ->
+                    R.string.exercise_validation_weight
+            }
+
+            showError(messageRes)
             return
         }
 
@@ -163,7 +179,7 @@ class ExerciseViewModel(
                             .distinctBy { exercise -> exercise.id }
                             .sortedBy { exercise -> exercise.name.lowercase() },
                         isSaving = false,
-                        success = "Vježba je uspješno spremljena."
+                        success = R.string.exercise_save_success
                     )
                 }
             } catch (e: CancellationException) {
@@ -172,7 +188,7 @@ class ExerciseViewModel(
                 _uiState.update {
                     it.copy(
                         isSaving = false,
-                        error = "Spremanje vježbe nije uspjelo."
+                        error = R.string.exercise_save_error
                     )
                 }
             }
@@ -183,7 +199,7 @@ class ExerciseViewModel(
         viewModelScope.coroutineContext.cancelChildren()
         _uiState.value = ExerciseUiState()
     }
-    private fun showError(message: String) {
+    private fun showError(message: Int) {
         _uiState.update {
             it.copy(error = message, success = null)
         }
