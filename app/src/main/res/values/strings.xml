@@ -96,6 +96,8 @@
     <string name="access_create_team_info">Trener može stvarati momčadi koje vodi.</string>
     <string name="access_view_teams">Pregled vlastitih momčadi</string>
     <string name="access_view_teams_info">Pregledaj momčadi kojima upravljaš i otvori njihove članove gumbom Prikaži članove.</string>
+    <string name="access_training_schedule">Izrada rasporeda treninga</string>
+    <string name="access_training_schedule_info">Odaberi momčad, pregledaj raspored i dodaj novi termin treninga.</string>
     <string name="access_join_team">Pridruživanje momčadi</string>
     <string name="access_join_team_info">Sportaš se može pridružiti momčadi pristupnim kodom.</string>
     <string name="access_view_memberships">Pregled vlastitih članstava</string>
@@ -110,4 +112,29 @@
     <string name="team_join_invalid_code">Momčad s tim kodom ne postoji. Provjeri kod.</string>
     <string name="team_join_already_member">Već si član ove momčadi.</string>
     <string name="team_join_unavailable">Pridruživanje trenutno nije moguće. Pokušaj ponovno.</string>
+    <!-- SCRUM-67: raspored treninga -->
+    <string name="training_select_team">Odaberi momčad</string>
+    <string name="training_select_team_info">Odaberi momčad za pregled i izradu rasporeda treninga.</string>
+    <string name="training_create_title">Novi trening</string>
+    <string name="training_create_description">Odaberi datum i vrijeme početka treninga za ovu momčad.</string>
+    <string name="training_date_label">Datum treninga</string>
+    <string name="training_time_label">Vrijeme početka</string>
+    <string name="training_choose_date">Odaberi datum</string>
+    <string name="training_choose_time">Odaberi vrijeme</string>
+    <string name="training_save">Spremi trening</string>
+    <string name="training_cancel">Odustani</string>
+    <string name="training_date_time_required">Odaberi datum i vrijeme početka treninga.</string>
+    <string name="training_storage_unavailable">Spremanje termina trenutačno nije dostupno.</string>
+    <string name="training_session_required">Za raspored treninga potrebna je važeća prijava.</string>
+    <string name="training_access_denied">Nemaš ovlasti za raspored ove momčadi.</string>
+    <string name="training_invalid_time">Odaberi važeći datum i vrijeme u budućnosti.</string>
+    <string name="training_data_unavailable">Raspored nije dostupan. Provjeri vezu i pokušaj ponovno.</string>
+    <string name="training_schedule_title">Raspored treninga</string>
+    <string name="training_schedule_all">Svi planirani termini</string>
+    <string name="training_schedule_session">Trening</string>
+    <string name="training_schedule_empty">Ova momčad još nema planiranih treninga.</string>
+    <string name="training_schedule_empty_date">Za odabrani datum nema planiranih treninga.</string>
+    <string name="training_schedule_unavailable">Raspored treninga trenutačno nije dostupan. Pokušaj ponovno.</string>
+    <string name="training_schedule_reload">Osvježi raspored</string>
+    <string name="training_schedule_back">Natrag</string>
 </resources>
