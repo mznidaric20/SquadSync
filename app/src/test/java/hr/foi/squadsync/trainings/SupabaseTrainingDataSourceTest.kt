@@ -113,6 +113,13 @@ class SupabaseTrainingDataSourceTest {
         }
     }
 
+    @Test fun additionalNullableNameAndPlanDoNotBreakScheduleReading() = runBlocking {
+        response = """[{"id":"${training.id}","momcad_id":"${ownTeam.id}","pocetak":"2030-07-12T16:30:00Z","naziv":null,"plan_id":null}]"""
+
+        assertEquals(listOf(training), source.getByTeam(session, ownTeam.id))
+        assertEquals("id,momcad_id,pocetak", engine.requestHistory.single().url.parameters["select"])
+    }
+
     @Test fun failedSaveCanBeRetriedWithTheSameTeamAndTime() = runBlocking {
         val start = LocalDateTime.now().plusDays(1).withSecond(0).withNano(0)
         status = HttpStatusCode.InternalServerError

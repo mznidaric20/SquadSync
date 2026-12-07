@@ -12,6 +12,7 @@ import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -234,7 +235,8 @@ class TrainingScheduleScreenTest {
     }
 
     private fun updatePicker(type: Class<out View>, update: (View) -> Unit) {
-        onView(isAssignableFrom(type)).perform(object : ViewAction {
+        // Ciljamo prozor dijaloga jer forma ostaje otvorena ispod njega.
+        onView(isAssignableFrom(type)).inRoot(isDialog()).perform(object : ViewAction {
             override fun getConstraints() = isAssignableFrom(type)
             override fun getDescription() = "Odabir termina treninga"
             override fun perform(uiController: UiController, view: View) {
@@ -242,7 +244,7 @@ class TrainingScheduleScreenTest {
                 uiController.loopMainThreadUntilIdle()
             }
         })
-        onView(withId(android.R.id.button1)).perform(click())
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
     }
 
     private fun waitFor(tag: String) {
@@ -275,7 +277,8 @@ private class ScheduleScreenRepository : TrainingRepository {
     override suspend fun getTrainings(teamId: String): List<Training> {
         gate?.await()
         error?.let { throw TrainingException(it) }
-        return trainings.toList()
+        // Testni repozitorij postuje isti ugovor kao stvarni repozitorij.
+        return trainings.filter { it.teamId == teamId }.sortedBy { it.startsAt }
     }
 
     override suspend fun createTraining(teamId: String, startsAt: LocalDateTime): Training {

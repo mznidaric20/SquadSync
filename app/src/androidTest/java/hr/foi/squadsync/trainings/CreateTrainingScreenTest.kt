@@ -4,14 +4,17 @@ import android.graphics.Bitmap
 import android.view.View
 import android.widget.DatePicker
 import android.widget.TimePicker
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -40,7 +43,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class CreateTrainingScreenTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val scenario = TeamStoryScenario()
     private val repository = FormTestRepository()
     private val date = LocalDate.now().plusDays(1)
@@ -169,15 +172,56 @@ class CreateTrainingScreenTest {
         assertNull(repository.savedTeamId)
     }
 
+    @Test fun activityRecreationKeepsSelectedDateAndTime() {
+        showApp(repository)
+        openForm(scenario.first.id)
+        chooseDateAndTime()
+
+        compose.activityRule.scenario.recreate()
+        showApp(repository)
+        waitFor("create_training_form")
+
+        compose.onNodeWithTag("training_team_name").assertTextEquals(scenario.first.name)
+        compose.onNodeWithText(date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy."))).assertExists()
+        compose.onNodeWithText("18:30").assertExists()
+        assertEquals(0, repository.calls)
+        compose.onNodeWithTag("training_save").performScrollTo().performClick()
+        waitFor("my_teams")
+        assertEquals(1, repository.calls)
+        assertEquals(LocalDateTime.of(date, time), repository.savedStart)
+    }
+
+    @Test fun activityRecreationKeepsPendingSaveWithoutSendingItAgain() {
+        repository.gate = CompletableDeferred()
+        showApp(repository)
+        openForm(scenario.first.id)
+        chooseDateAndTime()
+        compose.onNodeWithTag("training_save").performScrollTo().performClick()
+        waitFor("training_saving")
+
+        compose.activityRule.scenario.recreate()
+        showApp(repository)
+        waitFor("training_saving")
+        compose.onNodeWithTag("training_save").assertIsNotEnabled()
+        assertEquals(1, repository.calls)
+
+        compose.runOnIdle { repository.gate!!.complete(Unit) }
+        waitFor("my_teams")
+        assertEquals(1, repository.calls)
+        assertEquals(scenario.first.id, repository.savedTeamId)
+    }
+
     private fun showApp(trainingRepository: TrainingRepository? = null) {
-        compose.setContent {
-            SquadSyncTheme(darkTheme = false) {
-                SquadSyncApp(
-                    repository = scenario.auth,
-                    teamJoinRepository = LocalTeamJoinRepository(),
-                    teamRepository = scenario.repository,
-                    trainingRepository = trainingRepository
-                )
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.setContent {
+                SquadSyncTheme(darkTheme = false) {
+                    SquadSyncApp(
+                        repository = scenario.auth,
+                        teamJoinRepository = LocalTeamJoinRepository(),
+                        teamRepository = scenario.repository,
+                        trainingRepository = trainingRepository
+                    )
+                }
             }
         }
     }
@@ -202,7 +246,8 @@ class CreateTrainingScreenTest {
     }
 
     private fun changePicker(type: Class<out View>, update: (View) -> Unit) {
-        onView(isAssignableFrom(type)).perform(object : ViewAction {
+        // Ciljamo prozor dijaloga jer forma ostaje otvorena ispod njega.
+        onView(isAssignableFrom(type)).inRoot(isDialog()).perform(object : ViewAction {
             override fun getConstraints() = isAssignableFrom(type)
             override fun getDescription() = "Odabir datuma ili vremena treninga"
             override fun perform(uiController: UiController, view: View) {
@@ -210,7 +255,7 @@ class CreateTrainingScreenTest {
                 uiController.loopMainThreadUntilIdle()
             }
         })
-        onView(withId(android.R.id.button1)).perform(click())
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
     }
 
     private fun waitFor(tag: String) {

@@ -6,7 +6,6 @@ import hr.foi.squadsync.domain.trainings.Training
 import hr.foi.squadsync.domain.trainings.TrainingError
 import hr.foi.squadsync.domain.trainings.TrainingException
 import hr.foi.squadsync.domain.trainings.TrainingRepository
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
@@ -32,8 +31,7 @@ data class TrainingScheduleUiState(
 
 class TrainingScheduleViewModel(
     private val repository: TrainingRepository?,
-    private val teamId: String,
-    private val now: () -> Instant = Instant::now
+    private val teamId: String
 ) : ViewModel() {
     private val state = MutableStateFlow(TrainingScheduleUiState())
     val uiState = state.asStateFlow()
@@ -50,8 +48,6 @@ class TrainingScheduleViewModel(
         request = viewModelScope.launch {
             try {
                 val trainings = trainingRepository.getTrainings(teamId)
-                    .filter { it.teamId == teamId && !it.startsAt.isBefore(now()) }
-                    .sortedBy { it.startsAt }
                 currentCoroutineContext().ensureActive()
                 state.update { it.copy(trainings = trainings, isLoading = false) }
             } catch (e: CancellationException) {

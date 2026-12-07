@@ -11,6 +11,7 @@ data class Training(
 
 interface TrainingRepository {
     suspend fun createTraining(teamId: String, startsAt: LocalDateTime): Training
+    /** Vraca buduce termine odabrane momcadi, poredane po pocetku. */
     suspend fun getTrainings(teamId: String): List<Training>
 }
 

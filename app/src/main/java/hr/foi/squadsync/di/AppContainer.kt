@@ -96,6 +96,7 @@ class AppContainer(context: Context) {
     val teamRepository: TeamRepository =
         teamListRepository ?: DefaultTeamRepository(authRepository, teamDataSource)
 
+    // Termini koriste Supabase. Bez konfiguracije UI prikazuje nedostupnu pohranu.
     val trainingRepository: TrainingRepository? = supabaseClient?.let {
         DefaultTrainingRepository(authRepository, teamRepository, SupabaseTrainingDataSource(it))
     }

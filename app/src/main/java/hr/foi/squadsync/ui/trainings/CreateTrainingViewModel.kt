@@ -2,6 +2,7 @@ package hr.foi.squadsync.ui.trainings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.trainings.TrainingError
 import hr.foi.squadsync.domain.trainings.TrainingException
 import hr.foi.squadsync.domain.trainings.TrainingRepository
@@ -43,17 +44,17 @@ class CreateTrainingViewModel(
         val current = state.value
         if (current.isSaving || current.isCreated) return
         if (current.date == null || current.time == null) {
-            state.update { it.copy(error = "Odaberi datum i vrijeme početka treninga.") }
+            state.update { it.copy(error = R.string.training_date_time_required) }
             return
         }
         val startsAt = LocalDateTime.of(current.date, current.time)
         if (!startsAt.isAfter(now())) {
-            state.update { it.copy(error = trainingErrorMessage(TrainingError.INVALID_TIME)) }
+            state.update { it.copy(error = trainingErrorMessageRes(TrainingError.INVALID_TIME)) }
             return
         }
         val trainingRepository = repository
         if (trainingRepository == null) {
-            state.update { it.copy(error = "Spremanje termina trenutačno nije dostupno.") }
+            state.update { it.copy(error = R.string.training_storage_unavailable) }
             return
         }
         state.update { it.copy(isSaving = true, error = null) }
@@ -70,7 +71,7 @@ class CreateTrainingViewModel(
             } catch (e: Exception) {
                 currentCoroutineContext().ensureActive()
                 val error = (e as? TrainingException)?.error ?: TrainingError.DATA_UNAVAILABLE
-                state.update { it.copy(isSaving = false, error = trainingErrorMessage(error)) }
+                state.update { it.copy(isSaving = false, error = trainingErrorMessageRes(error)) }
             }
         }
     }
@@ -80,11 +81,4 @@ class CreateTrainingViewModel(
         saveJob = null
         state.value = CreateTrainingUiState()
     }
-}
-
-internal fun trainingErrorMessage(error: TrainingError): String = when (error) {
-    TrainingError.SESSION_REQUIRED -> "Za raspored treninga potrebna je važeća prijava."
-    TrainingError.ACCESS_DENIED -> "Nemaš ovlasti za raspored ove momčadi."
-    TrainingError.INVALID_TIME -> "Odaberi važeći datum i vrijeme u budućnosti."
-    TrainingError.DATA_UNAVAILABLE -> "Raspored nije dostupan. Provjeri vezu i pokušaj ponovno."
 }

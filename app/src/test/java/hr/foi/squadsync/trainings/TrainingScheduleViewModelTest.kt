@@ -24,15 +24,10 @@ class TrainingScheduleViewModelTest {
     private val first = Training("first", "seniori", now.plusSeconds(3600))
     private val second = Training("second", "seniori", now.plusSeconds(172800))
     private val repository = ScheduleTestRepository()
-    private val viewModel = TrainingScheduleViewModel(repository, "seniori", { now })
+    private val viewModel = TrainingScheduleViewModel(repository, "seniori")
 
-    @Test fun loadsOnlyUpcomingTrainingsOfSelectedTeamInDateOrder() = runTest {
-        repository.trainings = listOf(
-            second,
-            first.copy(id = "foreign", teamId = "juniori"),
-            first.copy(id = "past", startsAt = now.minusSeconds(60)),
-            first
-        )
+    @Test fun displaysTheScheduleProvidedByRepository() = runTest {
+        repository.trainings = listOf(first, second)
         viewModel.refresh()
         runCurrent()
 
@@ -71,7 +66,7 @@ class TrainingScheduleViewModelTest {
     }
 
     @Test fun missingRepositoryIsReportedAsUnavailable() = runTest {
-        val unavailable = TrainingScheduleViewModel(null, "seniori", { now })
+        val unavailable = TrainingScheduleViewModel(null, "seniori")
         unavailable.refresh()
 
         assertEquals(TrainingError.DATA_UNAVAILABLE, unavailable.uiState.value.error)

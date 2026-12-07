@@ -91,12 +91,12 @@ fun TrainingScheduleScreen(
                 CircularProgressIndicator(modifier = Modifier.testTag("schedule_loading"))
             }
             state.error != null -> item {
-                val message = if (state.error == TrainingError.DATA_UNAVAILABLE) {
-                    stringResource(R.string.training_schedule_unavailable)
+                val messageRes = if (state.error == TrainingError.DATA_UNAVAILABLE) {
+                    R.string.training_schedule_unavailable
                 } else {
-                    trainingErrorMessage(state.error)
+                    trainingErrorMessageRes(state.error)
                 }
-                Text(message, color = MaterialTheme.colorScheme.error,
+                Text(stringResource(messageRes), color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.testTag("schedule_error"))
             }
             trainingsByDate.isEmpty() -> item {
