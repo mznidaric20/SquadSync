@@ -12,6 +12,11 @@ interface TrainingAssignmentRepository {
         trainingId: String
     ): List<String>
 
+    suspend fun getAssignedPlanId(
+        trainingId: String,
+        teamId: String
+    ): String?
+
     suspend fun assignTraining(
         assignment: TrainingAssignment
     )

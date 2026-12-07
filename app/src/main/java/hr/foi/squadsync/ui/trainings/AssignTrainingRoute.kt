@@ -4,13 +4,14 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import hr.foi.squadsync.domain.trainings.TrainingAssignmentRepository
-import java.util.UUID
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 
 @Composable
 fun AssignTrainingRoute(
@@ -22,8 +23,16 @@ fun AssignTrainingRoute(
     repository: TrainingAssignmentRepository,
     onBack: () -> Unit
 ) {
-    val visitId = rememberSaveable {
-        UUID.randomUUID().toString()
+    val storeOwner = remember(coachId, teamId, trainingId) {
+        object : ViewModelStoreOwner {
+            override val viewModelStore = ViewModelStore()
+        }
+    }
+
+    DisposableEffect(storeOwner) {
+        onDispose {
+            storeOwner.viewModelStore.clear()
+        }
     }
 
     val factory = remember(
@@ -43,7 +52,8 @@ fun AssignTrainingRoute(
     }
 
     val viewModel: AssignTrainingViewModel = viewModel(
-        key = "assign_training_${coachId}_${teamId}_${trainingId}_$visitId",
+        viewModelStoreOwner = storeOwner,
+        key = "assign_training_${coachId}_${teamId}_${trainingId}",
         factory = factory
     )
 
@@ -63,6 +73,7 @@ fun AssignTrainingRoute(
         onToggleAthlete = viewModel::toggleAthlete,
         onToggleAllAthletes = viewModel::toggleAllAthletes,
         onAssign = viewModel::assignTraining,
-        onBack = onBack
+        onBack = onBack,
+        onRetry = viewModel::loadData
     )
 }

@@ -38,12 +38,15 @@ fun AssignTrainingScreen(
     onToggleAthlete: (String) -> Unit,
     onToggleAllAthletes: () -> Unit,
     onAssign: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onRetry: () -> Unit = {}
 ) {
     val selectionEnabled =
         !state.isLoading &&
                 !state.isSaving &&
                 !state.isSuccess
+    val planSelectionEnabled =
+        selectionEnabled && state.assignedPlanId == null
 
     LazyColumn(
         modifier = Modifier
@@ -113,7 +116,7 @@ fun AssignTrainingScreen(
                             .fillMaxWidth()
                             .selectable(
                                 selected = state.selectedPlanId == plan.id,
-                                enabled = selectionEnabled,
+                                enabled = planSelectionEnabled,
                                 role = Role.RadioButton,
                                 onClick = { onSelectPlan(plan.id) }
                             )
@@ -125,7 +128,7 @@ fun AssignTrainingScreen(
                         RadioButton(
                             selected = state.selectedPlanId == plan.id,
                             onClick = null,
-                            enabled = selectionEnabled
+                            enabled = planSelectionEnabled
                         )
 
                         Text(plan.name)
@@ -135,7 +138,13 @@ fun AssignTrainingScreen(
 
             item {
                 Text(
-                    text = stringResource(R.string.assignment_plan_notice),
+                    text = stringResource(
+                        if (state.assignedPlanId != null) {
+                            R.string.assignment_plan_locked
+                        } else {
+                            R.string.assignment_plan_notice
+                        }
+                    ),
                     style = MaterialTheme.typography.bodySmall
                 )
 
@@ -259,6 +268,18 @@ fun AssignTrainingScreen(
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.testTag("assignment_error")
                 )
+                if (state.plans.isEmpty() && state.athletes.isEmpty() &&
+                    !state.isLoading && !state.isSaving
+                ) {
+                    OutlinedButton(
+                        onClick = onRetry,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("assignment_retry")
+                    ) {
+                        Text(stringResource(R.string.assignment_retry))
+                    }
+                }
             }
         }
 

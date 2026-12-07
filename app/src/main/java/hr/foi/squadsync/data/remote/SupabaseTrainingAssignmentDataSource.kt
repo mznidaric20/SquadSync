@@ -62,6 +62,30 @@ class SupabaseTrainingAssignmentDataSource(
             .map { it.sportas_id }
     }
 
+    override suspend fun getAssignedPlanId(
+        session: AuthSession,
+        trainingId: String,
+        teamId: String
+    ): String? = withSession(session) {
+
+        val training = client.from("termini_treninga")
+            .select(
+                columns = Columns.list("plan_id")
+            ) {
+                filter {
+                    eq("id", trainingId)
+                    eq("momcad_id", teamId)
+                }
+            }
+            .decodeList<AssignedTrainingPlanRow>()
+            .singleOrNull()
+            ?: throw TrainingAssignmentException(
+                TrainingAssignmentError.ACCESS_DENIED
+            )
+
+        training.plan_id
+    }
+
     override suspend fun assignTraining(
         session: AuthSession,
         assignment: TrainingAssignment
@@ -128,4 +152,9 @@ private data class TrainingPlanRow(
 @Serializable
 private data class TrainingParticipantRow(
     val sportas_id: String
+)
+
+@Serializable
+private data class AssignedTrainingPlanRow(
+    val plan_id: String? = null
 )

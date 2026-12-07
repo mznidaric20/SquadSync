@@ -18,6 +18,7 @@ data class AssignTrainingUiState(
     val plans: List<TrainingPlan> = emptyList(),
     val athletes: List<TrainingParticipant> = emptyList(),
     val selectedPlanId: String? = null,
+    val assignedPlanId: String? = null,
     val selectedAthleteIds: Set<String> = emptySet(),
     val assignedAthleteIds: Set<String> = emptySet(),
     val isLoading: Boolean = true,
@@ -58,7 +59,9 @@ class AssignTrainingViewModel(
         loadData()
     }
 
-    private fun loadData() {
+    fun loadData() {
+        if (_uiState.value.isSaving || _uiState.value.isSuccess) return
+
         viewModelScope.launch {
             _uiState.update {
                 it.copy(isLoading = true, error = null)
@@ -69,11 +72,16 @@ class AssignTrainingViewModel(
                 val athletes = repository.getTeamAthletes(teamId)
                 val assignedIds =
                     repository.getAssignedAthleteIds(trainingId)
+                val assignedPlanId =
+                    repository.getAssignedPlanId(trainingId, teamId)
 
                 _uiState.update {
                     it.copy(
                         plans = plans,
                         athletes = athletes,
+                        assignedPlanId = assignedPlanId,
+                        selectedPlanId = assignedPlanId,
+                        selectedAthleteIds = emptySet(),
                         assignedAthleteIds = assignedIds.toSet(),
                         isLoading = false
                     )
@@ -98,6 +106,7 @@ class AssignTrainingViewModel(
                 state.isLoading ||
                 state.isSaving ||
                 state.isSuccess ||
+                state.assignedPlanId != null ||
                 state.plans.none { it.id == planId }
             ) {
                 state

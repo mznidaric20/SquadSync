@@ -151,4 +151,6 @@
     <string name="assignment_error_selection">Provjerite odabrane podatke.</string>
     <string name="assignment_error_data">Podaci trenutačno nisu dostupni.</string>
     <string name="assignment_plan_notice">Odabrani plan vrijedi za sve sudionike ovog termina.</string>
+    <string name="assignment_retry">Pokušaj ponovno</string>
+    <string name="assignment_plan_locked">Plan je već dodijeljen ovom terminu i nije ga moguće mijenjati.</string>
 </resources>

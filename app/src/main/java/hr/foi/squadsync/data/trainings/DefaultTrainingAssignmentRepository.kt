@@ -53,6 +53,17 @@ class DefaultTrainingAssignmentRepository(
         dataSource.getAssignedAthleteIds(session, trainingId)
     }
 
+    override suspend fun getAssignedPlanId(
+        trainingId: String,
+        teamId: String
+    ): String? = withCoach { session ->
+        dataSource.getAssignedPlanId(
+            session,
+            trainingId,
+            teamId
+        )
+    }
+
     override suspend fun assignTraining(
         assignment: TrainingAssignment
     ) = withCoach { session ->
@@ -140,7 +151,17 @@ class DefaultTrainingAssignmentRepository(
     ): T {
         try {
             val session = requireCoach()
-            return action(session)
+            val result = action(session)
+            val current = requireCoach()
+            if (
+                current.user.id != session.user.id ||
+                current.accessToken != session.accessToken
+            ) {
+                throw TrainingAssignmentException(
+                    TrainingAssignmentError.SESSION_REQUIRED
+                )
+            }
+            return result
         } catch (e: CancellationException) {
             throw e
         } catch (e: TrainingAssignmentException) {

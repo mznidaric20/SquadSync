@@ -15,6 +15,12 @@ interface TrainingAssignmentDataSource {
         trainingId: String
     ): List<String>
 
+    suspend fun getAssignedPlanId(
+        session: AuthSession,
+        trainingId: String,
+        teamId: String
+    ): String?
+
     suspend fun assignTraining(
         session: AuthSession,
         assignment: TrainingAssignment

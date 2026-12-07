@@ -61,12 +61,26 @@ BEGIN
     SET plan_id = p_plan_id
     WHERE id = p_termin_id
       AND momcad_id = p_momcad_id
-      AND public.je_trener_termina(id);
+      AND public.je_trener_termina(id)
+      AND (plan_id IS NULL OR plan_id = p_plan_id);
 
     IF NOT FOUND THEN
-        RAISE EXCEPTION 'Termin treninga nije dostupan'
-            USING ERRCODE = '42501';
-    END IF;
+        IF EXISTS (
+                SELECT 1
+                FROM public.termini_treninga
+                WHERE id = p_termin_id
+                  AND momcad_id = p_momcad_id
+                  AND public.je_trener_termina(id)
+                  AND plan_id IS NOT NULL
+                  AND plan_id <> p_plan_id
+            ) THEN
+                RAISE EXCEPTION 'Termin vec ima dodijeljen drugi plan'
+                    USING ERRCODE = '22023';
+            END IF;
+
+            RAISE EXCEPTION 'Termin treninga nije dostupan'
+                USING ERRCODE = '42501';
+        END IF;
 
     -- Dodjeljivanje treninga sportasima
     INSERT INTO public.sudionici_treninga (
