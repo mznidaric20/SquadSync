@@ -14,6 +14,7 @@ import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -245,7 +246,8 @@ class CreateTrainingScreenTest {
     }
 
     private fun changePicker(type: Class<out View>, update: (View) -> Unit) {
-        onView(isAssignableFrom(type)).perform(object : ViewAction {
+        // Ciljamo prozor dijaloga jer forma ostaje otvorena ispod njega.
+        onView(isAssignableFrom(type)).inRoot(isDialog()).perform(object : ViewAction {
             override fun getConstraints() = isAssignableFrom(type)
             override fun getDescription() = "Odabir datuma ili vremena treninga"
             override fun perform(uiController: UiController, view: View) {
@@ -253,7 +255,7 @@ class CreateTrainingScreenTest {
                 uiController.loopMainThreadUntilIdle()
             }
         })
-        onView(withId(android.R.id.button1)).perform(click())
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
     }
 
     private fun waitFor(tag: String) {
