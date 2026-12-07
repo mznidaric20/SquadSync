@@ -110,4 +110,16 @@
     <string name="team_join_invalid_code">Momčad s tim kodom ne postoji. Provjeri kod.</string>
     <string name="team_join_already_member">Već si član ove momčadi.</string>
     <string name="team_join_unavailable">Pridruživanje trenutno nije moguće. Pokušaj ponovno.</string>
+
+    <!-- SCRUM-32: Planiranje treninga i definiranje vježbi -->
+
+    <string name="access_training_management">Planiranje treninga</string>
+    <string name="access_training_management_info">Upravljanje vježbama, planovima i rasporedom treninga.</string>
+    <string name="access_manage_exercises">Definiranje vježbi</string>
+    <string name="access_manage_exercises_info">Kreiraj vježbe i definiraj serije, ponavljanja i opterećenje.</string>
+    <!-- Priprema za SCRUM-51 i SCRUM-67 -->
+    <string name="access_training_plan">Izrada plana treninga</string>
+    <string name="access_training_plan_info">Sastavi plan treninga od definiranih vježbi.</string>
+    <string name="access_training_schedule">Izrada rasporeda treninga</string>
+    <string name="access_training_schedule_info">Odaberi momčad, pregledaj raspored i dodaj novi termin treninga.</string>
 </resources>

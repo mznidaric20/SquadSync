@@ -23,6 +23,8 @@ import hr.foi.squadsync.domain.teams.TeamJoinRepository
 import hr.foi.squadsync.domain.teams.TeamRepository
 import hr.foi.squadsync.domain.teams.CreateTeamRepository
 import io.github.jan.supabase.SupabaseClient
+import hr.foi.squadsync.data.remote.SupabaseExerciseRepository
+import hr.foi.squadsync.domain.exercises.ExerciseRepository
 
 class AppContainer(context: Context) {
 
@@ -89,4 +91,13 @@ class AppContainer(context: Context) {
 
     val teamRepository: TeamRepository =
         teamListRepository ?: DefaultTeamRepository(authRepository, teamDataSource)
+
+    // Kreiranje i dohvaćanje vježbi
+    val exerciseRepository: ExerciseRepository? =
+        supabaseClient?.let {
+            SupabaseExerciseRepository(
+                client = it,
+                authRepository = authRepository
+            )
+        }
 }

@@ -1,0 +1,189 @@
+package hr.foi.squadsync.ui.exercises
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import hr.foi.squadsync.domain.exercises.CreateExerciseRequest
+import hr.foi.squadsync.domain.exercises.Exercise
+import hr.foi.squadsync.domain.exercises.ExerciseRepository
+import hr.foi.squadsync.domain.validation.ExerciseValidator
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancelChildren
+data class ExerciseUiState(
+    val name: String = "",
+    val sets: String = "",
+    val repetitions: String = "",
+    val weightKg: String = "",
+    val exercises: List<Exercise> = emptyList(),
+    val isLoading: Boolean = false,
+    val isSaving: Boolean = false,
+    val error: String? = null,
+    val success: String? = null
+)
+
+class ExerciseViewModel(
+    private val repository: ExerciseRepository,
+    private val trainerId: String
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ExerciseUiState())
+    val uiState = _uiState.asStateFlow()
+
+    init {
+        loadExercises()
+    }
+
+    fun onNameChange(value: String) {
+        if (_uiState.value.isSaving) return
+
+        _uiState.update {
+            it.copy(name = value, error = null, success = null)
+        }
+    }
+
+    fun onSetsChange(value: String) {
+        if (_uiState.value.isSaving) return
+
+        _uiState.update {
+            it.copy(sets = value, error = null, success = null)
+        }
+    }
+
+    fun onRepetitionsChange(value: String) {
+        if (_uiState.value.isSaving) return
+
+        _uiState.update {
+            it.copy(repetitions = value, error = null, success = null)
+        }
+    }
+
+    fun onWeightChange(value: String) {
+        if (_uiState.value.isSaving) return
+
+        _uiState.update {
+            it.copy(weightKg = value, error = null, success = null)
+        }
+    }
+
+    fun loadExercises() {
+        if (_uiState.value.isLoading || _uiState.value.isSaving) return
+
+        _uiState.update {
+            it.copy(isLoading = true, error = null)
+        }
+
+        viewModelScope.launch {
+            try {
+                val exercises = repository.getExercises(trainerId)
+
+                _uiState.update {
+                    it.copy(
+                        exercises = exercises,
+                        isLoading = false
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = "Dohvaćanje vježbi nije uspjelo."
+                    )
+                }
+            }
+        }
+    }
+
+    fun saveExercise() {
+        val state = _uiState.value
+
+        if (state.isSaving || state.isLoading) return
+
+        val sets = state.sets.trim().toIntOrNull()
+        val repetitions = state.repetitions.trim().toIntOrNull()
+        val weight = state.weightKg.trim()
+            .replace(',', '.')
+            .toDoubleOrNull()
+
+        if (state.sets.isNotBlank() && sets == null) {
+            showError("Broj serija mora biti cijeli broj.")
+            return
+        }
+
+        if (state.repetitions.isNotBlank() && repetitions == null) {
+            showError("Broj ponavljanja mora biti cijeli broj.")
+            return
+        }
+
+        if (state.weightKg.isNotBlank() && weight == null) {
+            showError("Opterećenje mora biti valjan broj.")
+            return
+        }
+
+        val request = CreateExerciseRequest(
+            trainerId = trainerId,
+            name = state.name.trim(),
+            sets = sets,
+            repetitions = repetitions,
+            weightKg = weight
+        )
+
+        val validationError = ExerciseValidator.validate(request)
+
+        if (validationError != null) {
+            showError(validationError)
+            return
+        }
+
+        _uiState.update {
+            it.copy(
+                isSaving = true,
+                error = null,
+                success = null
+            )
+        }
+
+        viewModelScope.launch {
+            try {
+                val savedExercise = repository.createExercise(request)
+
+                _uiState.update {
+                    it.copy(
+                        name = "",
+                        sets = "",
+                        repetitions = "",
+                        weightKg = "",
+                        exercises = (it.exercises + savedExercise)
+                            .distinctBy { exercise -> exercise.id }
+                            .sortedBy { exercise -> exercise.name.lowercase() },
+                        isSaving = false,
+                        success = "Vježba je uspješno spremljena."
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isSaving = false,
+                        error = "Spremanje vježbe nije uspjelo."
+                    )
+                }
+            }
+        }
+    }
+
+    fun clear() {
+        viewModelScope.coroutineContext.cancelChildren()
+        _uiState.value = ExerciseUiState()
+    }
+    private fun showError(message: String) {
+        _uiState.update {
+            it.copy(error = message, success = null)
+        }
+    }
+}

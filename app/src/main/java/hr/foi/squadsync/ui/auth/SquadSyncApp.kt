@@ -24,6 +24,11 @@ import hr.foi.squadsync.ui.teams.TeamsRoute
 import hr.foi.squadsync.ui.teams.teamViewModelFactory
 import hr.foi.squadsync.ui.access.RoleAwareScreen
 import kotlinx.coroutines.launch
+import hr.foi.squadsync.domain.exercises.ExerciseRepository
+import hr.foi.squadsync.ui.exercises.ExerciseScreen
+import hr.foi.squadsync.ui.exercises.ExerciseViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 
 private enum class AuthDestination {
     LOGIN,
@@ -34,7 +39,8 @@ private enum class TeamDestination {
     HOME,
     CREATE_TEAM,
     MY_TEAMS,
-    MEMBERS
+    MEMBERS,
+    EXERCISES
 }
 
 @Composable
@@ -43,7 +49,8 @@ fun SquadSyncApp(
     teamJoinRepository: TeamJoinRepository,
     createTeamRepository: CreateTeamRepository? = null,
     teamListRepository: SupabaseTeamListRepository? = null,
-    teamRepository: TeamRepository? = null
+    teamRepository: TeamRepository? = null,
+    exerciseRepository: ExerciseRepository? = null
 ) {
     val factory = remember(repository) {
         authViewModelFactory(repository)
@@ -131,7 +138,8 @@ fun SquadSyncApp(
                     onAccessCodeChange = joinTeamViewModel::onAccessCodeChange,
                     onJoinTeam = joinTeamViewModel::submit,
                     createTeamRepository = createTeamRepository,
-                    teamRepository = teamListRepository ?: teamRepository
+                    teamRepository = teamListRepository ?: teamRepository,
+                    exerciseRepository = exerciseRepository
                 )
             }
         }
@@ -177,7 +185,8 @@ private fun AuthenticatedContent(
     onAccessCodeChange: (String) -> Unit,
     onJoinTeam: () -> Unit,
     createTeamRepository: CreateTeamRepository?,
-    teamRepository: TeamRepository?
+    teamRepository: TeamRepository?,
+    exerciseRepository: ExerciseRepository?
 ) {
     var teamDestination by rememberSaveable {
         mutableStateOf(TeamDestination.HOME)
@@ -219,6 +228,46 @@ private fun AuthenticatedContent(
     }
 
     when {
+        coach &&
+                teamDestination == TeamDestination.EXERCISES &&
+                exerciseRepository != null -> {
+
+            val exerciseFactory = remember(exerciseRepository, user.id) {
+                object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>
+                    ): T {
+                        return ExerciseViewModel(
+                            repository = exerciseRepository,
+                            trainerId = user.id
+                        ) as T
+                    }
+                }
+            }
+
+            val exerciseViewModel: ExerciseViewModel = viewModel(
+                key = "exercises_${user.id}",
+                factory = exerciseFactory
+            )
+
+            LaunchedEffect(exerciseViewModel) {
+                exerciseViewModel.loadExercises()
+            }
+
+            DisposableEffect(exerciseViewModel) {
+                onDispose {
+                    exerciseViewModel.clear()
+                }
+            }
+
+            ExerciseScreen(
+                viewModel = exerciseViewModel,
+                onBack = {
+                    teamDestination = TeamDestination.HOME
+                }
+            )
+        }
 
         coach &&
                 teamDestination == TeamDestination.MY_TEAMS &&
@@ -350,6 +399,12 @@ private fun AuthenticatedContent(
                     onMyTeamsClick = {
                         if (coach && teamRepository != null) {
                             teamDestination = TeamDestination.MY_TEAMS
+                        }
+                    },
+
+                    onManageExercisesClick = {
+                        if (coach && exerciseRepository != null) {
+                            teamDestination = TeamDestination.EXERCISES
                         }
                     }
                 )

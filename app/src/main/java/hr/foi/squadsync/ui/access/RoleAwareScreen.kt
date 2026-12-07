@@ -43,6 +43,8 @@ import hr.foi.squadsync.ui.auth.SessionScreen
 import hr.foi.squadsync.ui.auth.SessionUiState
 import hr.foi.squadsync.ui.teams.JoinTeamUiState
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.TextButton
 
 private enum class RoleTab { PROFILE, ROLE_OVERVIEW }
 
@@ -71,7 +73,10 @@ fun RoleAwareScreen(
     onAccessCodeChange: (String) -> Unit,
     onJoinTeam: () -> Unit,
     onCreateTeamClick: () -> Unit = {},
-    onMyTeamsClick: () -> Unit = {}
+    onMyTeamsClick: () -> Unit = {},
+    onManageExercisesClick: () -> Unit = {},
+    onTrainingPlanClick: (() -> Unit)? = null,
+    onTrainingScheduleClick: (() -> Unit)? = null
 )
  {
     var tab by rememberSaveable(user.id) { mutableStateOf(RoleTab.PROFILE) }
@@ -113,7 +118,10 @@ fun RoleAwareScreen(
                 RoleTab.ROLE_OVERVIEW -> RoleOverviewScreen(
                     user = user,
                     onCreateTeamClick = onCreateTeamClick,
-                    onMyTeamsClick = onMyTeamsClick
+                    onMyTeamsClick = onMyTeamsClick,
+                    onManageExercisesClick = onManageExercisesClick,
+                    onTrainingPlanClick = onTrainingPlanClick,
+                    onTrainingScheduleClick = onTrainingScheduleClick
                 )
             }
         }
@@ -121,7 +129,14 @@ fun RoleAwareScreen(
 }
 
 @Composable
-private fun RoleOverviewScreen(user: UserProfile, onCreateTeamClick: () -> Unit, onMyTeamsClick: () -> Unit) {
+private fun RoleOverviewScreen(user: UserProfile, onCreateTeamClick: () -> Unit, onMyTeamsClick: () -> Unit, onManageExercisesClick: () -> Unit,
+                               onTrainingPlanClick: (() -> Unit)?,
+                               onTrainingScheduleClick: (() -> Unit)?) {
+
+    var trainingExpanded by rememberSaveable(user.id) {
+        mutableStateOf(false)
+    }
+
     val title = if (user.role == UserRole.COACH) R.string.access_role_coach else R.string.access_role_athlete
     val entries = accessEntries.filter { RoleAccessPolicy.canAccess(user.role, it.action) }
 
@@ -166,6 +181,148 @@ private fun RoleOverviewScreen(user: UserProfile, onCreateTeamClick: () -> Unit,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+                }
+            }
+        }
+        if (RoleAccessPolicy.canAccess(
+                user.role,
+                AccessAction.MANAGE_EXERCISES
+            )
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                trainingExpanded = !trainingExpanded
+                            }
+                            .padding(18.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        AuthIcon(
+                            R.drawable.ic_shield,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+
+                        Spacer(Modifier.width(12.dp))
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                stringResource(
+                                    R.string.access_training_management
+                                ),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+
+                            Text(
+                                stringResource(
+                                    R.string.access_training_management_info
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        Text(
+                            text = if (trainingExpanded) "▲" else "▼",
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    if (trainingExpanded) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 18.dp)
+                        )
+
+                        TextButton(
+                            onClick = onManageExercisesClick,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    stringResource(
+                                        R.string.access_manage_exercises
+                                    ),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+
+                                Text(
+                                    stringResource(
+                                        R.string.access_manage_exercises_info
+                                    ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 18.dp)
+                        )
+
+                        // Priprema za SCRUM-51
+                        TextButton(
+                            onClick = { onTrainingPlanClick?.invoke() },
+                            enabled = onTrainingPlanClick != null,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    stringResource(R.string.access_training_plan),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+
+                                Text(
+                                    stringResource(R.string.access_training_plan_info),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 18.dp)
+                        )
+
+                        TextButton(
+                            onClick = { onTrainingScheduleClick?.invoke() },
+                            enabled = onTrainingScheduleClick != null,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    stringResource(R.string.access_training_schedule),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+
+                                Text(
+                                    stringResource(R.string.access_training_schedule_info),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
                     }
                 }
             }
