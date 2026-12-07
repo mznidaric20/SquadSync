@@ -1,6 +1,7 @@
 package hr.foi.squadsync.trainings
 
 import hr.foi.squadsync.auth.MainDispatcherRule
+import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.trainings.Training
 import hr.foi.squadsync.domain.trainings.TrainingError
 import hr.foi.squadsync.domain.trainings.TrainingException
@@ -32,13 +33,13 @@ class CreateTrainingViewModelTest {
 
     @Test fun missingDateOrTimeShowsErrorWithoutSaving() = runTest {
         viewModel.createTraining()
-        assertNotNull(viewModel.uiState.value.error)
+        assertEquals(R.string.training_date_time_required, viewModel.uiState.value.error)
 
         viewModel.onDateChange(date)
         viewModel.createTraining()
         runCurrent()
 
-        assertNotNull(viewModel.uiState.value.error)
+        assertEquals(R.string.training_date_time_required, viewModel.uiState.value.error)
         assertEquals(0, repository.calls)
     }
 
@@ -59,7 +60,7 @@ class CreateTrainingViewModelTest {
         viewModel.createTraining()
         runCurrent()
 
-        assertNotNull(viewModel.uiState.value.error)
+        assertEquals(R.string.training_invalid_time, viewModel.uiState.value.error)
         assertFalse(viewModel.uiState.value.isCreated)
         assertEquals(0, repository.calls)
     }
@@ -90,7 +91,7 @@ class CreateTrainingViewModelTest {
 
         assertEquals(date, viewModel.uiState.value.date)
         assertEquals(time, viewModel.uiState.value.time)
-        assertNotNull(viewModel.uiState.value.error)
+        assertEquals(R.string.training_data_unavailable, viewModel.uiState.value.error)
         assertFalse(viewModel.uiState.value.isSaving)
         assertFalse(viewModel.uiState.value.isCreated)
 
@@ -117,7 +118,7 @@ class CreateTrainingViewModelTest {
 
         assertEquals(date, withoutStorage.uiState.value.date)
         assertEquals(time, withoutStorage.uiState.value.time)
-        assertNotNull(withoutStorage.uiState.value.error)
+        assertEquals(R.string.training_storage_unavailable, withoutStorage.uiState.value.error)
         assertFalse(withoutStorage.uiState.value.isCreated)
         assertFalse(withoutStorage.uiState.value.isSaving)
     }

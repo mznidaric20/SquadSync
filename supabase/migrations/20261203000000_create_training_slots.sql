@@ -1,5 +1,7 @@
 -- SCRUM-185: termini treninga za postojece momcadi.
--- Prije primjene provjeriti postoji li vec tablica za ovu namjenu.
+-- Povijesna pocetna migracija od 3. 12. 2026., nije puna aktualna shema.
+-- Naziv, plan_id i kasnija RLS pravila dodani su kroz SCRUM-207.
+-- Aktualnu shemu i nacin rada s bazom opisuje supabase/README.md.
 begin;
 
 create table public.termini_treninga (

@@ -275,7 +275,8 @@ private class ScheduleScreenRepository : TrainingRepository {
     override suspend fun getTrainings(teamId: String): List<Training> {
         gate?.await()
         error?.let { throw TrainingException(it) }
-        return trainings.toList()
+        // Testni repozitorij postuje isti ugovor kao stvarni repozitorij.
+        return trainings.filter { it.teamId == teamId }.sortedBy { it.startsAt }
     }
 
     override suspend fun createTraining(teamId: String, startsAt: LocalDateTime): Training {

@@ -123,6 +123,12 @@
     <string name="training_choose_time">Odaberi vrijeme</string>
     <string name="training_save">Spremi trening</string>
     <string name="training_cancel">Odustani</string>
+    <string name="training_date_time_required">Odaberi datum i vrijeme početka treninga.</string>
+    <string name="training_storage_unavailable">Spremanje termina trenutačno nije dostupno.</string>
+    <string name="training_session_required">Za raspored treninga potrebna je važeća prijava.</string>
+    <string name="training_access_denied">Nemaš ovlasti za raspored ove momčadi.</string>
+    <string name="training_invalid_time">Odaberi važeći datum i vrijeme u budućnosti.</string>
+    <string name="training_data_unavailable">Raspored nije dostupan. Provjeri vezu i pokušaj ponovno.</string>
     <string name="training_schedule_title">Raspored treninga</string>
     <string name="training_schedule_all">Svi planirani termini</string>
     <string name="training_schedule_session">Trening</string>

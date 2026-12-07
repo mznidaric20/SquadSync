@@ -87,7 +87,7 @@ fun CreateTrainingScreen(
         }
 
         state.error?.let {
-            Text(it, color = MaterialTheme.colorScheme.error,
+            Text(stringResource(it), color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.testTag("training_form_error"))
         }
 

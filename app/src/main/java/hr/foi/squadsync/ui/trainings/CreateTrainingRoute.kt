@@ -35,7 +35,8 @@ fun CreateTrainingRoute(
 
     DisposableEffect(viewModel, activity) {
         onDispose {
-            // Rotacija zadržava odabrani datum i vrijeme u ViewModelu.
+            // Rotacija zatvara kompoziciju, ali zadrzava ViewModel i njegov obrazac.
+            // Stvarni izlazak s ekrana brise obrazac i otkazuje spremanje.
             if (activity?.isChangingConfigurations != true) viewModel.onScreenClosed()
         }
     }
