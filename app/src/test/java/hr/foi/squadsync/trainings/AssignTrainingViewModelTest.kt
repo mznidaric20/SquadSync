@@ -45,6 +45,28 @@ class AssignTrainingViewModelTest {
     }
 
     @Test
+    fun duplicateLoadingIsPrevented() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        repository.loadGate = gate
+
+        val viewModel = createViewModel()
+        runCurrent()
+
+        viewModel.loadData()
+        viewModel.loadData()
+        runCurrent()
+
+        assertEquals(1, repository.loadCalls)
+        assertTrue(viewModel.uiState.value.isLoading)
+
+        gate.complete(Unit)
+        runCurrent()
+
+        assertFalse(viewModel.uiState.value.isLoading)
+        assertEquals(1, repository.loadCalls)
+    }
+
+    @Test
     fun assignmentRequiresPlanAndAthletes() = runTest {
         val viewModel = createViewModel()
         runCurrent()
@@ -368,6 +390,8 @@ private class FakeAssignmentRepository :
     var assignedIds: List<String> = emptyList()
 
     var loadError: TrainingAssignmentError? = null
+    var loadGate: CompletableDeferred<Unit>? = null
+    var loadCalls = 0
     var saveError: TrainingAssignmentError? = null
     var saveGate: CompletableDeferred<Unit>? = null
 
@@ -377,6 +401,8 @@ private class FakeAssignmentRepository :
         mutableListOf<TrainingAssignment>()
 
     override suspend fun getAvailablePlans(): List<TrainingPlan> {
+        loadCalls++
+        loadGate?.await()
         loadError?.let {
             throw TrainingAssignmentException(it)
         }
