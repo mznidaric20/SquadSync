@@ -102,6 +102,27 @@ Ručna provjera zajedničkog Supabasea prošla je 8. 12. 2026., prema potvrdi
 korisnika: plan se sprema i ponovno otvara nakon zatvaranja aplikacije,
 a odabrani plan i član ostaju spremljeni nakon ponovnog otvaranja dodjele.
 
+## Dorade nakon pregleda SCRUM-51
+
+Kod pogrešaka `SESSION_REQUIRED` i `ACCESS_DENIED` pregled planova uklanja
+učitani popis i odabrani plan. Zaglavlje zato više ne prikazuje naziv plana
+kojem korisnik nema pristup. Obična pogreška veze zadržava podatke prethodnog
+dohvata uz poruku pogreške i mogućnost ponovnog pokušaja.
+
+`TrainingPlanUiState.canSave` dopušta spremanje tek nakon uspješnog dohvata
+vježbi. Isto pravilo koriste gumb i ViewModel. Neuspjeli ponovni dohvat čuva
+naziv i odabrane vježbe u nacrtu, a spremanje se omogućuje kad ponovni pokušaj
+uspije.
+
+Jedinični testovi provjeravaju brisanje podataka za obje pogreške pristupa,
+ponašanje kod pogreške veze i spremanje nakon uspješnog ponovnog dohvata.
+Android testovi provjeravaju da stari naziv nestaje sa zaslona te da je gumb
+za spremanje onemogućen do uspješnog ponovnog pokušaja.
+
+Pri spajanju aktualnog `dev` zadržani su planovi treninga, privole i pregled
+dodijeljenih treninga za sportaše. Testni ekrani planova dobili su i obavezni
+repozitorij privola koji je dodan na `dev` grani.
+
 ## Aktualna baza
 
 Tablica `termini_treninga` proširena je u sklopu SCRUM-207. Aktualno stanje

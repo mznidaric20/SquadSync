@@ -110,6 +110,15 @@
     <string name="team_join_invalid_code">Momčad s tim kodom ne postoji. Provjeri kod.</string>
     <string name="team_join_already_member">Već si član ove momčadi.</string>
     <string name="team_join_unavailable">Pridruživanje trenutno nije moguće. Pokušaj ponovno.</string>
+    <string name="consent_title">Privola za obradu podataka</string>
+    <string name="consent_text">Pristajem da aplikacija SquadSync sprema i obrađuje sljedeće moje podatke:\n• osobne podatke, npr. ime, prezime i e-poštu;\n• zdravstvene podatke, npr. puls i zasićenost krvi kisikom (SpO2);\n• podatke o izvedbi na treninzima, npr. korake, potrošene kalorije, prijeđenu udaljenost, serije, ponavljanja i opterećenje.\n\nTe podatke vidi samo trener momčadi u kojoj treniram. Koristi ih samo za praćenje mog napretka i prilagodbu treninga.\n\nDavanje privole je dobrovoljno. Mogu je povući u bilo kojem trenutku na svom profilu. Nakon povlačenja aplikacija više ne sprema nova mjerenja sa sata.</string>
+    <string name="consent_button">Dajem privolu</string>
+    <string name="consent_withdraw_button">Povlačim privolu</string>
+    <string name="consent_retry_button">Pokušaj ponovno</string>
+    <string name="consent_given">Privola je dana %1$s.</string>
+    <string name="consent_withdrawn">Privola je povučena %1$s.</string>
+    <string name="consent_session_required">Prijava je istekla. Prijavi se ponovno.</string>
+    <string name="consent_unavailable">Dogodila se pogreška. Pokušaj ponovno ili kasnije.</string>
 
     <!-- SCRUM-32: Planiranje treninga i definiranje vježbi -->
 
@@ -250,4 +259,20 @@
     <string name="training_plans_empty">Još nema spremljenih planova treninga.</string>
     <string name="training_plans_exercise_count">Broj vježbi: %1$d</string>
     <string name="training_plans_open">Otvori plan</string>
+
+    <!-- SCRUM-71: Pregled dodijeljenih treninga -->
+    <string name="assigned_training_title">Moji treninzi</string>
+    <string name="assigned_training_description">Pregled dodijeljenih treninga i aktivnosti.</string>
+    <string name="assigned_training_empty">Trenutno nemaš dodijeljenih treninga.</string>
+    <string name="assigned_training_details">Detalji treninga</string>
+    <string name="assigned_training_open">Pogledaj detalje</string>
+    <string name="assigned_training_date">Datum: %1$s</string>
+    <string name="assigned_training_time">Vrijeme: %1$s</string>
+    <string name="assigned_training_reload">Osvježi popis</string>
+    <string name="assigned_training_back">Natrag</string>
+    <string name="assigned_training_back_to_list">Natrag na popis</string>
+    <string name="assigned_training_session_required">Potrebna je ponovna prijava.</string>
+    <string name="assigned_training_access_denied">Nemaš pravo pristupa treninzima.</string>
+    <string name="assigned_training_unavailable">Dohvaćanje treninga nije uspjelo. Pokušaj ponovno.</string>
+
 </resources>

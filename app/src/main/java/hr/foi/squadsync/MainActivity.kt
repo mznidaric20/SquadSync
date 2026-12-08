@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
                     SquadSyncApp(
                         repository = container.authRepository,
                         teamJoinRepository = container.teamJoinRepository,
+                        consentRepository = container.consentRepository,
                         createTeamRepository = container.createTeamRepository,
                         teamListRepository = container.teamListRepository,
                         teamRepository = container.teamRepository,
@@ -42,7 +43,8 @@ class MainActivity : ComponentActivity() {
                         planExerciseRepository = container.planExerciseRepository,
                         trainingPlanRepository = container.trainingPlanRepository,
                         trainingAssignmentRepository = container.trainingAssignmentRepository,
-                        exerciseRepository = container.exerciseRepository
+                        exerciseRepository = container.exerciseRepository,
+                        assignedTrainingRepository = container.assignedTrainingRepository
                     )
 
                     Spacer(

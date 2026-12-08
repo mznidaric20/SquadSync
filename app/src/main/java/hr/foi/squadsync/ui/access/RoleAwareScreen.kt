@@ -41,6 +41,7 @@ import hr.foi.squadsync.domain.auth.UserRole
 import hr.foi.squadsync.ui.auth.AuthIcon
 import hr.foi.squadsync.ui.auth.SessionScreen
 import hr.foi.squadsync.ui.auth.SessionUiState
+import hr.foi.squadsync.ui.consent.ConsentUiState
 import hr.foi.squadsync.ui.teams.JoinTeamUiState
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.HorizontalDivider
@@ -76,6 +77,11 @@ private val accessEntries = listOf(
         AccessAction.VIEW_OWN_MEMBERSHIPS,
         R.string.access_view_memberships,
         R.string.access_view_memberships_info
+    ),
+    AccessEntry(
+        AccessAction.VIEW_ASSIGNED_TRAININGS,
+        R.string.assigned_training_title,
+        R.string.assigned_training_description
     )
 )
 
@@ -88,11 +94,16 @@ fun RoleAwareScreen(
     joinTeamState: JoinTeamUiState,
     onAccessCodeChange: (String) -> Unit,
     onJoinTeam: () -> Unit,
+    consentState: ConsentUiState,
+    onGiveConsent: () -> Unit,
+    onWithdrawConsent: () -> Unit,
+    onRetryConsent: () -> Unit,
     onCreateTeamClick: () -> Unit = {},
     onMyTeamsClick: () -> Unit = {},
     onManageExercisesClick: () -> Unit = {},
     onTrainingPlanClick: (() -> Unit)? = null,
-    onTrainingScheduleClick: (() -> Unit)? = null
+    onTrainingScheduleClick: (() -> Unit)? = null,
+    onAssignedTrainingsClick: () -> Unit = {}
 ) {
     var tab by rememberSaveable(user.id) {
         mutableStateOf(RoleTab.PROFILE)
@@ -143,6 +154,10 @@ fun RoleAwareScreen(
                     joinTeamState = joinTeamState,
                     onAccessCodeChange = onAccessCodeChange,
                     onJoinTeam = onJoinTeam,
+                    consentState = consentState,
+                    onGiveConsent = onGiveConsent,
+                    onWithdrawConsent = onWithdrawConsent,
+                    onRetryConsent = onRetryConsent,
                     onCreateTeamClick = onCreateTeamClick,
                     onMyTeamsClick = onMyTeamsClick
                 )
@@ -153,7 +168,8 @@ fun RoleAwareScreen(
                     onMyTeamsClick = onMyTeamsClick,
                     onManageExercisesClick = onManageExercisesClick,
                     onTrainingPlanClick = onTrainingPlanClick,
-                    onTrainingScheduleClick = onTrainingScheduleClick
+                    onTrainingScheduleClick = onTrainingScheduleClick,
+                    onAssignedTrainingsClick = onAssignedTrainingsClick
                 )
             }
         }
@@ -167,7 +183,8 @@ private fun RoleOverviewScreen(
     onMyTeamsClick: () -> Unit,
     onManageExercisesClick: () -> Unit,
     onTrainingPlanClick: (() -> Unit)?,
-    onTrainingScheduleClick: (() -> Unit)?
+    onTrainingScheduleClick: (() -> Unit)?,
+    onAssignedTrainingsClick: () -> Unit
 ) {
     var trainingExpanded by rememberSaveable(user.id) {
         mutableStateOf(false)
@@ -222,11 +239,14 @@ private fun RoleOverviewScreen(
                     .fillMaxWidth()
                     .clickable(
                         enabled = item.action == AccessAction.CREATE_TEAM ||
-                                item.action == AccessAction.VIEW_OWN_TEAMS
+                                item.action == AccessAction.VIEW_OWN_TEAMS ||
+                                item.action == AccessAction.VIEW_ASSIGNED_TRAININGS
                     ) {
                         when (item.action) {
                             AccessAction.CREATE_TEAM -> onCreateTeamClick()
                             AccessAction.VIEW_OWN_TEAMS -> onMyTeamsClick()
+                            AccessAction.VIEW_ASSIGNED_TRAININGS ->
+                                onAssignedTrainingsClick()
                             else -> Unit
                         }
                     },

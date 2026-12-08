@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import hr.foi.squadsync.data.local.LocalConsentRepository
 import hr.foi.squadsync.data.local.LocalTeamJoinRepository
 import hr.foi.squadsync.data.trainings.DefaultTrainingAssignmentRepository
 import hr.foi.squadsync.data.trainings.DefaultTrainingRepository
@@ -135,6 +136,7 @@ class TrainingPlanAssignmentScreenTest {
                 SquadSyncApp(
                     repository = scenario.auth,
                     teamJoinRepository = LocalTeamJoinRepository(),
+                    consentRepository = LocalConsentRepository(),
                     teamRepository = scenario.repository,
                     planExerciseRepository = data,
                     trainingPlanRepository = data,
