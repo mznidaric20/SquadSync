@@ -23,6 +23,9 @@ class ConsentViewModel(private val repository: ConsentRepository) : ViewModel() 
 
     // Poziva se kad se ekran otvori. Stanje se prvo brise da se ne vidi privola prethodnog korisnika.
     fun loadConsent() {
+        // Npr. kod okretanja ekrana tijekom povlacenja: staro ucitavanje ne smije prepisati spremljenu privolu.
+        if (_uiState.value.isLoading) return
+
         _uiState.value = ConsentUiState(isLoading = true)
         viewModelScope.launch {
             try {
