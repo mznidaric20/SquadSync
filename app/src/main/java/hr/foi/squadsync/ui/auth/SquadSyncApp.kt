@@ -19,6 +19,8 @@ import hr.foi.squadsync.domain.teams.CreateTeamRepository
 import hr.foi.squadsync.domain.teams.CreateTeamError
 import hr.foi.squadsync.domain.teams.CreateTeamException
 import hr.foi.squadsync.domain.trainings.TrainingRepository
+import hr.foi.squadsync.domain.plans.PlanExerciseRepository
+import hr.foi.squadsync.domain.plans.TrainingPlanRepository
 import hr.foi.squadsync.data.remote.SupabaseTeamListRepository
 import hr.foi.squadsync.ui.consent.ConsentUiState
 import hr.foi.squadsync.ui.consent.ConsentViewModel
@@ -32,6 +34,8 @@ import hr.foi.squadsync.ui.teams.teamViewModelFactory
 import hr.foi.squadsync.ui.access.RoleAwareScreen
 import hr.foi.squadsync.ui.trainings.CreateTrainingRoute
 import hr.foi.squadsync.ui.trainings.TrainingScheduleRoute
+import hr.foi.squadsync.ui.plans.CreateTrainingPlanRoute
+import hr.foi.squadsync.ui.plans.TrainingPlansRoute
 import kotlinx.coroutines.launch
 import hr.foi.squadsync.domain.trainings.TrainingAssignmentRepository
 import hr.foi.squadsync.ui.trainings.AssignTrainingRoute
@@ -60,6 +64,8 @@ private enum class TeamDestination {
     CREATE_TRAINING,
     TRAINING_SCHEDULE,
     SELECT_SCHEDULE_TEAM,
+    CREATE_TRAINING_PLAN,
+    TRAINING_PLANS,
     ASSIGN_TRAINING,
     EXERCISES,
     ASSIGNED_TRAININGS
@@ -74,6 +80,8 @@ fun SquadSyncApp(
     teamListRepository: SupabaseTeamListRepository? = null,
     teamRepository: TeamRepository? = null,
     trainingRepository: TrainingRepository? = null,
+    planExerciseRepository: PlanExerciseRepository? = null,
+    trainingPlanRepository: TrainingPlanRepository? = null,
     trainingAssignmentRepository: TrainingAssignmentRepository? = null,
     exerciseRepository: ExerciseRepository? = null,
     assignedTrainingRepository: AssignedTrainingRepository? = null
@@ -187,6 +195,8 @@ fun SquadSyncApp(
                     createTeamRepository = createTeamRepository,
                     teamRepository = teamListRepository ?: teamRepository,
                     trainingRepository = trainingRepository,
+                    planExerciseRepository = planExerciseRepository,
+                    trainingPlanRepository = trainingPlanRepository,
                     trainingAssignmentRepository = trainingAssignmentRepository,
                     exerciseRepository = exerciseRepository,
                     assignedTrainingRepository = assignedTrainingRepository
@@ -241,6 +251,8 @@ private fun AuthenticatedContent(
     createTeamRepository: CreateTeamRepository?,
     teamRepository: TeamRepository?,
     trainingRepository: TrainingRepository?,
+    planExerciseRepository: PlanExerciseRepository?,
+    trainingPlanRepository: TrainingPlanRepository?,
     trainingAssignmentRepository: TrainingAssignmentRepository?,
     exerciseRepository: ExerciseRepository?,
     assignedTrainingRepository: AssignedTrainingRepository?
@@ -315,6 +327,25 @@ private fun AuthenticatedContent(
     }
 
     when {
+
+        coach && teamDestination == TeamDestination.TRAINING_PLANS -> {
+            TrainingPlansRoute(
+                coachId = user.id,
+                repository = trainingPlanRepository,
+                onCreatePlan = { teamDestination = TeamDestination.CREATE_TRAINING_PLAN },
+                onBack = { teamDestination = TeamDestination.HOME }
+            )
+        }
+
+        coach && teamDestination == TeamDestination.CREATE_TRAINING_PLAN -> {
+            CreateTrainingPlanRoute(
+                coachId = user.id,
+                repository = planExerciseRepository,
+                planRepository = trainingPlanRepository,
+                onSaved = { teamDestination = TeamDestination.TRAINING_PLANS },
+                onBack = { teamDestination = TeamDestination.TRAINING_PLANS }
+            )
+        }
 
         user.role == UserRole.ATHLETE &&
                 teamDestination == TeamDestination.ASSIGNED_TRAININGS -> {
@@ -610,6 +641,12 @@ private fun AuthenticatedContent(
                     onTrainingScheduleClick = {
                         if (coach && teamRepository != null) {
                             teamDestination = TeamDestination.SELECT_SCHEDULE_TEAM
+                        }
+                    },
+
+                    onTrainingPlanClick = {
+                        if (coach) {
+                            teamDestination = TeamDestination.TRAINING_PLANS
                         }
                     },
 

@@ -40,6 +40,8 @@ class MainActivity : ComponentActivity() {
                         teamListRepository = container.teamListRepository,
                         teamRepository = container.teamRepository,
                         trainingRepository = container.trainingRepository,
+                        planExerciseRepository = container.planExerciseRepository,
+                        trainingPlanRepository = container.trainingPlanRepository,
                         trainingAssignmentRepository = container.trainingAssignmentRepository,
                         exerciseRepository = container.exerciseRepository,
                         assignedTrainingRepository = container.assignedTrainingRepository

@@ -223,6 +223,43 @@
     <string name="assignment_retry">Pokušaj ponovno</string>
     <string name="assignment_plan_locked">Plan je već dodijeljen ovom terminu i nije ga moguće mijenjati.</string>
 
+    <!-- SCRUM-51: izrada plana treninga -->
+    <string name="training_plan_title">Novi plan treninga</string>
+    <string name="training_plan_description">Upiši naziv plana i dodaj postojeće vježbe s njihovim parametrima.</string>
+    <string name="training_plan_name">Naziv plana *</string>
+    <string name="training_plan_selected">Vježbe u planu (%1$d)</string>
+    <string name="training_plan_available">Dostupne vježbe</string>
+    <string name="training_plan_no_selected">Još nema odabranih vježbi.</string>
+    <string name="training_plan_no_available">Nema definiranih vježbi za odabir.</string>
+    <string name="training_plan_position">%1$d. %2$s</string>
+    <string name="training_plan_parameters">Serije: %1$s · Ponavljanja: %2$s · Opterećenje: %3$s</string>
+    <string name="training_plan_weight">%1$s kg</string>
+    <string name="training_plan_not_set">Nije zadano</string>
+    <string name="training_plan_add">Dodaj u plan</string>
+    <string name="training_plan_remove">Ukloni</string>
+    <string name="training_plan_loading">Učitavanje vježbi…</string>
+    <string name="training_plan_retry">Pokušaj ponovno</string>
+    <string name="training_plan_save">Spremi plan</string>
+    <string name="training_plan_storage_unavailable">Spremanje planova trenutačno nije dostupno.</string>
+    <string name="training_plan_cancel">Odustani</string>
+    <string name="training_plan_session_required">Za rad s planovima potrebna je važeća prijava.</string>
+    <string name="training_plan_access_denied">Nemaš ovlasti za rad s ovim planovima i vježbama.</string>
+    <string name="training_plan_data_unavailable">Vježbe trenutačno nisu dostupne. Pokušaj ponovno.</string>
+    <string name="training_plan_name_required">Upiši naziv plana.</string>
+    <string name="training_plan_exercises_required">Dodaj barem jednu vježbu u plan.</string>
+    <string name="training_plan_invalid_parameters">Provjeri odabrane vježbe i njihove parametre.</string>
+    <string name="training_plan_request_failed">Planovi trenutačno nisu dostupni. Pokušaj ponovno.</string>
+    <string name="training_plan_saving">Spremanje plana…</string>
+    <string name="training_plan_saved">Plan treninga je spremljen.</string>
+    <string name="training_plan_back">Natrag</string>
+    <string name="training_plans_title">Planovi treninga</string>
+    <string name="training_plans_description">Pregledaj spremljene planove ili izradi novi plan treninga.</string>
+    <string name="training_plans_refresh">Osvježi planove</string>
+    <string name="training_plans_loading">Učitavanje planova…</string>
+    <string name="training_plans_empty">Još nema spremljenih planova treninga.</string>
+    <string name="training_plans_exercise_count">Broj vježbi: %1$d</string>
+    <string name="training_plans_open">Otvori plan</string>
+
     <!-- SCRUM-71: Pregled dodijeljenih treninga -->
     <string name="assigned_training_title">Moji treninzi</string>
     <string name="assigned_training_description">Pregled dodijeljenih treninga i aktivnosti.</string>
