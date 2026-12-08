@@ -118,6 +118,8 @@ Jedinični testovi provjeravaju brisanje podataka za obje pogreške pristupa,
 ponašanje kod pogreške veze i spremanje nakon uspješnog ponovnog dohvata.
 Android testovi provjeravaju da stari naziv nestaje sa zaslona te da je gumb
 za spremanje onemogućen do uspješnog ponovnog pokušaja.
+Tok spremanja provjerava povratak gumbima aplikacije. Sistemski Back provjerava
+se zasebno nad već spremljenim planom, bez prethodnog unosa teksta.
 
 Pri spajanju aktualnog `dev` zadržani su planovi treninga, privole i pregled
 dodijeljenih treninga za sportaše. Testni ekrani planova dobili su i obavezni

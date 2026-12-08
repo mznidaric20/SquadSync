@@ -43,9 +43,9 @@ class SavedTrainingPlansScreenTest {
         compose.onNodeWithTag("training_plan_details").performScrollToNode(hasTestTag("saved_plan_item_0"))
         compose.onNodeWithText("1. Čučanj").assertIsDisplayed()
         compose.onAllNodesWithText("Serije: 3", substring = true).onFirst().assertExists()
-        pressBack()
+        compose.onNodeWithTag("plans_back").performClick()
         waitFor("training_plans")
-        pressBack()
+        compose.onNodeWithTag("plans_back").performClick()
         compose.onNodeWithText("Planiranje treninga").performScrollTo().assertIsDisplayed()
         // Ponovni ulazak mora ponovno procitati repozitorij, bez oslanjanja na stari popis.
         compose.onNodeWithText("Izrada plana treninga").performScrollTo().performClick()
@@ -109,6 +109,19 @@ class SavedTrainingPlansScreenTest {
         compose.onNodeWithText("Privatni plan").assertDoesNotExist()
         compose.onNodeWithTag("training_plan_details").assertDoesNotExist()
         compose.onNodeWithTag("training_plans").assertExists()
+    }
+
+    @Test fun systemBackReturnsFromPlanDetailsToListAndRoleOverview() {
+        // Sistemski povratak provjeravamo bez prethodnog unosa i tipkovnice.
+        repository.plans += SavedTrainingPlan("saved-plan", "Spremljeni plan", emptyList())
+        showApp()
+        openPlans()
+        openSavedPlan("saved-plan")
+        pressBack()
+        waitFor("training_plans")
+        compose.onNodeWithTag("plan_open_saved-plan").assertExists()
+        pressBack()
+        compose.onNodeWithText("Planiranje treninga").performScrollTo().assertIsDisplayed()
     }
 
     private fun fillPlan() {
