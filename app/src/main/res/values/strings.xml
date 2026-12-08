@@ -213,4 +213,20 @@
     <string name="assignment_plan_notice">Odabrani plan vrijedi za sve sudionike ovog termina.</string>
     <string name="assignment_retry">Pokušaj ponovno</string>
     <string name="assignment_plan_locked">Plan je već dodijeljen ovom terminu i nije ga moguće mijenjati.</string>
+
+    <!-- SCRUM-71: Pregled dodijeljenih treninga -->
+    <string name="assigned_training_title">Moji treninzi</string>
+    <string name="assigned_training_description">Pregled dodijeljenih treninga i aktivnosti.</string>
+    <string name="assigned_training_empty">Trenutno nemaš dodijeljenih treninga.</string>
+    <string name="assigned_training_details">Detalji treninga</string>
+    <string name="assigned_training_open">Pogledaj detalje</string>
+    <string name="assigned_training_date">Datum: %1$s</string>
+    <string name="assigned_training_time">Vrijeme: %1$s</string>
+    <string name="assigned_training_reload">Osvježi popis</string>
+    <string name="assigned_training_back">Natrag</string>
+    <string name="assigned_training_back_to_list">Natrag na popis</string>
+    <string name="assigned_training_session_required">Potrebna je ponovna prijava.</string>
+    <string name="assigned_training_access_denied">Nemaš pravo pristupa treninzima.</string>
+    <string name="assigned_training_unavailable">Dohvaćanje treninga nije uspjelo. Pokušaj ponovno.</string>
+
 </resources>

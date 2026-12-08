@@ -38,6 +38,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import android.app.Activity
 import androidx.compose.ui.platform.LocalContext
+import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
+import hr.foi.squadsync.ui.trainings.AssignedTrainingRoute
 
 private enum class AuthDestination {
     LOGIN,
@@ -53,7 +55,8 @@ private enum class TeamDestination {
     TRAINING_SCHEDULE,
     SELECT_SCHEDULE_TEAM,
     ASSIGN_TRAINING,
-    EXERCISES
+    EXERCISES,
+    ASSIGNED_TRAININGS
 }
 
 @Composable
@@ -65,7 +68,8 @@ fun SquadSyncApp(
     teamRepository: TeamRepository? = null,
     trainingRepository: TrainingRepository? = null,
     trainingAssignmentRepository: TrainingAssignmentRepository? = null,
-    exerciseRepository: ExerciseRepository? = null
+    exerciseRepository: ExerciseRepository? = null,
+    assignedTrainingRepository: AssignedTrainingRepository? = null
 ) {
     val factory = remember(repository) {
         authViewModelFactory(repository)
@@ -156,7 +160,8 @@ fun SquadSyncApp(
                     teamRepository = teamListRepository ?: teamRepository,
                     trainingRepository = trainingRepository,
                     trainingAssignmentRepository = trainingAssignmentRepository,
-                    exerciseRepository = exerciseRepository
+                    exerciseRepository = exerciseRepository,
+                    assignedTrainingRepository = assignedTrainingRepository
                 )
             }
         }
@@ -205,7 +210,8 @@ private fun AuthenticatedContent(
     teamRepository: TeamRepository?,
     trainingRepository: TrainingRepository?,
     trainingAssignmentRepository: TrainingAssignmentRepository?,
-    exerciseRepository: ExerciseRepository?
+    exerciseRepository: ExerciseRepository?,
+    assignedTrainingRepository: AssignedTrainingRepository?
 ) {
     var teamDestination by rememberSaveable {
         mutableStateOf(TeamDestination.HOME)
@@ -277,6 +283,18 @@ private fun AuthenticatedContent(
     }
 
     when {
+
+        user.role == UserRole.ATHLETE &&
+                teamDestination == TeamDestination.ASSIGNED_TRAININGS -> {
+
+            AssignedTrainingRoute(
+                athleteId = user.id,
+                repository = assignedTrainingRepository,
+                onBack = {
+                    teamDestination = TeamDestination.HOME
+                }
+            )
+        }
 
         coach &&
                 teamDestination == TeamDestination.EXERCISES &&
@@ -556,6 +574,12 @@ private fun AuthenticatedContent(
                     onTrainingScheduleClick = {
                         if (coach && teamRepository != null) {
                             teamDestination = TeamDestination.SELECT_SCHEDULE_TEAM
+                        }
+                    },
+
+                    onAssignedTrainingsClick = {
+                        if (user.role == UserRole.ATHLETE) {
+                            teamDestination = TeamDestination.ASSIGNED_TRAININGS
                         }
                     }
                 )

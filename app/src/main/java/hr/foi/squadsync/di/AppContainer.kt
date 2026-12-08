@@ -31,6 +31,9 @@ import hr.foi.squadsync.data.trainings.DefaultTrainingAssignmentRepository
 import hr.foi.squadsync.domain.trainings.TrainingAssignmentRepository
 import hr.foi.squadsync.data.remote.SupabaseExerciseRepository
 import hr.foi.squadsync.domain.exercises.ExerciseRepository
+import hr.foi.squadsync.data.remote.SupabaseAssignedTrainingDataSource
+import hr.foi.squadsync.data.trainings.DefaultAssignedTrainingRepository
+import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
 
 class AppContainer(context: Context) {
 
@@ -118,6 +121,14 @@ class AppContainer(context: Context) {
             SupabaseExerciseRepository(
                 client = it,
                 authRepository = authRepository
+            )
+        }
+
+    val assignedTrainingRepository: AssignedTrainingRepository? =
+        supabaseClient?.let {
+            DefaultAssignedTrainingRepository(
+                authRepository = authRepository,
+                dataSource = SupabaseAssignedTrainingDataSource(it)
             )
         }
 }
