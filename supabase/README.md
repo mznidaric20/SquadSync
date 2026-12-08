@@ -51,6 +51,57 @@ Automatizirani Android testovi koriste izolirane repozitorije. Provjeravaju
 spremanje i ponovni pokušaj, svježi dohvat, povratak kroz ekrane, pogreške,
 rotaciju tijekom spremanja i zadržavanje otvorenog plana nakon rotacije.
 
+## SCRUM-193: provjera plana i dodjele treninga
+
+`TrainingPlanAssignmentApiTest` povezuje stvarni `SupabaseTrainingPlanRepository`
+sa `SupabaseTrainingAssignmentDataSource` i `DefaultTrainingAssignmentRepository`.
+Plan spremljen pozivom `spremi_plan_treninga` mora biti dostupan pri odabiru za
+dodjelu. Test zatim šalje njegov ID u `dodijeli_trening` i kroz novi repozitorij
+ponovno čita povezani plan i sportaša. HTTP odgovori su simulirani Ktor MockEngineom;
+ovaj test ne izvršava SQL funkcije niti provjerava RLS zajedničkog projekta.
+
+`TrainingPlanAssignmentScreenTest` provjerava dva toka kroz aplikaciju:
+
+- Izrada plana s dvije vježbe, odabir tog plana i jednog sportaša u rasporedu,
+  spremanje dodjele te ponovno otvaranje dodjele sa sačuvanim odabirom.
+- Neuspjela dodjela čuva odabrani plan i sportaša, a ponovni pokušaj sprema iste podatke.
+
+Android test koristi stvarne ekrane, ViewModele i repozitorije za raspored i
+dodjelu, uz zajedničke testne izvore podataka u memoriji.
+
+Automatizirana provjera 8. 12. 2026.: prolaze build, lint, svih 233 jedinična
+testa (uključujući novi API test) i dva nova Android testa na Pixelu 8 (API 36).
+Android provjera bila je usmjerena na novu klasu `TrainingPlanAssignmentScreenTest`;
+postojeći Android testovi prethodno su provjereni pri izradi SCRUM-190 i SCRUM-191.
+
+Postojeći testovi dodatno pokrivaju obavezan naziv, barem jednu vježbu,
+neispravne parametre, redoslijed i ponavljanje vježbi, nevažeću prijavu,
+nedostupan Supabase te očuvanje unosa tijekom rotacije.
+
+Ponovno pokretanje novih testova:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest --tests hr.foi.squadsync.plans.TrainingPlanAssignmentApiTest
+# Uz pokrenut emulator:
+.\gradlew.bat :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=hr.foi.squadsync.plans.TrainingPlanAssignmentScreenTest"
+```
+
+### Ručna provjera zajedničkog Supabasea
+
+Potrebni su prijava trenera, postojeća vježba, njegova testna momčad s članom
+i budući termin bez dodijeljenog plana.
+
+1. Izradi plan **Provjera plana SCRUM-51**, dodaj vježbe i spremi ga.
+2. Otvori spremljeni plan i usporedi naziv, redoslijed i parametre.
+3. Potpuno zatvori aplikaciju, ponovno je pokreni i otvori isti plan.
+4. U rasporedu svoje momčadi uz termin odaberi **Dodijeli trening**.
+5. Odaberi novi plan i jednog člana pa spremi dodjelu.
+6. Ponovno otvori dodjelu. Plan i član moraju ostati odabrani.
+
+Ručna provjera zajedničkog Supabasea prošla je 8. 12. 2026., prema potvrdi
+korisnika: plan se sprema i ponovno otvara nakon zatvaranja aplikacije,
+a odabrani plan i član ostaju spremljeni nakon ponovnog otvaranja dodjele.
+
 ## Aktualna baza
 
 Tablica `termini_treninga` proširena je u sklopu SCRUM-207. Aktualno stanje
