@@ -92,7 +92,7 @@ class TrainingPlanViewModel(
 
     fun savePlan() {
         val state = _uiState.value
-        if (state.isSaving || state.isLoading || state.savedPlanId != null) return
+        if (!state.canSave) return
         val request = SaveTrainingPlanRequest(
             id = draftId ?: UUID.randomUUID().toString().also { draftId = it },
             name = state.name.trim(),

@@ -19,8 +19,12 @@ import org.junit.Test
 class TrainingPlanSavingTest {
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
     private val exercise = PlanExercise("squat", "Čučanj", 3, 10, 40.0)
+    private var loadError: PlanExerciseException? = null
     private val bank = object : PlanExerciseRepository {
-        override suspend fun getExercises() = listOf(exercise)
+        override suspend fun getExercises(): List<PlanExercise> {
+            loadError?.let { throw it }
+            return listOf(exercise)
+        }
     }
     private val repository = SavingPlanRepository()
     private val viewModel = TrainingPlanViewModel(bank, repository)
@@ -39,12 +43,41 @@ class TrainingPlanSavingTest {
     }
 
     @Test fun invalidDraftIsNotSentToRepository() = runTest {
+        viewModel.loadExercises()
+        runCurrent()
         viewModel.savePlan()
         assertEquals(R.string.training_plan_name_required, viewModel.uiState.value.saveError)
         viewModel.onNameChange("Plan")
         viewModel.savePlan()
         assertEquals(R.string.training_plan_exercises_required, viewModel.uiState.value.saveError)
         assertTrue(repository.requests.isEmpty())
+    }
+
+    @Test fun savingWaitsForSuccessfulExerciseLoadAndRetryKeepsDraft() = runTest {
+        viewModel.savePlan()
+        assertTrue(repository.requests.isEmpty())
+        prepareDraft()
+        loadError = PlanExerciseException(PlanExerciseError.DATA_UNAVAILABLE)
+        viewModel.loadExercises(force = true)
+        viewModel.savePlan()
+        runCurrent()
+        viewModel.savePlan()
+        runCurrent()
+
+        assertTrue(repository.requests.isEmpty())
+        assertFalse(viewModel.uiState.value.canSave)
+        assertEquals(R.string.training_plan_data_unavailable, viewModel.uiState.value.error)
+        assertEquals("  Moj plan  ", viewModel.uiState.value.name)
+        assertEquals(listOf(exercise), viewModel.uiState.value.selectedExercises.map { it.exercise })
+
+        loadError = null
+        viewModel.loadExercises(force = true)
+        runCurrent()
+        assertTrue(viewModel.uiState.value.canSave)
+        viewModel.savePlan()
+        runCurrent()
+        assertEquals("Moj plan", repository.requests.single().name)
+        assertNotNull(viewModel.uiState.value.savedPlanId)
     }
 
     @Test fun savingBlocksDuplicateRequestAndDraftChanges() = runTest {

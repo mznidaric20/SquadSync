@@ -89,15 +89,62 @@ class TrainingPlansViewModelTest {
         assertEquals(R.string.training_plan_request_failed, model.uiState.value.error)
         assertFalse(model.uiState.value.hasLoaded)
     }
+
+    @Test fun sessionAndAccessErrorsClearCachedPlansAndSelectionBeforeRetry() = runTest {
+        for ((error, message) in listOf(
+            TrainingPlanError.SESSION_REQUIRED to R.string.training_plan_session_required,
+            TrainingPlanError.ACCESS_DENIED to R.string.training_plan_access_denied
+        )) {
+            val source = ReadingPlanRepository(listOf(plan))
+            val model = TrainingPlansViewModel(source)
+            model.loadPlans()
+            runCurrent()
+            model.openPlan(plan.id)
+            assertEquals(plan, model.uiState.value.selectedPlan)
+            source.fail = true
+            source.error = error
+            model.loadPlans(force = true)
+            runCurrent()
+
+            val state = model.uiState.value
+            assertTrue(state.plans.isEmpty())
+            assertNull(state.selectedPlanId)
+            assertNull(state.selectedPlan)
+            assertFalse(state.hasLoaded)
+            assertFalse(state.isLoading)
+            assertEquals(message, state.error)
+
+            source.fail = false
+            model.loadPlans(force = true)
+            runCurrent()
+            assertEquals(listOf(plan), model.uiState.value.plans)
+            assertNull(model.uiState.value.selectedPlanId)
+            assertNull(model.uiState.value.error)
+        }
+    }
+
+    @Test fun networkErrorKeepsCachedPlanWhileShowingFailedRefresh() = runTest {
+        viewModel.loadPlans()
+        runCurrent()
+        viewModel.openPlan(plan.id)
+        repository.fail = true
+        viewModel.loadPlans(force = true)
+        runCurrent()
+        assertEquals(plan, viewModel.uiState.value.selectedPlan)
+        assertEquals(listOf(plan), viewModel.uiState.value.plans)
+        assertEquals(R.string.training_plan_request_failed, viewModel.uiState.value.error)
+        assertFalse(viewModel.uiState.value.hasLoaded)
+    }
 }
 
 private class ReadingPlanRepository(var plans: List<SavedTrainingPlan>) : TrainingPlanRepository {
     var calls = 0
     var fail = false
+    var error = TrainingPlanError.DATA_UNAVAILABLE
     override suspend fun savePlan(request: SaveTrainingPlanRequest) = request.id
     override suspend fun getPlans(): List<SavedTrainingPlan> {
         calls++
-        if (fail) throw TrainingPlanException(TrainingPlanError.DATA_UNAVAILABLE)
+        if (fail) throw TrainingPlanException(error)
         return plans
     }
 }

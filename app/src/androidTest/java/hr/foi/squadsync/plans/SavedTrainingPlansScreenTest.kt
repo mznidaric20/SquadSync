@@ -95,6 +95,21 @@ class SavedTrainingPlansScreenTest {
         compose.onNodeWithTag("training_plans").assertDoesNotExist()
     }
 
+    @Test fun sessionErrorRemovesThePreviouslyOpenedPlanTitle() {
+        repository.plans += SavedTrainingPlan("private-plan", "Privatni plan", emptyList())
+        showApp()
+        openPlans()
+        openSavedPlan("private-plan")
+        compose.onNodeWithText("Privatni plan").assertIsDisplayed()
+        repository.failReadOnce = true
+        repository.readError = TrainingPlanError.SESSION_REQUIRED
+        compose.onNodeWithTag("plans_refresh").performClick()
+        waitFor("plans_error")
+        compose.onNodeWithText("Privatni plan").assertDoesNotExist()
+        compose.onNodeWithTag("training_plan_details").assertDoesNotExist()
+        compose.onNodeWithTag("training_plans").assertExists()
+    }
+
     private fun fillPlan() {
         clickInForm("plan_name", click = false)
         compose.onNodeWithTag("plan_name").performTextInput("Trening snage")
@@ -150,13 +165,14 @@ private class PlanScreenRepository : PlanExerciseRepository, TrainingPlanReposit
     var saveCalls = 0
     var failSaveOnce = false
     var failReadOnce = false
+    var readError = TrainingPlanError.DATA_UNAVAILABLE
     var saveGate: CompletableDeferred<Unit>? = null
     override suspend fun getExercises() = listOf(PlanExercise("squat", "Čučanj", 3, 10, 40.0))
     override suspend fun getPlans(): List<SavedTrainingPlan> {
         readCalls++
         if (failReadOnce) {
             failReadOnce = false
-            throw TrainingPlanException(TrainingPlanError.DATA_UNAVAILABLE)
+            throw TrainingPlanException(readError)
         }
         return plans.toList()
     }

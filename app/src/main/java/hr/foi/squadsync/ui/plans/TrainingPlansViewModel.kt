@@ -56,7 +56,8 @@ class TrainingPlansViewModel(private val repository: TrainingPlanRepository?) : 
                     TrainingPlanError.ACCESS_DENIED -> R.string.training_plan_access_denied
                     else -> R.string.training_plan_request_failed
                 }
-                showError(message)
+                showError(message, clearPlans = e.error == TrainingPlanError.SESSION_REQUIRED ||
+                        e.error == TrainingPlanError.ACCESS_DENIED)
             } catch (e: Exception) {
                 ensureActive()
                 showError(R.string.training_plan_request_failed)
@@ -80,7 +81,11 @@ class TrainingPlansViewModel(private val repository: TrainingPlanRepository?) : 
         _uiState.value = TrainingPlansUiState()
     }
 
-    private fun showError(@StringRes message: Int) {
-        _uiState.update { it.copy(isLoading = false, hasLoaded = false, error = message) }
+    private fun showError(@StringRes message: Int, clearPlans: Boolean = false) {
+        _uiState.update {
+            // Gubitak pristupa uklanja i naziv prethodno otvorenog plana.
+            if (clearPlans) TrainingPlansUiState(error = message)
+            else it.copy(isLoading = false, hasLoaded = false, error = message)
+        }
     }
 }

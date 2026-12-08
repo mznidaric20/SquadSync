@@ -14,4 +14,7 @@ data class TrainingPlanUiState(
     val isSaving: Boolean = false,
     @StringRes val saveError: Int? = null,
     val savedPlanId: String? = null
-)
+) {
+    val canSave: Boolean
+        get() = hasLoaded && error == null && !isLoading && !isSaving && savedPlanId == null
+}

@@ -138,7 +138,7 @@ fun CreateTrainingPlanScreen(
             }
             Button(
                 onClick = { onSave?.invoke() },
-                enabled = onSave != null && !state.isLoading && !state.isSaving && state.savedPlanId == null,
+                enabled = onSave != null && state.canSave,
                 modifier = Modifier.fillMaxWidth().testTag("plan_save")
             ) {
                 Text(stringResource(if (state.isSaving) R.string.training_plan_saving else R.string.training_plan_save))

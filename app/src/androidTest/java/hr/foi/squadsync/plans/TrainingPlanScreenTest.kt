@@ -2,17 +2,24 @@ package hr.foi.squadsync.plans
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hr.foi.squadsync.data.local.LocalTeamJoinRepository
+import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.plans.PlanExercise
 import hr.foi.squadsync.domain.plans.PlanExerciseError
 import hr.foi.squadsync.domain.plans.PlanExerciseException
 import hr.foi.squadsync.domain.plans.PlanExerciseRepository
+import hr.foi.squadsync.domain.plans.PlanExerciseItem
 import hr.foi.squadsync.teams.TeamStoryScenario
 import hr.foi.squadsync.ui.auth.SquadSyncApp
+import hr.foi.squadsync.ui.plans.CreateTrainingPlanScreen
+import hr.foi.squadsync.ui.plans.TrainingPlanUiState
 import hr.foi.squadsync.ui.theme.SquadSyncTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -86,6 +93,36 @@ class TrainingPlanScreenTest {
         compose.runOnIdle { scenario.auth.signInAs(scenario.athleteUser) }
         compose.onNodeWithText("Moja uloga").performClick()
         compose.onNodeWithText("Izrada plana treninga").assertDoesNotExist()
+    }
+
+    @Test fun failedExerciseRefreshDisablesSaveUntilRetrySucceeds() {
+        val exercise = PlanExercise("squat", "Čučanj", 3, 10, 40.0)
+        var state by mutableStateOf(TrainingPlanUiState(
+            name = "Moj plan", selectedExercises = listOf(PlanExerciseItem(1, exercise)),
+            error = R.string.training_plan_data_unavailable
+        ))
+        var saves = 0
+        compose.setContent {
+            SquadSyncTheme(darkTheme = false) {
+                CreateTrainingPlanScreen(
+                    state = state, onNameChange = {}, onAddExercise = {}, onRemoveExercise = {},
+                    onBack = {}, onSave = { saves++ },
+                    onRetry = {
+                        state = state.copy(hasLoaded = true, error = null, availableExercises = listOf(exercise))
+                    }
+                )
+            }
+        }
+        clickInPlan("plan_save", click = false)
+        compose.onNodeWithTag("plan_save").assertIsNotEnabled()
+        clickInPlan("plan_retry")
+        clickInPlan("plan_name", click = false)
+        compose.onNodeWithTag("plan_name").assertTextContains("Moj plan")
+        clickInPlan("plan_item_1", click = false)
+        compose.onNodeWithText("1. Čučanj").assertIsDisplayed()
+        clickInPlan("plan_save", click = false)
+        compose.onNodeWithTag("plan_save").assertIsEnabled().performClick()
+        assertEquals(1, saves)
     }
 
     private fun showApp() {
