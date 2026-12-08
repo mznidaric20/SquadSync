@@ -155,7 +155,8 @@ class TrainingScheduleScreenTest {
     @Test fun roleOverviewOpensSelectedTeamScheduleAndReturnsThroughButtons() {
         showApp()
         compose.onNodeWithText("Moja uloga").performClick()
-        compose.onNodeWithText("Izrada rasporeda treninga").assertIsDisplayed()
+        compose.onNodeWithText("Planiranje treninga").performScrollTo().performClick()
+        compose.onNodeWithText("Izrada rasporeda treninga").performScrollTo().assertIsDisplayed()
         captureScreen("coach-role-overview.png")
         compose.onNodeWithText("Izrada rasporeda treninga").performClick()
         waitFor("show_schedule_${scenario.first.id}")
@@ -175,13 +176,14 @@ class TrainingScheduleScreenTest {
         clickSchedule("schedule_back")
         waitFor("schedule_team_selection")
         compose.onNodeWithText("Natrag").performScrollTo().performClick()
-        compose.onNodeWithText("Izrada rasporeda treninga").assertIsDisplayed()
+        compose.onNodeWithText("Planiranje treninga").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun systemBackRestoresScheduleThenTeamSelectionThenRoleOverview() {
         showApp()
         compose.onNodeWithText("Moja uloga").performClick()
-        compose.onNodeWithText("Izrada rasporeda treninga").performClick()
+        compose.onNodeWithText("Planiranje treninga").performScrollTo().performClick()
+        compose.onNodeWithText("Izrada rasporeda treninga").performScrollTo().performClick()
         waitFor("show_schedule_${scenario.second.id}")
         compose.onNodeWithTag("show_schedule_${scenario.second.id}").performScrollTo().performClick()
         waitFor("schedule_empty")
@@ -194,7 +196,7 @@ class TrainingScheduleScreenTest {
         pressBack()
         waitFor("schedule_team_selection")
         pressBack()
-        compose.onNodeWithText("Izrada rasporeda treninga").assertIsDisplayed()
+        compose.onNodeWithText("Planiranje treninga").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun athleteRoleOverviewDoesNotOfferTrainingSchedule() {
@@ -203,6 +205,7 @@ class TrainingScheduleScreenTest {
         compose.onNodeWithText("Moja uloga").performClick()
         compose.onNodeWithText("Funkcionalnosti sportaša").assertIsDisplayed()
         compose.onNodeWithText("Izrada rasporeda treninga").assertDoesNotExist()
+        compose.onNodeWithText("Planiranje treninga").assertDoesNotExist()
         compose.onNodeWithTag("schedule_team_selection").assertDoesNotExist()
         compose.onNodeWithTag("training_schedule").assertDoesNotExist()
     }

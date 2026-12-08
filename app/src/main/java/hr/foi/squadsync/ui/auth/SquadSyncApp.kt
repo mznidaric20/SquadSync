@@ -31,6 +31,13 @@ import hr.foi.squadsync.domain.trainings.TrainingAssignmentRepository
 import hr.foi.squadsync.ui.trainings.AssignTrainingRoute
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import hr.foi.squadsync.domain.exercises.ExerciseRepository
+import hr.foi.squadsync.ui.exercises.ExerciseScreen
+import hr.foi.squadsync.ui.exercises.ExerciseViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import android.app.Activity
+import androidx.compose.ui.platform.LocalContext
 
 private enum class AuthDestination {
     LOGIN,
@@ -45,7 +52,8 @@ private enum class TeamDestination {
     CREATE_TRAINING,
     TRAINING_SCHEDULE,
     SELECT_SCHEDULE_TEAM,
-    ASSIGN_TRAINING
+    ASSIGN_TRAINING,
+    EXERCISES
 }
 
 @Composable
@@ -56,7 +64,8 @@ fun SquadSyncApp(
     teamListRepository: SupabaseTeamListRepository? = null,
     teamRepository: TeamRepository? = null,
     trainingRepository: TrainingRepository? = null,
-    trainingAssignmentRepository: TrainingAssignmentRepository? = null
+    trainingAssignmentRepository: TrainingAssignmentRepository? = null,
+    exerciseRepository: ExerciseRepository? = null
 ) {
     val factory = remember(repository) {
         authViewModelFactory(repository)
@@ -146,7 +155,8 @@ fun SquadSyncApp(
                     createTeamRepository = createTeamRepository,
                     teamRepository = teamListRepository ?: teamRepository,
                     trainingRepository = trainingRepository,
-                    trainingAssignmentRepository = trainingAssignmentRepository
+                    trainingAssignmentRepository = trainingAssignmentRepository,
+                    exerciseRepository = exerciseRepository
                 )
             }
         }
@@ -194,7 +204,8 @@ private fun AuthenticatedContent(
     createTeamRepository: CreateTeamRepository?,
     teamRepository: TeamRepository?,
     trainingRepository: TrainingRepository?,
-    trainingAssignmentRepository: TrainingAssignmentRepository?
+    trainingAssignmentRepository: TrainingAssignmentRepository?,
+    exerciseRepository: ExerciseRepository?
 ) {
     var teamDestination by rememberSaveable {
         mutableStateOf(TeamDestination.HOME)
@@ -266,6 +277,51 @@ private fun AuthenticatedContent(
     }
 
     when {
+
+        coach &&
+                teamDestination == TeamDestination.EXERCISES &&
+                exerciseRepository != null -> {
+
+            val exerciseFactory = remember(exerciseRepository, user.id) {
+                object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>
+                    ): T {
+                        return ExerciseViewModel(
+                            repository = exerciseRepository,
+                            trainerId = user.id
+                        ) as T
+                    }
+                }
+            }
+
+            val exerciseViewModel: ExerciseViewModel = viewModel(
+                key = "exercises_${user.id}",
+                factory = exerciseFactory
+            )
+
+            LaunchedEffect(exerciseViewModel) {
+                exerciseViewModel.loadExercises()
+            }
+
+            val activity = LocalContext.current as? Activity
+
+            DisposableEffect(exerciseViewModel, activity) {
+                onDispose {
+                    if (activity?.isChangingConfigurations != true) {
+                        exerciseViewModel.clear()
+                    }
+                }
+            }
+
+            ExerciseScreen(
+                viewModel = exerciseViewModel,
+                onBack = {
+                    teamDestination = TeamDestination.HOME
+                }
+            )
+        }
 
         coach &&
                 (teamDestination == TeamDestination.MY_TEAMS ||
@@ -488,6 +544,12 @@ private fun AuthenticatedContent(
                     onMyTeamsClick = {
                         if (coach && teamRepository != null) {
                             teamDestination = TeamDestination.MY_TEAMS
+                        }
+                    },
+
+                    onManageExercisesClick = {
+                        if (coach && exerciseRepository != null) {
+                            teamDestination = TeamDestination.EXERCISES
                         }
                     },
 
