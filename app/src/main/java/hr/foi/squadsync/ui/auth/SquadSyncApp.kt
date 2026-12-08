@@ -157,6 +157,7 @@ fun SquadSyncApp(
                     consentState = consent,
                     onGiveConsent = consentViewModel::giveConsent,
                     onWithdrawConsent = consentViewModel::withdrawConsent,
+                    onRetryConsent = consentViewModel::loadConsent,
                     createTeamRepository = createTeamRepository,
                     teamRepository = teamListRepository ?: teamRepository
                 )
@@ -206,6 +207,7 @@ private fun AuthenticatedContent(
     consentState: ConsentUiState,
     onGiveConsent: () -> Unit,
     onWithdrawConsent: () -> Unit,
+    onRetryConsent: () -> Unit,
     createTeamRepository: CreateTeamRepository?,
     teamRepository: TeamRepository?
 ) {
@@ -371,6 +373,7 @@ private fun AuthenticatedContent(
                     consentState = consentState,
                     onGiveConsent = onGiveConsent,
                     onWithdrawConsent = onWithdrawConsent,
+                    onRetryConsent = onRetryConsent,
 
                     onCreateTeamClick = {
                         if (coach) {

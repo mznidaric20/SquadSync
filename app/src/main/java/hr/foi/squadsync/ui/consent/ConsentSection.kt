@@ -27,7 +27,8 @@ import java.time.format.DateTimeFormatter
 fun ConsentSection(
     state: ConsentUiState,
     onGiveConsentClick: () -> Unit,
-    onWithdrawConsentClick: () -> Unit
+    onWithdrawConsentClick: () -> Unit,
+    onRetryClick: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.consent_title), style = MaterialTheme.typography.titleMedium)
@@ -38,7 +39,12 @@ fun ConsentSection(
         }
 
         val consent = state.consent
-        if (consent != null && consent.isGiven) {
+        if (consent == null && state.error != null) {
+            // Ucitavanje nije uspjelo pa ne znamo je li privola dana. Nudimo samo ponovni pokusaj.
+            Button(onClick = onRetryClick, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.consent_retry_button))
+            }
+        } else if (consent != null && consent.isGiven) {
             Text(
                 stringResource(R.string.consent_given, formatConsentTime(consent.time)),
                 color = MaterialTheme.colorScheme.primary
@@ -93,7 +99,17 @@ private fun formatConsentTime(time: String): String {
 private fun ConsentSectionPreview() {
     SquadSyncTheme(darkTheme = false) {
         Column(Modifier.padding(24.dp)) {
-            ConsentSection(ConsentUiState(), {}, {})
+            ConsentSection(ConsentUiState(), {}, {}, {})
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 390)
+@Composable
+private fun ConsentSectionLoadFailedPreview() {
+    SquadSyncTheme(darkTheme = false) {
+        Column(Modifier.padding(24.dp)) {
+            ConsentSection(ConsentUiState(error = ConsentError.SERVICE_UNAVAILABLE), {}, {}, {})
         }
     }
 }
@@ -103,7 +119,7 @@ private fun ConsentSectionPreview() {
 private fun ConsentSectionGivenPreview() {
     SquadSyncTheme(darkTheme = false) {
         Column(Modifier.padding(24.dp)) {
-            ConsentSection(ConsentUiState(consent = Consent(isGiven = true, time = "2026-12-06T10:00:00+00:00")), {}, {})
+            ConsentSection(ConsentUiState(consent = Consent(isGiven = true, time = "2026-12-06T10:00:00+00:00")), {}, {}, {})
         }
     }
 }
@@ -113,7 +129,7 @@ private fun ConsentSectionGivenPreview() {
 private fun ConsentSectionWithdrawnPreview() {
     SquadSyncTheme(darkTheme = false) {
         Column(Modifier.padding(24.dp)) {
-            ConsentSection(ConsentUiState(consent = Consent(isGiven = false, time = "2026-12-06T12:00:00+00:00")), {}, {})
+            ConsentSection(ConsentUiState(consent = Consent(isGiven = false, time = "2026-12-06T12:00:00+00:00")), {}, {}, {})
         }
     }
 }

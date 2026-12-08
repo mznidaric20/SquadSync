@@ -43,6 +43,7 @@ fun SessionScreen(
     consentState: ConsentUiState,
     onGiveConsent: () -> Unit,
     onWithdrawConsent: () -> Unit,
+    onRetryConsent: () -> Unit,
     onCreateTeamClick: () -> Unit = {},
     onMyTeamsClick: () -> Unit = {}
 ) {
@@ -182,7 +183,7 @@ fun SessionScreen(
 
                 // Privolu daje samo sportas (RoleAccessPolicy).
                 if (RoleAccessPolicy.canAccess(user.role, AccessAction.GIVE_CONSENT)) {
-                    ConsentSection(consentState, onGiveConsent, onWithdrawConsent)
+                    ConsentSection(consentState, onGiveConsent, onWithdrawConsent, onRetryConsent)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
 
@@ -356,6 +357,7 @@ private fun SessionPreview() {
             {},
             {},
             ConsentUiState(),
+            {},
             {},
             {}
         )
