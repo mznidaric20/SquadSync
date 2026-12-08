@@ -1,0 +1,120 @@
+# Supabase: termini treninga
+
+## Aktualna baza
+
+Tablica `termini_treninga` proširena je u sklopu SCRUM-207. Aktualno stanje
+provjerava se u Supabaseu, a model i pravila opisani su na Confluenceu:
+
+- [ERA model](https://student-team-codenova.atlassian.net/wiki/spaces/CodeNova/pages/10715165)
+- [Pravila baze](https://student-team-codenova.atlassian.net/wiki/spaces/CodeNova/pages/10977307)
+
+Uz `id`, `momcad_id`, `pocetak` i `created_at`, tablica sada ima `naziv` i
+`plan_id`. Provjera sheme 7. 12. 2026. potvrdila je da oba nova stupca dopuštaju
+`NULL` i nemaju zadanu vrijednost. Aplikacija ih zato može izostaviti pri unosu.
+Naziv i povezivanje plana nisu dio obrasca iz SCRUM-67.
+
+Upit za provjeru stupaca u SQL Editoru:
+
+```sql
+select column_name, is_nullable, column_default
+from information_schema.columns
+where table_schema = 'public'
+  and table_name = 'termini_treninga'
+order by ordinal_position;
+```
+
+Prema aktualnim pravilima trener kreira i pregledava termine svoje momčadi te
+ih može mijenjati i povezati sa svojim planom. Sportaš vidi samo termine na
+koje je dodijeljen. Neprijavljeni korisnik nema pristup.
+
+## Početna migracija iz SCRUM-185
+
+`migrations/20261203000000_create_training_slots.sql` čuva početnu verziju od
+3. 12. 2026. Ona nije potpuna aktualna shema: ne sadrži kasnije dodane stupce
+ni pravila za sportaša i izmjenu termina. Ne pokreće se ponovno nad postojećom
+bazom i aplikacija je ne izvršava automatski.
+
+SQL datoteka ostaje povijesni zapis; za postavljanje nove baze potrebna je i
+aktualna shema s promjenama iz SCRUM-207. Ova dorada ne mijenja zajedničku bazu.
+
+## Spremanje iz aplikacije
+
+`SupabaseTrainingDataSource` upisuje ID termina, `momcad_id` i `pocetak`.
+`pocetak` je `timestamptz`; aplikacija šalje UTC zapis iz modela `Training`.
+Dohvat izričito čita samo `id`, `momcad_id` i `pocetak`, pa dodatni stupci ne
+mijenjaju model koji koristi ekran. Podaci se pri ponovnom otvaranju rasporeda
+ponovno dohvaćaju iz baze.
+
+`AppContainer` povezuje taj izvor s postojećim `DefaultTrainingRepository`,
+koji provjerava prijavu, ulogu, vlasništvo momčadi i valjanost vremena.
+Repozitorij jamči buduće termine odabrane momčadi poredane po početku. SQL
+sužava i sortira dohvat prije prijenosa podataka. ViewModel prikazuje rezultat
+repozitorija; na ekranu ostaje samo filter prema datumu koji korisnik odabere.
+
+`trainingRepository` je bez Supabase konfiguracije `null`: lokalni način rada
+namjerno nema pohranu termina i prikazuje poruku da spremanje nije dostupno.
+Lokalna pohrana, izmjena termina i prikaz za sportaša nisu dodani u SCRUM-67.
+
+## Provjera implementacije
+
+Pri implementaciji SCRUM-185 (3. 12. 2026.) prošli su izgradnja, lint i svih 132
+tadašnjih jediničnih testova. Migracija je provjerena na zasebnom PostgreSQL-u 18 s dokumentiranim
+tablicama i RLS pravilima za korisnike i momčadi. Prošla je 21 provjera unosa,
+ovlasti, obaveznih podataka, vremenskih zona i trajnosti nakon ponovnog
+pokretanja baze.
+
+## SCRUM-187: testovi Supabase povezivanja
+
+`SupabaseTrainingDataSourceTest` koristi pravi Supabase klijent i
+[Ktor MockEngine](https://ktor.io/docs/client-testing.html) za simulirane HTTP
+odgovore. Testovi imaju zasebnu sesiju u memoriji i testnu adresu; ne koriste
+ključeve iz `local.properties` niti mijenjaju zajedničku bazu.
+
+API testovi provjeravaju:
+
+- slanje odabrane momčadi, identifikatora i UTC vremena uz prijavu
+- filtriranje budućih termina po momčadi i pretvaranje vremenskog pomaka
+- prevođenje odgovora 401, 403, 404 i 500 u pogreške aplikacije
+- ponovni pokušaj spremanja s istom momčadi i vremenom
+- prijavu prekida veze bez lažnog uspjeha ili praznog rasporeda
+- odbijanje zahtjeva kad Supabase sesija nedostaje ili pripada drugom korisniku
+- prijavu neispravnog datuma iz API-ja
+- čitanje termina kada API odgovor sadrži i opcionalne stupce `naziv` i `plan_id`
+
+RLS pravila početne verzije zasebno su provjerena u prethodno navedenoj lokalnoj
+PostgreSQL bazi. Ta provjera ne obuhvaća kasnije promjene iz SCRUM-207.
+Simulirani HTTP odgovori također ne provjeravaju stvarne RLS politike zajedničkog
+projekta.
+
+Završna provjera SCRUM-187, 3. 12. 2026.:
+
+- 139 jediničnih testova prolazi, uključujući sedam novih API testova
+- 37 Android testova cijele aplikacije prolazi na emulatoru Pixel 8 (Android 16)
+- izgradnja i lint prolaze
+
+Android testovi također koriste izolirane korisnike i podatke. Pokrivaju odabir
+momčadi, obrazac, prikaz i filtriranje rasporeda, povratak kroz ekrane i odjavu
+tijekom zahtjeva, uz postojeće scenarije prijave i pregleda članova.
+
+## Dorade nakon pregleda PR-a, 7. 12. 2026.
+
+ViewModel više ne ponavlja filtriranje i sortiranje repozitorija. Poruke
+pogrešaka nalaze se u `strings.xml`, a UI stanje čuva njihov resursni ID.
+
+Dodani su API test za opcionalne stupce i dva Android testa ponovnog stvaranja
+Activityja. Oni potvrđuju da odabrani datum i vrijeme ostaju sačuvani te da se
+spremanje u tijeku ne otkazuje niti šalje ponovno. Testovi koriste
+`ActivityScenario.recreate()` i izolirani repozitorij.
+
+Prolazi svih 140 jediničnih i 39 Android testova na Pixelu 8 (Android 16),
+uz uspješnu izgradnju i lint. Kompatibilnost novih stupaca provjerena je prema
+stvarnom rezultatu upita sheme i simuliranim API odgovorima; testovi ne
+upisuju termine u zajedničku bazu.
+
+Ponovno pokretanje provjera:
+
+```powershell
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest
+# Uz pokrenut emulator:
+.\gradlew.bat :app:connectedDebugAndroidTest
+```

@@ -15,6 +15,7 @@ import hr.foi.squadsync.domain.teams.TeamRepository
 import hr.foi.squadsync.domain.teams.CreateTeamRepository
 import hr.foi.squadsync.domain.teams.CreateTeamError
 import hr.foi.squadsync.domain.teams.CreateTeamException
+import hr.foi.squadsync.domain.trainings.TrainingRepository
 import hr.foi.squadsync.data.remote.SupabaseTeamListRepository
 import hr.foi.squadsync.ui.teams.CreateTeamScreen
 import hr.foi.squadsync.ui.teams.JoinTeamUiState
@@ -23,7 +24,13 @@ import hr.foi.squadsync.ui.teams.MyCreatedTeamsScreen
 import hr.foi.squadsync.ui.teams.TeamsRoute
 import hr.foi.squadsync.ui.teams.teamViewModelFactory
 import hr.foi.squadsync.ui.access.RoleAwareScreen
+import hr.foi.squadsync.ui.trainings.CreateTrainingRoute
+import hr.foi.squadsync.ui.trainings.TrainingScheduleRoute
 import kotlinx.coroutines.launch
+import hr.foi.squadsync.domain.trainings.TrainingAssignmentRepository
+import hr.foi.squadsync.ui.trainings.AssignTrainingRoute
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import hr.foi.squadsync.domain.exercises.ExerciseRepository
 import hr.foi.squadsync.ui.exercises.ExerciseScreen
 import hr.foi.squadsync.ui.exercises.ExerciseViewModel
@@ -42,6 +49,10 @@ private enum class TeamDestination {
     CREATE_TEAM,
     MY_TEAMS,
     MEMBERS,
+    CREATE_TRAINING,
+    TRAINING_SCHEDULE,
+    SELECT_SCHEDULE_TEAM,
+    ASSIGN_TRAINING,
     EXERCISES
 }
 
@@ -52,6 +63,8 @@ fun SquadSyncApp(
     createTeamRepository: CreateTeamRepository? = null,
     teamListRepository: SupabaseTeamListRepository? = null,
     teamRepository: TeamRepository? = null,
+    trainingRepository: TrainingRepository? = null,
+    trainingAssignmentRepository: TrainingAssignmentRepository? = null,
     exerciseRepository: ExerciseRepository? = null
 ) {
     val factory = remember(repository) {
@@ -141,6 +154,8 @@ fun SquadSyncApp(
                     onJoinTeam = joinTeamViewModel::submit,
                     createTeamRepository = createTeamRepository,
                     teamRepository = teamListRepository ?: teamRepository,
+                    trainingRepository = trainingRepository,
+                    trainingAssignmentRepository = trainingAssignmentRepository,
                     exerciseRepository = exerciseRepository
                 )
             }
@@ -188,6 +203,8 @@ private fun AuthenticatedContent(
     onJoinTeam: () -> Unit,
     createTeamRepository: CreateTeamRepository?,
     teamRepository: TeamRepository?,
+    trainingRepository: TrainingRepository?,
+    trainingAssignmentRepository: TrainingAssignmentRepository?,
     exerciseRepository: ExerciseRepository?
 ) {
     var teamDestination by rememberSaveable {
@@ -196,6 +213,26 @@ private fun AuthenticatedContent(
 
     var selectedTeamId by rememberSaveable {
         mutableStateOf<String?>(null)
+    }
+
+    var selectedTeamName by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var selectedTrainingId by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    var selectedTrainingDate by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var createFromSchedule by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var scheduleFromRole by rememberSaveable {
+        mutableStateOf(false)
     }
 
     var formMessage by rememberSaveable {
@@ -219,10 +256,20 @@ private fun AuthenticatedContent(
         enabled = teamDestination != TeamDestination.HOME
     ) {
         if (!isSavingTeam) {
-            teamDestination = if (teamDestination == TeamDestination.MEMBERS) {
-                TeamDestination.MY_TEAMS
-            } else {
-                TeamDestination.HOME
+            teamDestination = when (teamDestination) {
+                TeamDestination.MEMBERS -> TeamDestination.MY_TEAMS
+                TeamDestination.TRAINING_SCHEDULE -> if (scheduleFromRole) {
+                    TeamDestination.SELECT_SCHEDULE_TEAM
+                } else {
+                    TeamDestination.MY_TEAMS
+                }
+                TeamDestination.CREATE_TRAINING -> if (createFromSchedule) {
+                    TeamDestination.TRAINING_SCHEDULE
+                } else {
+                    TeamDestination.MY_TEAMS
+                }
+                TeamDestination.ASSIGN_TRAINING -> TeamDestination.TRAINING_SCHEDULE
+                else -> TeamDestination.HOME
             }
             formMessage = null
             formSuccess = null
@@ -230,6 +277,7 @@ private fun AuthenticatedContent(
     }
 
     when {
+
         coach &&
                 teamDestination == TeamDestination.EXERCISES &&
                 exerciseRepository != null -> {
@@ -276,22 +324,113 @@ private fun AuthenticatedContent(
         }
 
         coach &&
-                teamDestination == TeamDestination.MY_TEAMS &&
+                (teamDestination == TeamDestination.MY_TEAMS ||
+                        teamDestination == TeamDestination.SELECT_SCHEDULE_TEAM) &&
                 teamRepository != null -> {
 
-            saveableStateHolder.SaveableStateProvider(key = "my_teams") {
+            val selectingForSchedule = teamDestination == TeamDestination.SELECT_SCHEDULE_TEAM
+            saveableStateHolder.SaveableStateProvider(
+                key = if (selectingForSchedule) "schedule_teams" else "my_teams"
+            ) {
                 MyCreatedTeamsScreen(
                     repository = teamRepository,
+                    selectForSchedule = selectingForSchedule,
                     onShowMembers = { teamId ->
                         selectedTeamId = teamId
                         teamDestination = TeamDestination.MEMBERS
                     },
                     onBack = {
                         teamDestination = TeamDestination.HOME
+                    },
+                    onCreateTraining = { team ->
+                        createFromSchedule = false
+                        selectedTeamId = team.id
+                        selectedTeamName = team.name
+                        teamDestination = TeamDestination.CREATE_TRAINING
+                    },
+                    onShowSchedule = { team ->
+                        scheduleFromRole = selectingForSchedule
+                        selectedTeamId = team.id
+                        selectedTeamName = team.name
+                        teamDestination = TeamDestination.TRAINING_SCHEDULE
                     }
                 )
             }
         }
+
+        coach &&
+                teamDestination == TeamDestination.CREATE_TRAINING &&
+                selectedTeamId != null -> {
+            CreateTrainingRoute(
+                coachId = user.id,
+                teamId = selectedTeamId!!,
+                teamName = selectedTeamName,
+                repository = trainingRepository,
+                onBack = {
+                    teamDestination = if (createFromSchedule) {
+                        TeamDestination.TRAINING_SCHEDULE
+                    } else {
+                        TeamDestination.MY_TEAMS
+                    }
+                }
+            )
+        }
+
+        coach &&
+                teamDestination == TeamDestination.TRAINING_SCHEDULE &&
+                selectedTeamId != null -> {
+            TrainingScheduleRoute(
+                coachId = user.id,
+                teamId = selectedTeamId!!,
+                teamName = selectedTeamName,
+                repository = trainingRepository,
+                onCreateTraining = {
+                    createFromSchedule = true
+                    teamDestination = TeamDestination.CREATE_TRAINING
+                },
+                onBack = {
+                    teamDestination = if (scheduleFromRole) {
+                        TeamDestination.SELECT_SCHEDULE_TEAM
+                    } else {
+                        TeamDestination.MY_TEAMS
+                    }
+                },
+                onAssignTraining = if (trainingAssignmentRepository != null) {
+                    { training ->
+                        selectedTrainingId = training.id
+                        selectedTrainingDate = training.startsAt
+                            .atZone(ZoneId.systemDefault())
+                            .format(DateTimeFormatter.ofPattern("dd.MM.yyyy. - HH:mm"))
+
+                        teamDestination = TeamDestination.ASSIGN_TRAINING
+                    }
+                } else {
+                    null
+                }
+            )
+        }
+
+        coach &&
+                teamDestination == TeamDestination.ASSIGN_TRAINING &&
+                selectedTeamId != null &&
+                selectedTrainingId != null &&
+                trainingAssignmentRepository != null -> {
+
+            AssignTrainingRoute(
+                coachId = user.id,
+                teamId = selectedTeamId!!,
+                teamName = selectedTeamName,
+                trainingId = selectedTrainingId!!,
+                trainingDate = selectedTrainingDate,
+                repository = trainingAssignmentRepository,
+                onBack = {
+                    selectedTrainingId = null
+                    selectedTrainingDate = ""
+                    teamDestination = TeamDestination.TRAINING_SCHEDULE
+                }
+            )
+        }
+
 
         // Kreiranje momcadi - SCRUM-17
         coach &&
@@ -411,6 +550,12 @@ private fun AuthenticatedContent(
                     onManageExercisesClick = {
                         if (coach && exerciseRepository != null) {
                             teamDestination = TeamDestination.EXERCISES
+                        }
+                    },
+
+                    onTrainingScheduleClick = {
+                        if (coach && teamRepository != null) {
+                            teamDestination = TeamDestination.SELECT_SCHEDULE_TEAM
                         }
                     }
                 )

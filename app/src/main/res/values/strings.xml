@@ -166,4 +166,51 @@
     <string name="exercise_validation_sets">Broj serija mora biti veći od 0.</string>
     <string name="exercise_validation_repetitions">Broj ponavljanja mora biti veći od 0.</string>
     <string name="exercise_validation_weight">Opterećenje mora biti valjan nenegativan broj.</string>
+
+    <!-- SCRUM-67: raspored treninga -->
+    <string name="training_select_team">Odaberi momčad</string>
+    <string name="training_select_team_info">Odaberi momčad za pregled i izradu rasporeda treninga.</string>
+    <string name="training_create_title">Novi trening</string>
+    <string name="training_create_description">Odaberi datum i vrijeme početka treninga za ovu momčad.</string>
+    <string name="training_date_label">Datum treninga</string>
+    <string name="training_time_label">Vrijeme početka</string>
+    <string name="training_choose_date">Odaberi datum</string>
+    <string name="training_choose_time">Odaberi vrijeme</string>
+    <string name="training_save">Spremi trening</string>
+    <string name="training_cancel">Odustani</string>
+    <string name="training_date_time_required">Odaberi datum i vrijeme početka treninga.</string>
+    <string name="training_storage_unavailable">Spremanje termina trenutačno nije dostupno.</string>
+    <string name="training_session_required">Za raspored treninga potrebna je važeća prijava.</string>
+    <string name="training_access_denied">Nemaš ovlasti za raspored ove momčadi.</string>
+    <string name="training_invalid_time">Odaberi važeći datum i vrijeme u budućnosti.</string>
+    <string name="training_data_unavailable">Raspored nije dostupan. Provjeri vezu i pokušaj ponovno.</string>
+    <string name="training_schedule_title">Raspored treninga</string>
+    <string name="training_schedule_all">Svi planirani termini</string>
+    <string name="training_schedule_session">Trening</string>
+    <string name="training_schedule_empty">Ova momčad još nema planiranih treninga.</string>
+    <string name="training_schedule_empty_date">Za odabrani datum nema planiranih treninga.</string>
+    <string name="training_schedule_unavailable">Raspored treninga trenutačno nije dostupan. Pokušaj ponovno.</string>
+    <string name="training_schedule_reload">Osvježi raspored</string>
+    <string name="training_schedule_back">Natrag</string>
+
+    <!-- SCRUM-77 Training assignment -->
+    <string name="assignment_title">Dodijeli trening</string>
+    <string name="assignment_plan_label">Odaberi plan treninga</string>
+    <string name="assignment_athletes_label">Odaberi sportaše</string>
+    <string name="assignment_select_all">Odaberi cijelu momčad</string>
+    <string name="assignment_already_assigned">Već dodijeljen</string>
+    <string name="assignment_selected_count">Odabrano sportaša: %1$d</string>
+    <string name="assignment_no_plans">Nema dostupnih planova treninga.</string>
+    <string name="assignment_no_athletes">Momčad nema sportaša.</string>
+    <string name="assignment_save">Dodijeli trening</string>
+    <string name="assignment_cancel">Odustani</string>
+    <string name="assignment_done">Gotovo</string>
+    <string name="assignment_success">Trening je uspješno dodijeljen.</string>
+    <string name="assignment_error_session">Potrebna je ponovna prijava.</string>
+    <string name="assignment_error_access">Nemate potrebne ovlasti.</string>
+    <string name="assignment_error_selection">Provjerite odabrane podatke.</string>
+    <string name="assignment_error_data">Podaci trenutačno nisu dostupni.</string>
+    <string name="assignment_plan_notice">Odabrani plan vrijedi za sve sudionike ovog termina.</string>
+    <string name="assignment_retry">Pokušaj ponovno</string>
+    <string name="assignment_plan_locked">Plan je već dodijeljen ovom terminu i nije ga moguće mijenjati.</string>
 </resources>
