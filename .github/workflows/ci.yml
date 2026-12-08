@@ -29,16 +29,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       # gradlew u gitu nema oznaku izvrsne datoteke, pa je postavljamo ovdje
       - run: chmod +x gradlew
-      - run: ./gradlew :app:testDebugUnitTest
+      - run: ./gradlew :core:build :app:testDebugUnitTest :wear:testDebugUnitTest
+      - run: ./gradlew :wear:assembleDebug
       # Android testovi se ovdje samo prevode, a pokrecu se u jobu android-tests
       - run: ./gradlew :app:compileDebugAndroidTestKotlin
-      - run: ./gradlew :app:lintDebug
+      - run: ./gradlew :app:lintDebug :wear:lintDebug
       # izvjestaji se spremaju samo ako neki prethodni korak padne
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: reports
-          path: app/build/reports/
+          path: |
+            app/build/reports/
+            core/build/reports/
+            wear/build/reports/
 
   android-tests:
     name: Android tests
@@ -60,6 +64,9 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # APK-ove prevodimo prije paljenja emulatora da gradnja ne usporava Android.
+      - name: Build app and test APKs
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
       # Akcija pali emulator, pokrene testove i na kraju ga ugasi
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -67,6 +74,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          ram-size: 4096M
           script: ./gradlew :app:connectedDebugAndroidTest
       # izvjestaji se spremaju samo ako neki prethodni korak padne
       - uses: actions/upload-artifact@v4

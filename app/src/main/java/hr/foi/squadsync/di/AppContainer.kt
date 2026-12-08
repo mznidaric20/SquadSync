@@ -16,16 +16,27 @@ import hr.foi.squadsync.data.remote.SupabaseProvider
 import hr.foi.squadsync.data.remote.SupabaseCreateTeamRepository
 import hr.foi.squadsync.data.remote.SupabaseTeamJoinRepository
 import hr.foi.squadsync.data.remote.SupabaseTeamListRepository
+import hr.foi.squadsync.data.remote.SupabaseTrainingDataSource
 import hr.foi.squadsync.data.teams.DefaultTeamRepository
 import hr.foi.squadsync.data.teams.TeamDataSource
 import hr.foi.squadsync.data.teams.local.EncryptedTeamStore
 import hr.foi.squadsync.data.teams.local.LocalTeamDataSource
+import hr.foi.squadsync.data.trainings.DefaultTrainingRepository
 import hr.foi.squadsync.domain.auth.AuthRepository
 import hr.foi.squadsync.domain.consent.ConsentRepository
 import hr.foi.squadsync.domain.teams.TeamJoinRepository
 import hr.foi.squadsync.domain.teams.TeamRepository
 import hr.foi.squadsync.domain.teams.CreateTeamRepository
+import hr.foi.squadsync.domain.trainings.TrainingRepository
 import io.github.jan.supabase.SupabaseClient
+import hr.foi.squadsync.data.remote.SupabaseTrainingAssignmentDataSource
+import hr.foi.squadsync.data.trainings.DefaultTrainingAssignmentRepository
+import hr.foi.squadsync.domain.trainings.TrainingAssignmentRepository
+import hr.foi.squadsync.data.remote.SupabaseExerciseRepository
+import hr.foi.squadsync.domain.exercises.ExerciseRepository
+import hr.foi.squadsync.data.remote.SupabaseAssignedTrainingDataSource
+import hr.foi.squadsync.data.trainings.DefaultAssignedTrainingRepository
+import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
 
 class AppContainer(context: Context) {
 
@@ -99,4 +110,35 @@ class AppContainer(context: Context) {
 
     val teamRepository: TeamRepository =
         teamListRepository ?: DefaultTeamRepository(authRepository, teamDataSource)
+
+    // Termini koriste Supabase. Bez konfiguracije UI prikazuje nedostupnu pohranu.
+    val trainingRepository: TrainingRepository? = supabaseClient?.let {
+        DefaultTrainingRepository(authRepository, teamRepository, SupabaseTrainingDataSource(it))
+    }
+
+    val trainingAssignmentRepository: TrainingAssignmentRepository? =
+        supabaseClient?.let {
+            DefaultTrainingAssignmentRepository(
+                authRepository = authRepository,
+                teamRepository = teamRepository,
+                dataSource = SupabaseTrainingAssignmentDataSource(it)
+            )
+        }
+
+    // Kreiranje i dohvaćanje vježbi
+    val exerciseRepository: ExerciseRepository? =
+        supabaseClient?.let {
+            SupabaseExerciseRepository(
+                client = it,
+                authRepository = authRepository
+            )
+        }
+
+    val assignedTrainingRepository: AssignedTrainingRepository? =
+        supabaseClient?.let {
+            DefaultAssignedTrainingRepository(
+                authRepository = authRepository,
+                dataSource = SupabaseAssignedTrainingDataSource(it)
+            )
+        }
 }

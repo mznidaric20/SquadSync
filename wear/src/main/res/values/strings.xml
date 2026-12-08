@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">SquadSync</string>
+
+    <!-- SCRUM-122: Simulator senzorskih mjerenja -->
+    <string name="simulator_title">SIMULACIJA MJERENJA</string>
+    <string name="simulator_heart_rate">%1$d BPM</string>
+    <string name="simulator_heart_rate_unavailable">— BPM</string>
+    <string name="simulator_measurement_count">Mjerenja: %1$d</string>
+    <string name="simulator_start">Pokreni simulaciju</string>
+    <string name="simulator_stop">Zaustavi simulaciju</string>
+    <string name="simulator_error">Simulacija nije uspjela.</string>
+</resources>
