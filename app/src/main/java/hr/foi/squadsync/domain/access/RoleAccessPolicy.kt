@@ -11,6 +11,7 @@ enum class AccessAction {
     MANAGE_TRAINING_SCHEDULE,
     JOIN_TEAM,
     VIEW_OWN_MEMBERSHIPS,
+    GIVE_CONSENT,
     MANAGE_EXERCISES,
     VIEW_ASSIGNED_TRAININGS
 }
@@ -29,6 +30,7 @@ object RoleAccessPolicy {
         AccessAction.VIEW_OWN_PROFILE,
         AccessAction.JOIN_TEAM,
         AccessAction.VIEW_OWN_MEMBERSHIPS,
+        AccessAction.GIVE_CONSENT,
         AccessAction.VIEW_ASSIGNED_TRAININGS
     )
 

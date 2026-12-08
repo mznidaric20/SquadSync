@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
                     SquadSyncApp(
                         repository = container.authRepository,
                         teamJoinRepository = container.teamJoinRepository,
+                        consentRepository = container.consentRepository,
                         createTeamRepository = container.createTeamRepository,
                         teamListRepository = container.teamListRepository,
                         teamRepository = container.teamRepository,

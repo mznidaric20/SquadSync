@@ -17,12 +17,14 @@ class RoleAccessPolicyTest {
         assertTrue(RoleAccessPolicy.canAccess(UserRole.COACH, AccessAction.MANAGE_TRAINING_SCHEDULE))
         assertFalse(RoleAccessPolicy.canAccess(UserRole.COACH, AccessAction.JOIN_TEAM))
         assertFalse(RoleAccessPolicy.canAccess(UserRole.COACH, AccessAction.VIEW_OWN_MEMBERSHIPS))
+        assertFalse(RoleAccessPolicy.canAccess(UserRole.COACH, AccessAction.GIVE_CONSENT))
     }
 
     @Test fun athleteCanOnlyUseAthleteActions() {
         assertTrue(RoleAccessPolicy.canAccess(UserRole.ATHLETE, AccessAction.VIEW_OWN_PROFILE))
         assertTrue(RoleAccessPolicy.canAccess(UserRole.ATHLETE, AccessAction.JOIN_TEAM))
         assertTrue(RoleAccessPolicy.canAccess(UserRole.ATHLETE, AccessAction.VIEW_OWN_MEMBERSHIPS))
+        assertTrue(RoleAccessPolicy.canAccess(UserRole.ATHLETE, AccessAction.GIVE_CONSENT))
         assertFalse(RoleAccessPolicy.canAccess(UserRole.ATHLETE, AccessAction.CREATE_TEAM))
         assertFalse(RoleAccessPolicy.canAccess(UserRole.ATHLETE, AccessAction.VIEW_OWN_TEAMS))
         assertFalse(RoleAccessPolicy.canAccess(UserRole.ATHLETE, AccessAction.VIEW_MEMBERS_OF_OWN_TEAMS))

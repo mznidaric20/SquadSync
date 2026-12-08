@@ -6,10 +6,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import hr.foi.squadsync.domain.access.AccessAction
+import hr.foi.squadsync.domain.access.RoleAccessPolicy
 import hr.foi.squadsync.domain.auth.AuthRepository
 import hr.foi.squadsync.domain.auth.SessionState
 import hr.foi.squadsync.domain.auth.UserProfile
 import hr.foi.squadsync.domain.auth.UserRole
+import hr.foi.squadsync.domain.consent.ConsentRepository
 import hr.foi.squadsync.domain.teams.TeamJoinRepository
 import hr.foi.squadsync.domain.teams.TeamRepository
 import hr.foi.squadsync.domain.teams.CreateTeamRepository
@@ -17,6 +20,9 @@ import hr.foi.squadsync.domain.teams.CreateTeamError
 import hr.foi.squadsync.domain.teams.CreateTeamException
 import hr.foi.squadsync.domain.trainings.TrainingRepository
 import hr.foi.squadsync.data.remote.SupabaseTeamListRepository
+import hr.foi.squadsync.ui.consent.ConsentUiState
+import hr.foi.squadsync.ui.consent.ConsentViewModel
+import hr.foi.squadsync.ui.consent.consentViewModelFactory
 import hr.foi.squadsync.ui.teams.CreateTeamScreen
 import hr.foi.squadsync.ui.teams.JoinTeamUiState
 import hr.foi.squadsync.ui.teams.JoinTeamViewModel
@@ -63,6 +69,7 @@ private enum class TeamDestination {
 fun SquadSyncApp(
     repository: AuthRepository,
     teamJoinRepository: TeamJoinRepository,
+    consentRepository: ConsentRepository,
     createTeamRepository: CreateTeamRepository? = null,
     teamListRepository: SupabaseTeamListRepository? = null,
     teamRepository: TeamRepository? = null,
@@ -79,6 +86,10 @@ fun SquadSyncApp(
         teamViewModelFactory(teamJoinRepository)
     }
 
+    val consentFactory = remember(consentRepository) {
+        consentViewModelFactory(consentRepository)
+    }
+
     val sessionViewModel: SessionViewModel =
         viewModel(factory = factory)
 
@@ -90,6 +101,9 @@ fun SquadSyncApp(
 
     val joinTeamViewModel: JoinTeamViewModel =
         viewModel(factory = teamFactory)
+
+    val consentViewModel: ConsentViewModel =
+        viewModel(factory = consentFactory)
 
     val session by sessionViewModel.sessionState
         .collectAsStateWithLifecycle()
@@ -106,6 +120,9 @@ fun SquadSyncApp(
     val joinTeam by joinTeamViewModel.uiState
         .collectAsStateWithLifecycle()
 
+    val consent by consentViewModel.uiState
+        .collectAsStateWithLifecycle()
+
     var destination by rememberSaveable {
         mutableStateOf(AuthDestination.LOGIN)
     }
@@ -113,12 +130,19 @@ fun SquadSyncApp(
     val authenticatedUserId =
         (session as? SessionState.Authenticated)?.session?.user?.id
 
+    val authenticatedRole =
+        (session as? SessionState.Authenticated)?.session?.user?.role
+
     LaunchedEffect(authenticatedUserId) {
         if (authenticatedUserId != null) {
             loginViewModel.clear()
             registrationViewModel.clear()
             // Novi korisnik ne smije vidjeti poruke prethodnog.
             joinTeamViewModel.clear()
+            // Privolu ucitavamo samo za sportasa, trener je nema.
+            if (authenticatedRole != null && RoleAccessPolicy.canAccess(authenticatedRole, AccessAction.GIVE_CONSENT)) {
+                consentViewModel.loadConsent()
+            }
             destination = AuthDestination.LOGIN
         }
     }
@@ -156,6 +180,10 @@ fun SquadSyncApp(
                     joinTeamState = joinTeam,
                     onAccessCodeChange = joinTeamViewModel::onAccessCodeChange,
                     onJoinTeam = joinTeamViewModel::submit,
+                    consentState = consent,
+                    onGiveConsent = consentViewModel::giveConsent,
+                    onWithdrawConsent = consentViewModel::withdrawConsent,
+                    onRetryConsent = consentViewModel::loadConsent,
                     createTeamRepository = createTeamRepository,
                     teamRepository = teamListRepository ?: teamRepository,
                     trainingRepository = trainingRepository,
@@ -206,6 +234,10 @@ private fun AuthenticatedContent(
     joinTeamState: JoinTeamUiState,
     onAccessCodeChange: (String) -> Unit,
     onJoinTeam: () -> Unit,
+    consentState: ConsentUiState,
+    onGiveConsent: () -> Unit,
+    onWithdrawConsent: () -> Unit,
+    onRetryConsent: () -> Unit,
     createTeamRepository: CreateTeamRepository?,
     teamRepository: TeamRepository?,
     trainingRepository: TrainingRepository?,
@@ -550,6 +582,10 @@ private fun AuthenticatedContent(
                     joinTeamState = joinTeamState,
                     onAccessCodeChange = onAccessCodeChange,
                     onJoinTeam = onJoinTeam,
+                    consentState = consentState,
+                    onGiveConsent = onGiveConsent,
+                    onWithdrawConsent = onWithdrawConsent,
+                    onRetryConsent = onRetryConsent,
 
                     onCreateTeamClick = {
                         if (coach) {

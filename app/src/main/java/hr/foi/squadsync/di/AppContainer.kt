@@ -8,8 +8,10 @@ import hr.foi.squadsync.data.local.EncryptedFileStore
 import hr.foi.squadsync.data.local.EncryptedSessionStore
 import hr.foi.squadsync.data.local.LocalAccountStore
 import hr.foi.squadsync.data.local.LocalAuthDataSource
+import hr.foi.squadsync.data.local.LocalConsentRepository
 import hr.foi.squadsync.data.local.LocalTeamJoinRepository
 import hr.foi.squadsync.data.remote.SupabaseAuthDataSource
+import hr.foi.squadsync.data.remote.SupabaseConsentRepository
 import hr.foi.squadsync.data.remote.SupabaseProvider
 import hr.foi.squadsync.data.remote.SupabaseCreateTeamRepository
 import hr.foi.squadsync.data.remote.SupabaseTeamJoinRepository
@@ -21,6 +23,7 @@ import hr.foi.squadsync.data.teams.local.EncryptedTeamStore
 import hr.foi.squadsync.data.teams.local.LocalTeamDataSource
 import hr.foi.squadsync.data.trainings.DefaultTrainingRepository
 import hr.foi.squadsync.domain.auth.AuthRepository
+import hr.foi.squadsync.domain.consent.ConsentRepository
 import hr.foi.squadsync.domain.teams.TeamJoinRepository
 import hr.foi.squadsync.domain.teams.TeamRepository
 import hr.foi.squadsync.domain.teams.CreateTeamRepository
@@ -70,6 +73,13 @@ class AppContainer(context: Context) {
         SupabaseTeamJoinRepository(supabaseClient)
     } else {
         LocalTeamJoinRepository()
+    }
+
+    // Privole se spremaju samo u Supabase, inace vraca SERVICE_UNAVAILABLE.
+    val consentRepository: ConsentRepository = if (supabaseClient != null) {
+        SupabaseConsentRepository(supabaseClient)
+    } else {
+        LocalConsentRepository()
     }
 
     // Lokalni izvor podataka za pregled članova momčadi
