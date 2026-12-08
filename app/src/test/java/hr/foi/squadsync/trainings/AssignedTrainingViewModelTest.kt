@@ -42,6 +42,7 @@ class AssignedTrainingViewModelTest {
     fun assignedTrainingsAreLoaded() = runTest {
         repository.trainings = listOf(first, second)
         val viewModel = AssignedTrainingViewModel(repository)
+        viewModel.onScreenOpened()
 
         runCurrent()
 
@@ -56,6 +57,7 @@ class AssignedTrainingViewModelTest {
     @Test
     fun emptyTrainingListIsHandled() = runTest {
         val viewModel = AssignedTrainingViewModel(repository)
+        viewModel.onScreenOpened()
 
         runCurrent()
 
@@ -68,6 +70,7 @@ class AssignedTrainingViewModelTest {
     fun trainingDetailsCanBeOpened() = runTest {
         repository.trainings = listOf(first, second)
         val viewModel = AssignedTrainingViewModel(repository)
+        viewModel.onScreenOpened()
 
         runCurrent()
         viewModel.openTraining(first.id)
@@ -82,6 +85,7 @@ class AssignedTrainingViewModelTest {
     fun trainingDetailsCanBeClosed() = runTest {
         repository.trainings = listOf(first)
         val viewModel = AssignedTrainingViewModel(repository)
+        viewModel.onScreenOpened()
 
         runCurrent()
         viewModel.openTraining(first.id)
@@ -94,6 +98,7 @@ class AssignedTrainingViewModelTest {
     fun unknownTrainingCannotBeOpened() = runTest {
         repository.trainings = listOf(first)
         val viewModel = AssignedTrainingViewModel(repository)
+        viewModel.onScreenOpened()
 
         runCurrent()
         viewModel.openTraining("unknown")
@@ -105,6 +110,7 @@ class AssignedTrainingViewModelTest {
     fun loadingErrorIsHandled() = runTest {
         repository.error = AssignedTrainingError.DATA_UNAVAILABLE
         val viewModel = AssignedTrainingViewModel(repository)
+        viewModel.onScreenOpened()
 
         runCurrent()
 
@@ -120,6 +126,7 @@ class AssignedTrainingViewModelTest {
     fun successfulReloadClearsError() = runTest {
         repository.error = AssignedTrainingError.DATA_UNAVAILABLE
         val viewModel = AssignedTrainingViewModel(repository)
+        viewModel.onScreenOpened()
 
         runCurrent()
 
@@ -140,6 +147,7 @@ class AssignedTrainingViewModelTest {
     fun reloadRemovesUnavailableSelectedTraining() = runTest {
         repository.trainings = listOf(first)
         val viewModel = AssignedTrainingViewModel(repository)
+        viewModel.onScreenOpened()
 
         runCurrent()
         viewModel.openTraining(first.id)
@@ -155,6 +163,7 @@ class AssignedTrainingViewModelTest {
     fun duplicateLoadingRequestsArePrevented() = runTest {
         repository.gate = CompletableDeferred()
         val viewModel = AssignedTrainingViewModel(repository)
+        viewModel.onScreenOpened()
 
         runCurrent()
         viewModel.loadTrainings()
@@ -172,6 +181,7 @@ class AssignedTrainingViewModelTest {
         repository.gate = CompletableDeferred()
 
         val viewModel = AssignedTrainingViewModel(repository)
+        viewModel.onScreenOpened()
 
         runCurrent()
         viewModel.clear()
@@ -184,6 +194,58 @@ class AssignedTrainingViewModelTest {
             viewModel.uiState.value
         )
     }
+
+    @Test
+    fun trainingLoadingStartsOnlyWhenScreenIsOpened() = runTest {
+        val viewModel = AssignedTrainingViewModel(repository)
+
+        runCurrent()
+
+        assertEquals(0, repository.calls)
+
+        viewModel.onScreenOpened()
+        runCurrent()
+
+        assertEquals(1, repository.calls)
+    }
+
+    @Test
+    fun repeatedScreenOpeningDoesNotDuplicateRequests() = runTest {
+        val viewModel = AssignedTrainingViewModel(repository)
+
+        viewModel.onScreenOpened()
+        runCurrent()
+
+        viewModel.onScreenOpened()
+        runCurrent()
+
+        assertEquals(1, repository.calls)
+    }
+
+    @Test
+    fun reopeningScreenAfterClearLoadsFreshTrainings() = runTest {
+        repository.trainings = listOf(first)
+
+        val viewModel = AssignedTrainingViewModel(repository)
+
+        viewModel.onScreenOpened()
+        runCurrent()
+
+        viewModel.clear()
+
+        repository.trainings = listOf(second)
+
+        viewModel.onScreenOpened()
+        runCurrent()
+
+        assertEquals(2, repository.calls)
+        assertEquals(
+            listOf(second),
+            viewModel.uiState.value.trainings
+        )
+    }
+
+
 
     private class FakeAssignedTrainingRepository :
         AssignedTrainingRepository {

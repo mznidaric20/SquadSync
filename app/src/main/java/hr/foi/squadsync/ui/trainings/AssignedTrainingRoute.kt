@@ -49,7 +49,7 @@ fun AssignedTrainingRoute(
         .collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel) {
-        viewModel.loadTrainings()
+        viewModel.onScreenOpened()
     }
 
     val activity = LocalContext.current as? Activity

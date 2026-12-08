@@ -34,7 +34,12 @@ class AssignedTrainingViewModel(
 
     val uiState = _uiState.asStateFlow()
 
-    init {
+    private var screenOpened = false
+
+    fun onScreenOpened() {
+        if (screenOpened) return
+
+        screenOpened = true
         loadTrainings()
     }
 
@@ -99,6 +104,7 @@ class AssignedTrainingViewModel(
 
     fun clear() {
         viewModelScope.coroutineContext.cancelChildren()
+        screenOpened = false
         _uiState.value = AssignedTrainingUiState()
     }
 
