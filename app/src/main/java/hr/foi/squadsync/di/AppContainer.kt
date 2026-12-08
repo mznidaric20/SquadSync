@@ -28,6 +28,11 @@ import hr.foi.squadsync.domain.teams.CreateTeamRepository
 import hr.foi.squadsync.domain.trainings.TrainingRepository
 import hr.foi.squadsync.domain.plans.PlanExerciseRepository
 import io.github.jan.supabase.SupabaseClient
+import hr.foi.squadsync.data.remote.SupabaseTrainingAssignmentDataSource
+import hr.foi.squadsync.data.trainings.DefaultTrainingAssignmentRepository
+import hr.foi.squadsync.domain.trainings.TrainingAssignmentRepository
+import hr.foi.squadsync.data.remote.SupabaseExerciseRepository
+import hr.foi.squadsync.domain.exercises.ExerciseRepository
 
 class AppContainer(context: Context) {
 
@@ -103,4 +108,22 @@ class AppContainer(context: Context) {
     val planExerciseRepository: PlanExerciseRepository? = supabaseClient?.let {
         SupabasePlanExerciseRepository(it, authRepository)
     }
+
+    val trainingAssignmentRepository: TrainingAssignmentRepository? =
+        supabaseClient?.let {
+            DefaultTrainingAssignmentRepository(
+                authRepository = authRepository,
+                teamRepository = teamRepository,
+                dataSource = SupabaseTrainingAssignmentDataSource(it)
+            )
+        }
+
+    // Kreiranje i dohvaćanje vježbi
+    val exerciseRepository: ExerciseRepository? =
+        supabaseClient?.let {
+            SupabaseExerciseRepository(
+                client = it,
+                authRepository = authRepository
+            )
+        }
 }

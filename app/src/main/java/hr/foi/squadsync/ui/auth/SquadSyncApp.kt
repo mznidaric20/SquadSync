@@ -29,6 +29,17 @@ import hr.foi.squadsync.ui.trainings.CreateTrainingRoute
 import hr.foi.squadsync.ui.trainings.TrainingScheduleRoute
 import hr.foi.squadsync.ui.plans.CreateTrainingPlanRoute
 import kotlinx.coroutines.launch
+import hr.foi.squadsync.domain.trainings.TrainingAssignmentRepository
+import hr.foi.squadsync.ui.trainings.AssignTrainingRoute
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import hr.foi.squadsync.domain.exercises.ExerciseRepository
+import hr.foi.squadsync.ui.exercises.ExerciseScreen
+import hr.foi.squadsync.ui.exercises.ExerciseViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import android.app.Activity
+import androidx.compose.ui.platform.LocalContext
 
 private enum class AuthDestination {
     LOGIN,
@@ -43,7 +54,9 @@ private enum class TeamDestination {
     CREATE_TRAINING,
     TRAINING_SCHEDULE,
     SELECT_SCHEDULE_TEAM,
-    CREATE_TRAINING_PLAN
+    CREATE_TRAINING_PLAN,
+    ASSIGN_TRAINING,
+    EXERCISES
 }
 
 @Composable
@@ -54,7 +67,9 @@ fun SquadSyncApp(
     teamListRepository: SupabaseTeamListRepository? = null,
     teamRepository: TeamRepository? = null,
     trainingRepository: TrainingRepository? = null,
-    planExerciseRepository: PlanExerciseRepository? = null
+    planExerciseRepository: PlanExerciseRepository? = null,
+    trainingAssignmentRepository: TrainingAssignmentRepository? = null,
+    exerciseRepository: ExerciseRepository? = null
 ) {
     val factory = remember(repository) {
         authViewModelFactory(repository)
@@ -144,7 +159,9 @@ fun SquadSyncApp(
                     createTeamRepository = createTeamRepository,
                     teamRepository = teamListRepository ?: teamRepository,
                     trainingRepository = trainingRepository,
-                    planExerciseRepository = planExerciseRepository
+                    planExerciseRepository = planExerciseRepository,
+                    trainingAssignmentRepository = trainingAssignmentRepository,
+                    exerciseRepository = exerciseRepository
                 )
             }
         }
@@ -192,7 +209,9 @@ private fun AuthenticatedContent(
     createTeamRepository: CreateTeamRepository?,
     teamRepository: TeamRepository?,
     trainingRepository: TrainingRepository?,
-    planExerciseRepository: PlanExerciseRepository?
+    planExerciseRepository: PlanExerciseRepository?,
+    trainingAssignmentRepository: TrainingAssignmentRepository?,
+    exerciseRepository: ExerciseRepository?
 ) {
     var teamDestination by rememberSaveable {
         mutableStateOf(TeamDestination.HOME)
@@ -203,6 +222,14 @@ private fun AuthenticatedContent(
     }
 
     var selectedTeamName by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var selectedTrainingId by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    var selectedTrainingDate by rememberSaveable {
         mutableStateOf("")
     }
 
@@ -247,6 +274,7 @@ private fun AuthenticatedContent(
                 } else {
                     TeamDestination.MY_TEAMS
                 }
+                TeamDestination.ASSIGN_TRAINING -> TeamDestination.TRAINING_SCHEDULE
                 else -> TeamDestination.HOME
             }
             formMessage = null
@@ -261,6 +289,51 @@ private fun AuthenticatedContent(
                 coachId = user.id,
                 repository = planExerciseRepository,
                 onBack = { teamDestination = TeamDestination.HOME }
+            )
+        }
+
+        coach &&
+                teamDestination == TeamDestination.EXERCISES &&
+                exerciseRepository != null -> {
+
+            val exerciseFactory = remember(exerciseRepository, user.id) {
+                object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(
+                        modelClass: Class<T>
+                    ): T {
+                        return ExerciseViewModel(
+                            repository = exerciseRepository,
+                            trainerId = user.id
+                        ) as T
+                    }
+                }
+            }
+
+            val exerciseViewModel: ExerciseViewModel = viewModel(
+                key = "exercises_${user.id}",
+                factory = exerciseFactory
+            )
+
+            LaunchedEffect(exerciseViewModel) {
+                exerciseViewModel.loadExercises()
+            }
+
+            val activity = LocalContext.current as? Activity
+
+            DisposableEffect(exerciseViewModel, activity) {
+                onDispose {
+                    if (activity?.isChangingConfigurations != true) {
+                        exerciseViewModel.clear()
+                    }
+                }
+            }
+
+            ExerciseScreen(
+                viewModel = exerciseViewModel,
+                onBack = {
+                    teamDestination = TeamDestination.HOME
+                }
             )
         }
 
@@ -335,9 +408,43 @@ private fun AuthenticatedContent(
                     } else {
                         TeamDestination.MY_TEAMS
                     }
+                },
+                onAssignTraining = if (trainingAssignmentRepository != null) {
+                    { training ->
+                        selectedTrainingId = training.id
+                        selectedTrainingDate = training.startsAt
+                            .atZone(ZoneId.systemDefault())
+                            .format(DateTimeFormatter.ofPattern("dd.MM.yyyy. - HH:mm"))
+
+                        teamDestination = TeamDestination.ASSIGN_TRAINING
+                    }
+                } else {
+                    null
                 }
             )
         }
+
+        coach &&
+                teamDestination == TeamDestination.ASSIGN_TRAINING &&
+                selectedTeamId != null &&
+                selectedTrainingId != null &&
+                trainingAssignmentRepository != null -> {
+
+            AssignTrainingRoute(
+                coachId = user.id,
+                teamId = selectedTeamId!!,
+                teamName = selectedTeamName,
+                trainingId = selectedTrainingId!!,
+                trainingDate = selectedTrainingDate,
+                repository = trainingAssignmentRepository,
+                onBack = {
+                    selectedTrainingId = null
+                    selectedTrainingDate = ""
+                    teamDestination = TeamDestination.TRAINING_SCHEDULE
+                }
+            )
+        }
+
 
         // Kreiranje momcadi - SCRUM-17
         coach &&
@@ -451,6 +558,12 @@ private fun AuthenticatedContent(
                     onMyTeamsClick = {
                         if (coach && teamRepository != null) {
                             teamDestination = TeamDestination.MY_TEAMS
+                        }
+                    },
+
+                    onManageExercisesClick = {
+                        if (coach && exerciseRepository != null) {
+                            teamDestination = TeamDestination.EXERCISES
                         }
                     },
 

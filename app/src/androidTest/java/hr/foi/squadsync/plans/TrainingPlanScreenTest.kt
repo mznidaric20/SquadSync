@@ -105,6 +105,7 @@ class TrainingPlanScreenTest {
 
     private fun openPlan(expectError: Boolean = false) {
         compose.onNodeWithText("Moja uloga").performClick()
+        compose.onNodeWithText("Planiranje treninga").performScrollTo().performClick()
         compose.onNodeWithText("Izrada plana treninga").performScrollTo().performClick()
         waitFor(if (expectError) "plan_load_error" else "plan_add_squat")
     }
