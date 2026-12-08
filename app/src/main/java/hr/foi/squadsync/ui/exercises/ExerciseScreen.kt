@@ -326,7 +326,7 @@ private fun ExerciseCard(exercise: Exercise) {
             val weightText = if (weight != null) {
                 stringResource(
                     R.string.exercise_weight_kg,
-                    weight.toString()
+                    weight.toString().replace('.', ',')
                 )
             } else {
                 noValue
