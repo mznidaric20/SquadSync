@@ -10,5 +10,8 @@ data class TrainingPlanUiState(
     val selectedExercises: List<PlanExerciseItem> = emptyList(),
     val isLoading: Boolean = false,
     val hasLoaded: Boolean = false,
-    @StringRes val error: Int? = null
+    @StringRes val error: Int? = null,
+    val isSaving: Boolean = false,
+    @StringRes val saveError: Int? = null,
+    val savedPlanId: String? = null
 )

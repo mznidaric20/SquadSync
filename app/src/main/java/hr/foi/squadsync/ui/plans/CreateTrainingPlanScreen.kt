@@ -57,6 +57,7 @@ fun CreateTrainingPlanScreen(
                 onValueChange = onNameChange,
                 label = { Text(stringResource(R.string.training_plan_name)) },
                 singleLine = true,
+                enabled = !state.isSaving && state.savedPlanId == null,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth().testTag("plan_name")
             )
@@ -82,6 +83,7 @@ fun CreateTrainingPlanScreen(
                     ExerciseParameters(item.exercise)
                     TextButton(
                         onClick = { onRemoveExercise(item.itemId) },
+                        enabled = !state.isSaving && state.savedPlanId == null,
                         modifier = Modifier.testTag("plan_remove_${item.itemId}")
                     ) {
                         Text(stringResource(R.string.training_plan_remove))
@@ -117,6 +119,7 @@ fun CreateTrainingPlanScreen(
                         ExerciseParameters(exercise)
                         OutlinedButton(
                             onClick = { onAddExercise(exercise.id) },
+                            enabled = !state.isSaving && state.savedPlanId == null,
                             modifier = Modifier.fillMaxWidth().testTag("plan_add_${exercise.id}")
                         ) {
                             Text(stringResource(R.string.training_plan_add))
@@ -126,12 +129,19 @@ fun CreateTrainingPlanScreen(
             }
         }
         item {
+            state.saveError?.let {
+                Text(stringResource(it), color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("plan_save_error"))
+            }
+            if (state.savedPlanId != null) {
+                Text(stringResource(R.string.training_plan_saved), Modifier.testTag("plan_save_success"))
+            }
             Button(
                 onClick = { onSave?.invoke() },
-                enabled = onSave != null && !state.isLoading,
+                enabled = onSave != null && !state.isLoading && !state.isSaving && state.savedPlanId == null,
                 modifier = Modifier.fillMaxWidth().testTag("plan_save")
             ) {
-                Text(stringResource(R.string.training_plan_save))
+                Text(stringResource(if (state.isSaving) R.string.training_plan_saving else R.string.training_plan_save))
             }
             if (onSave == null) {
                 Text(
@@ -139,8 +149,9 @@ fun CreateTrainingPlanScreen(
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth().testTag("plan_cancel")) {
-                Text(stringResource(R.string.training_plan_cancel))
+            OutlinedButton(onClick = onBack, enabled = !state.isSaving,
+                modifier = Modifier.fillMaxWidth().testTag("plan_cancel")) {
+                Text(stringResource(if (state.savedPlanId != null) R.string.training_plan_back else R.string.training_plan_cancel))
             }
         }
     }

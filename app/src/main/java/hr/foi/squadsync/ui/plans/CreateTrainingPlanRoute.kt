@@ -13,15 +13,17 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import hr.foi.squadsync.domain.plans.PlanExerciseRepository
+import hr.foi.squadsync.domain.plans.TrainingPlanRepository
 
 @Composable
 fun CreateTrainingPlanRoute(
     coachId: String,
     repository: PlanExerciseRepository?,
+    planRepository: TrainingPlanRepository? = null,
     onBack: () -> Unit
 ) {
-    val factory = remember(repository) {
-        viewModelFactory { initializer { TrainingPlanViewModel(repository) } }
+    val factory = remember(repository, planRepository) {
+        viewModelFactory { initializer { TrainingPlanViewModel(repository, planRepository) } }
     }
     val viewModel: TrainingPlanViewModel = viewModel(key = "training_plan_$coachId", factory = factory)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -34,7 +36,7 @@ fun CreateTrainingPlanRoute(
             if (activity?.isChangingConfigurations != true) viewModel.onScreenClosed()
         }
     }
-    BackHandler(onBack = onBack)
+    BackHandler { if (!state.isSaving) onBack() }
 
     CreateTrainingPlanScreen(
         state = state,
@@ -42,6 +44,7 @@ fun CreateTrainingPlanRoute(
         onAddExercise = viewModel::addExercise,
         onRemoveExercise = viewModel::removeExercise,
         onRetry = { viewModel.loadExercises(force = true) },
-        onBack = onBack
+        onBack = onBack,
+        onSave = if (planRepository != null) viewModel::savePlan else null
     )
 }

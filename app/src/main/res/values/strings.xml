@@ -233,7 +233,14 @@
     <string name="training_plan_save">Spremi plan</string>
     <string name="training_plan_storage_unavailable">Spremanje planova trenutačno nije dostupno.</string>
     <string name="training_plan_cancel">Odustani</string>
-    <string name="training_plan_session_required">Za odabir vježbi potrebna je važeća prijava.</string>
-    <string name="training_plan_access_denied">Nemaš ovlasti za odabir ovih vježbi.</string>
+    <string name="training_plan_session_required">Za rad s planovima potrebna je važeća prijava.</string>
+    <string name="training_plan_access_denied">Nemaš ovlasti za rad s ovim planovima i vježbama.</string>
     <string name="training_plan_data_unavailable">Vježbe trenutačno nisu dostupne. Pokušaj ponovno.</string>
+    <string name="training_plan_name_required">Upiši naziv plana.</string>
+    <string name="training_plan_exercises_required">Dodaj barem jednu vježbu u plan.</string>
+    <string name="training_plan_invalid_parameters">Provjeri odabrane vježbe i njihove parametre.</string>
+    <string name="training_plan_request_failed">Planovi trenutačno nisu dostupni. Pokušaj ponovno.</string>
+    <string name="training_plan_saving">Spremanje plana…</string>
+    <string name="training_plan_saved">Plan treninga je spremljen.</string>
+    <string name="training_plan_back">Natrag</string>
 </resources>

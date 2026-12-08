@@ -1,4 +1,29 @@
-# Supabase: termini treninga
+# Supabase: termini i planovi treninga
+
+## SCRUM-190: spremanje plana treninga
+
+U SQL Editoru projekta jednom treba pokrenuti
+[`migrations/20261208000000_save_training_plan.sql`](migrations/20261208000000_save_training_plan.sql).
+Skripta dodaje funkciju `spremi_plan_treninga`; ne mijenja postojeće tablice ni RLS pravila.
+Za poziv je potrebna prijava trenera i postojeća prava unosa u njegove planove i stavke.
+
+Funkcija zajedno sprema naziv u `planovi_treninga` i vježbe u `stavke_plana`.
+Redoslijed se čuva u `redni_broj`, a serije, ponavljanja i opterećenje kopiraju
+se u stavke. Kasnija promjena zadane vježbe zato ne mijenja spremljene parametre
+plana. Opcionalni `trajanje_min` ostaje `NULL` jer ga obrazac ne unosi.
+
+Ako unos jedne stavke ne uspije, poništava se i unos plana. Ponovni pokušaj
+istog nacrta koristi isti UUID; funkcija vraća postojeći zapis samo ako mu se
+podudaraju vlasnik, naziv i stavke. Izmjena nacrta dobiva novi UUID.
+
+Stupci i ograničenja provjereni su prema rezultatima upita zajedničke baze
+8. 12. 2026. SQL je prošao 18 provjera na izoliranom PostgreSQL-u 18 s tom
+shemom i testnim pravilima pristupa, uključujući poništavanje djelomičnog
+unosa i istodobne ponovne pokušaje. To ne potvrđuje RLS pravila zajedničkog
+projekta; nakon primjene treba u aplikaciji provjeriti spremanje s prijavom trenera.
+
+API testovi koriste Supabase klijent i Ktor MockEngine. Provjeravaju sadržaj
+poziva, parametre, ponovni pokušaj, nevažeću prijavu, ovlasti i mrežne pogreške.
 
 ## Aktualna baza
 

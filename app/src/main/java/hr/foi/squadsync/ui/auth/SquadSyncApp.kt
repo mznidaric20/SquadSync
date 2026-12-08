@@ -17,6 +17,7 @@ import hr.foi.squadsync.domain.teams.CreateTeamError
 import hr.foi.squadsync.domain.teams.CreateTeamException
 import hr.foi.squadsync.domain.trainings.TrainingRepository
 import hr.foi.squadsync.domain.plans.PlanExerciseRepository
+import hr.foi.squadsync.domain.plans.TrainingPlanRepository
 import hr.foi.squadsync.data.remote.SupabaseTeamListRepository
 import hr.foi.squadsync.ui.teams.CreateTeamScreen
 import hr.foi.squadsync.ui.teams.JoinTeamUiState
@@ -68,6 +69,7 @@ fun SquadSyncApp(
     teamRepository: TeamRepository? = null,
     trainingRepository: TrainingRepository? = null,
     planExerciseRepository: PlanExerciseRepository? = null,
+    trainingPlanRepository: TrainingPlanRepository? = null,
     trainingAssignmentRepository: TrainingAssignmentRepository? = null,
     exerciseRepository: ExerciseRepository? = null
 ) {
@@ -160,6 +162,7 @@ fun SquadSyncApp(
                     teamRepository = teamListRepository ?: teamRepository,
                     trainingRepository = trainingRepository,
                     planExerciseRepository = planExerciseRepository,
+                    trainingPlanRepository = trainingPlanRepository,
                     trainingAssignmentRepository = trainingAssignmentRepository,
                     exerciseRepository = exerciseRepository
                 )
@@ -210,6 +213,7 @@ private fun AuthenticatedContent(
     teamRepository: TeamRepository?,
     trainingRepository: TrainingRepository?,
     planExerciseRepository: PlanExerciseRepository?,
+    trainingPlanRepository: TrainingPlanRepository?,
     trainingAssignmentRepository: TrainingAssignmentRepository?,
     exerciseRepository: ExerciseRepository?
 ) {
@@ -288,6 +292,7 @@ private fun AuthenticatedContent(
             CreateTrainingPlanRoute(
                 coachId = user.id,
                 repository = planExerciseRepository,
+                planRepository = trainingPlanRepository,
                 onBack = { teamDestination = TeamDestination.HOME }
             )
         }
