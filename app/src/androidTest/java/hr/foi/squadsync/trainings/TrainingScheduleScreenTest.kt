@@ -17,6 +17,7 @@ import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import hr.foi.squadsync.data.local.LocalConsentRepository
 import hr.foi.squadsync.data.local.LocalTeamJoinRepository
 import hr.foi.squadsync.domain.auth.SessionState
 import hr.foi.squadsync.domain.trainings.Training
@@ -213,7 +214,7 @@ class TrainingScheduleScreenTest {
     private fun showApp(source: TrainingRepository? = repository) {
         compose.setContent {
             SquadSyncTheme(darkTheme = false) {
-                SquadSyncApp(scenario.auth, LocalTeamJoinRepository(),
+                SquadSyncApp(scenario.auth, LocalTeamJoinRepository(), LocalConsentRepository(),
                     teamRepository = scenario.repository, trainingRepository = source)
             }
         }
