@@ -38,4 +38,24 @@ class RoleAccessPolicyTest {
     fun coachCannotPerformAthleteAction() {
         RoleAccessPolicy.requireAccess(UserRole.COACH, AccessAction.JOIN_TEAM)
     }
+
+    @Test
+    fun athleteCanViewAssignedTrainings() {
+        assertTrue(
+            RoleAccessPolicy.canAccess(
+                UserRole.ATHLETE,
+                AccessAction.VIEW_ASSIGNED_TRAININGS
+            )
+        )
+    }
+
+    @Test
+    fun coachCannotViewAthleteAssignedTrainings() {
+        assertFalse(
+            RoleAccessPolicy.canAccess(
+                UserRole.COACH,
+                AccessAction.VIEW_ASSIGNED_TRAININGS
+            )
+        )
+    }
 }
