@@ -88,6 +88,7 @@ class TrainingPlanSavingTest {
     @Test fun responseAfterLeavingScreenDoesNotAffectNewDraft() = runTest {
         val response = CompletableDeferred<String>()
         val delayed = object : TrainingPlanRepository {
+            override suspend fun getPlans() = emptyList<SavedTrainingPlan>()
             override suspend fun savePlan(request: SaveTrainingPlanRequest): String =
                 withContext(NonCancellable) { response.await() }
         }
@@ -116,6 +117,7 @@ class TrainingPlanSavingTest {
 }
 
 private class SavingPlanRepository : TrainingPlanRepository {
+    override suspend fun getPlans() = emptyList<SavedTrainingPlan>()
     val requests = mutableListOf<SaveTrainingPlanRequest>()
     var fail = false
     var gate: CompletableDeferred<Unit>? = null

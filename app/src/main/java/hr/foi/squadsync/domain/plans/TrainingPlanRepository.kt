@@ -8,7 +8,14 @@ data class SaveTrainingPlanRequest(
 
 interface TrainingPlanRepository {
     suspend fun savePlan(request: SaveTrainingPlanRequest): String
+    suspend fun getPlans(): List<SavedTrainingPlan>
 }
+
+data class SavedTrainingPlan(
+    val id: String,
+    val name: String,
+    val exercises: List<PlanExercise>
+)
 
 enum class TrainingPlanError {
     NAME_REQUIRED,

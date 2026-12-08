@@ -67,7 +67,7 @@ class TrainingPlanScreenTest {
         compose.onNodeWithTag("plan_name").performImeAction()
         clickInPlan("plan_add_squat")
         pressBack()
-        compose.onNodeWithText("Izrada plana treninga").performScrollTo().performClick()
+        compose.onNodeWithTag("plans_create").performClick()
         waitFor("plan_add_squat")
         compose.onNodeWithTag("plan_name").performTextInput("Novi plan")
         compose.onNodeWithTag("plan_name").assertTextContains("Novi plan")
@@ -107,6 +107,8 @@ class TrainingPlanScreenTest {
         compose.onNodeWithText("Moja uloga").performClick()
         compose.onNodeWithText("Planiranje treninga").performScrollTo().performClick()
         compose.onNodeWithText("Izrada plana treninga").performScrollTo().performClick()
+        waitFor("plans_create")
+        compose.onNodeWithTag("plans_create").performClick()
         waitFor(if (expectError) "plan_load_error" else "plan_add_squat")
     }
 

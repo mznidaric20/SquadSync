@@ -243,4 +243,11 @@
     <string name="training_plan_saving">Spremanje plana…</string>
     <string name="training_plan_saved">Plan treninga je spremljen.</string>
     <string name="training_plan_back">Natrag</string>
+    <string name="training_plans_title">Planovi treninga</string>
+    <string name="training_plans_description">Pregledaj spremljene planove ili izradi novi plan treninga.</string>
+    <string name="training_plans_refresh">Osvježi planove</string>
+    <string name="training_plans_loading">Učitavanje planova…</string>
+    <string name="training_plans_empty">Još nema spremljenih planova treninga.</string>
+    <string name="training_plans_exercise_count">Broj vježbi: %1$d</string>
+    <string name="training_plans_open">Otvori plan</string>
 </resources>

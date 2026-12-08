@@ -29,6 +29,7 @@ import hr.foi.squadsync.ui.access.RoleAwareScreen
 import hr.foi.squadsync.ui.trainings.CreateTrainingRoute
 import hr.foi.squadsync.ui.trainings.TrainingScheduleRoute
 import hr.foi.squadsync.ui.plans.CreateTrainingPlanRoute
+import hr.foi.squadsync.ui.plans.TrainingPlansRoute
 import kotlinx.coroutines.launch
 import hr.foi.squadsync.domain.trainings.TrainingAssignmentRepository
 import hr.foi.squadsync.ui.trainings.AssignTrainingRoute
@@ -56,6 +57,7 @@ private enum class TeamDestination {
     TRAINING_SCHEDULE,
     SELECT_SCHEDULE_TEAM,
     CREATE_TRAINING_PLAN,
+    TRAINING_PLANS,
     ASSIGN_TRAINING,
     EXERCISES
 }
@@ -288,12 +290,22 @@ private fun AuthenticatedContent(
 
     when {
 
+        coach && teamDestination == TeamDestination.TRAINING_PLANS -> {
+            TrainingPlansRoute(
+                coachId = user.id,
+                repository = trainingPlanRepository,
+                onCreatePlan = { teamDestination = TeamDestination.CREATE_TRAINING_PLAN },
+                onBack = { teamDestination = TeamDestination.HOME }
+            )
+        }
+
         coach && teamDestination == TeamDestination.CREATE_TRAINING_PLAN -> {
             CreateTrainingPlanRoute(
                 coachId = user.id,
                 repository = planExerciseRepository,
                 planRepository = trainingPlanRepository,
-                onBack = { teamDestination = TeamDestination.HOME }
+                onSaved = { teamDestination = TeamDestination.TRAINING_PLANS },
+                onBack = { teamDestination = TeamDestination.TRAINING_PLANS }
             )
         }
 
@@ -580,7 +592,7 @@ private fun AuthenticatedContent(
 
                     onTrainingPlanClick = {
                         if (coach) {
-                            teamDestination = TeamDestination.CREATE_TRAINING_PLAN
+                            teamDestination = TeamDestination.TRAINING_PLANS
                         }
                     }
                 )

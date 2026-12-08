@@ -158,7 +158,7 @@ fun CreateTrainingPlanScreen(
 }
 
 @Composable
-private fun ExerciseParameters(exercise: PlanExercise) {
+internal fun ExerciseParameters(exercise: PlanExercise) {
     val notSet = stringResource(R.string.training_plan_not_set)
     val weight = exercise.weightKg?.let {
         stringResource(R.string.training_plan_weight, NumberFormat.getNumberInstance().format(it))

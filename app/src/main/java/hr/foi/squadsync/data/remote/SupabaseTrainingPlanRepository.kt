@@ -4,6 +4,8 @@ import hr.foi.squadsync.domain.auth.AuthRepository
 import hr.foi.squadsync.domain.auth.SessionState
 import hr.foi.squadsync.domain.auth.UserRole
 import hr.foi.squadsync.domain.plans.SaveTrainingPlanRequest
+import hr.foi.squadsync.domain.plans.PlanExercise
+import hr.foi.squadsync.domain.plans.SavedTrainingPlan
 import hr.foi.squadsync.domain.plans.TrainingPlanError
 import hr.foi.squadsync.domain.plans.TrainingPlanException
 import hr.foi.squadsync.domain.plans.TrainingPlanRepository
@@ -12,7 +14,11 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.query.Columns
+import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -23,6 +29,21 @@ class SupabaseTrainingPlanRepository(
     private val client: SupabaseClient,
     private val authRepository: AuthRepository
 ) : TrainingPlanRepository {
+    override suspend fun getPlans(): List<SavedTrainingPlan> = withCoach { coachId ->
+        client.from("planovi_treninga").select(columns = Columns.raw(
+            "id,naziv,stavke_plana(redni_broj,serije,ponavljanja,opterecenje_kg,vjezbe(id,naziv))"
+        )) {
+            filter { eq("trener_id", coachId) }
+            order("naziv", Order.ASCENDING)
+        }.decodeList<SavedTrainingPlanRow>().map { plan ->
+            SavedTrainingPlan(plan.id, plan.naziv, plan.stavke_plana.sortedBy { it.redni_broj }.map { item ->
+                val exercise = item.vjezbe ?: throw TrainingPlanException(TrainingPlanError.DATA_UNAVAILABLE)
+                // Parametri dolaze iz stavke plana, a naziv iz povezane vjezbe.
+                PlanExercise(exercise.id, exercise.naziv, item.serije, item.ponavljanja, item.opterecenje_kg)
+            })
+        }
+    }
+
     override suspend fun savePlan(request: SaveTrainingPlanRequest): String {
         TrainingPlanValidator.validate(request)?.let { throw TrainingPlanException(it) }
         return withCoach {
@@ -85,3 +106,22 @@ class SupabaseTrainingPlanRepository(
         }
     }
 }
+
+@Serializable
+private data class SavedTrainingPlanRow(
+    val id: String,
+    val naziv: String,
+    val stavke_plana: List<SavedPlanItemRow>
+)
+
+@Serializable
+private data class SavedPlanItemRow(
+    val redni_broj: Int,
+    val serije: Int? = null,
+    val ponavljanja: Int? = null,
+    val opterecenje_kg: Double? = null,
+    val vjezbe: SavedPlanExerciseRow? = null
+)
+
+@Serializable
+private data class SavedPlanExerciseRow(val id: String, val naziv: String)

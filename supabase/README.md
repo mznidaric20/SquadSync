@@ -19,11 +19,37 @@ podudaraju vlasnik, naziv i stavke. Izmjena nacrta dobiva novi UUID.
 Stupci i ograničenja provjereni su prema rezultatima upita zajedničke baze
 8. 12. 2026. SQL je prošao 18 provjera na izoliranom PostgreSQL-u 18 s tom
 shemom i testnim pravilima pristupa, uključujući poništavanje djelomičnog
-unosa i istodobne ponovne pokušaje. To ne potvrđuje RLS pravila zajedničkog
+unosa i istodobne ponovne pokušaje. Plan i njegovi parametri ostali su
+spremljeni i nakon ponovnog pokretanja testne baze. To ne potvrđuje RLS pravila zajedničkog
 projekta; nakon primjene treba u aplikaciji provjeriti spremanje s prijavom trenera.
 
 API testovi koriste Supabase klijent i Ktor MockEngine. Provjeravaju sadržaj
 poziva, parametre, ponovni pokušaj, nevažeću prijavu, ovlasti i mrežne pogreške.
+
+## SCRUM-191: pregled spremljenih planova
+
+`SupabaseTrainingPlanRepository.getPlans()` čita trenerove planove i povezane
+stavke jednim upitom. Planove sortira baza po nazivu, a stavke repozitorij po
+`redni_broj`. Parametri se čitaju iz `stavke_plana`, a naziv vježbe iz `vjezbe`.
+ViewModel prikazuje dobivene podatke bez dodatnog filtriranja i sortiranja.
+
+Izbornik **Moja uloga → Planiranje treninga → Izrada plana treninga** otvara
+popis. **Novi plan treninga** otvara obrazac, a **Otvori plan** prikazuje vježbe
+i parametre spremljenog plana. Nakon spremanja popis se ponovno dohvaća iz
+baze. Novi ulazak u popis također šalje novi upit; rotacija čuva postojeći
+prikaz i odabrani plan. Pogreška dohvata ima zaseban prikaz i ponovni pokušaj.
+
+Ručna provjera sa stvarnim Supabaseom:
+
+1. Pokreni aplikaciju i prijavi se kao trener.
+2. Otvori navedeni izbornik i odaberi **Novi plan treninga**.
+3. Upiši naziv, dodaj postojeće vježbe i odaberi **Spremi plan**.
+4. Na popisu otvori spremljeni plan i usporedi redoslijed i parametre.
+5. Zatvori i ponovno pokreni aplikaciju te ponovno otvori isti plan.
+
+Automatizirani Android testovi koriste izolirane repozitorije. Provjeravaju
+spremanje i ponovni pokušaj, svježi dohvat, povratak kroz ekrane, pogreške,
+rotaciju tijekom spremanja i zadržavanje otvorenog plana nakon rotacije.
 
 ## Aktualna baza
 

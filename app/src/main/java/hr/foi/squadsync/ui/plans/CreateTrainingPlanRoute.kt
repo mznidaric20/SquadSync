@@ -20,6 +20,7 @@ fun CreateTrainingPlanRoute(
     coachId: String,
     repository: PlanExerciseRepository?,
     planRepository: TrainingPlanRepository? = null,
+    onSaved: ((String) -> Unit)? = null,
     onBack: () -> Unit
 ) {
     val factory = remember(repository, planRepository) {
@@ -30,6 +31,9 @@ fun CreateTrainingPlanRoute(
     val activity = LocalContext.current as? Activity
 
     LaunchedEffect(viewModel) { viewModel.loadExercises() }
+    LaunchedEffect(state.savedPlanId) {
+        state.savedPlanId?.let { onSaved?.invoke(it) }
+    }
     DisposableEffect(viewModel, activity) {
         onDispose {
             // Okretanje mobitela cuva nacrt. Stvarni izlazak brise nacrt i prekida dohvat.

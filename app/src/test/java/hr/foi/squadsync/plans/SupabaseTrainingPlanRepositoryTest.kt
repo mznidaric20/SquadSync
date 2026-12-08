@@ -130,6 +130,51 @@ class SupabaseTrainingPlanRepositoryTest {
         assertEquals(TrainingPlanError.SESSION_REQUIRED, failure())
     }
 
+    @Test fun readsOnlyOwnedPlansAndUsesOrderedStoredParametersInsteadOfExerciseDefaults() = runBlocking {
+        response = """[{"id":"plan-a","naziv":"Snaga","stavke_plana":[
+            {"redni_broj":2,"serije":4,"ponavljanja":12,"opterecenje_kg":null,"vjezbe":{"id":"pushup","naziv":"Sklekovi"}},
+            {"redni_broj":1,"serije":3,"ponavljanja":10,"opterecenje_kg":40,"vjezbe":{"id":"squat","naziv":"Čučanj","serije":8,"opterecenje_kg":90}},
+            {"redni_broj":3,"serije":null,"ponavljanja":null,"opterecenje_kg":null,"vjezbe":{"id":"squat","naziv":"Čučanj"}}
+        ]}]"""
+        val plan = repository.getPlans().single()
+        assertEquals("Snaga", plan.name)
+        assertEquals(listOf("squat", "pushup", "squat"), plan.exercises.map { it.id })
+        assertEquals(3, plan.exercises[0].sets)
+        assertEquals(40.0, plan.exercises[0].weightKg!!, 0.001)
+        assertNull(plan.exercises[2].sets)
+        val http = engine.requestHistory.single()
+        assertEquals(HttpMethod.Get, http.method)
+        assertEquals("/rest/v1/planovi_treninga", http.url.encodedPath)
+        assertEquals("eq.${session.user.id}", http.url.parameters["trener_id"])
+        assertTrue(http.url.parameters["select"]!!.contains("stavke_plana(redni_broj,serije,ponavljanja,opterecenje_kg,vjezbe(id,naziv))"))
+        assertTrue(http.url.parameters["order"]!!.startsWith("naziv.asc"))
+    }
+
+    @Test fun emptyResponseIsAcceptedButHttpFailureOrMissingExerciseDoesNotBecomeEmptyList() = runBlocking {
+        response = "[]"
+        assertTrue(repository.getPlans().isEmpty())
+        response = """[{"id":"plan-a","naziv":"Snaga","stavke_plana":[{"redni_broj":1,"vjezbe":null}]}]"""
+        assertEquals(TrainingPlanError.DATA_UNAVAILABLE, readFailure())
+        status = HttpStatusCode.Forbidden
+        response = """{"message":"Pristup odbijen"}"""
+        assertEquals(TrainingPlanError.ACCESS_DENIED, readFailure())
+    }
+
+    @Test fun listResponseAfterLogoutIsRejected() = runBlocking {
+        response = "[]"
+        signOutDuringResponse = true
+        assertEquals(TrainingPlanError.SESSION_REQUIRED, readFailure())
+    }
+
+    private suspend fun readFailure(): TrainingPlanError {
+        try {
+            repository.getPlans()
+            throw AssertionError("Ocekivana je pogreska dohvata")
+        } catch (e: TrainingPlanException) {
+            return e.error
+        }
+    }
+
     private suspend fun failure(value: SaveTrainingPlanRequest = request): TrainingPlanError {
         try {
             repository.savePlan(value)
