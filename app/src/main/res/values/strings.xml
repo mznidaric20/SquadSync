@@ -300,4 +300,16 @@
     <string name="attendance_discard_message">Oznake nisu spremljene. Izlaskom s ekrana odbacit ćeš sve unesene oznake.</string>
     <string name="attendance_discard_confirm">Odbaci i izađi</string>
     <string name="attendance_discard_cancel">Nastavi uređivati</string>
+    <!-- SCRUM-93: spremanje evidencije prisutnosti -->
+    <string name="attendance_saving">Spremanje evidencije…</string>
+    <string name="attendance_saved">Evidencija prisutnosti je spremljena.</string>
+    <string name="attendance_unsaved_changes">Promjene prisutnosti nisu spremljene.</string>
+    <string name="attendance_save_failed">Spremanje nije uspjelo. Oznake su zadržane; pokušaj ponovno.</string>
+    <string name="attendance_invalid_selection">Provjeri oznake prisutnosti. Ako se članstvo momčadi promijenilo, osvježi evidenciju.</string>
+    <string name="attendance_refresh">Osvježi evidenciju</string>
+    <string name="training_include_past">Uključi prošle treninge</string>
+    <string name="training_hide_past">Sakrij prošle treninge</string>
+    <string name="training_schedule_all_history">Svi termini</string>
+    <string name="training_history_empty">Ova momčad još nema treninga.</string>
+    <string name="training_history_empty_date">Za odabrani datum nema treninga.</string>
 </resources>

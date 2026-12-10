@@ -46,6 +46,7 @@ fun TrainingScheduleRoute(
         onCreateTraining = onCreateTraining,
         onBack = onBack,
         onAssignTraining = onAssignTraining,
-        onRecordAttendance = onRecordAttendance
+        onRecordAttendance = onRecordAttendance,
+        onIncludePast = viewModel::includePastTrainings
     )
 }

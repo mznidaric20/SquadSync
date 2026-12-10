@@ -1,4 +1,63 @@
-# Supabase: termini i planovi treninga
+# Supabase: termini, planovi i prisutnost
+
+## SCRUM-93: spremanje evidencije prisutnosti
+
+Prije korištenja spremanja u zajedničkom projektu treba u Supabase SQL Editoru
+pokrenuti [`migrations/20261210000000_save_training_attendance.sql`](migrations/20261210000000_save_training_attendance.sql).
+Aplikacija ne primjenjuje migracije automatski. Skripta dodaje samo funkciju
+`spremi_prisutnost`; koristi postojeće tablice, stupce i RLS pravila.
+
+Stupci `sudionici_treninga` i njezina pravila provjereni su prema rezultatu
+upita zajedničke baze koji je korisnik dostavio 10. 12. 2026. Prisutnost je
+nullable boolean `prisutan`: `true` znači prisutan, `false` odsutan, a `NULL`
+ostaje neoznačeno. Tablica ima jedinstveni par `(termin_id, sportas_id)`, koji
+već koristi postojeća funkcija `dodijeli_trening`.
+
+Funkcija provjerava prijavu i ulogu trenera, pripadnost termina momčadi te
+potpun i jednoznačan popis aktualnih članova. Jedan poziv sprema sve oznake
+ili poništava cijeli unos. Ponovni pokušaj ažurira isti par termina i sportaša;
+ne briše sudionike, njihove ID-eve, bilješke, trajanje, rezultate ili mjerenja.
+Spremanja istog termina serijaliziraju se zaključavanjem termina. Ako dva
+uređaja spreme različite oznake, zadnje uspješno spremanje vrijedi za cijeli popis.
+
+Funkcija radi kao `SECURITY INVOKER`, s praznim `search_path`, i dostupna je
+samo ulozi `authenticated`. Postojeći RLS ostaje odgovoran za ovlasti nad
+retcima. Sportaš može čitati svoje sudjelovanje i ne može spremati prisutnost.
+Pravila su opisana na [Pravilima baze](https://student-team-codenova.atlassian.net/wiki/spaces/CodeNova/pages/10977307).
+
+Na ekranu **Raspored treninga → Evidencija prisutnosti** označi sve članove i
+odaberi **Spremi evidenciju**. Uspjeh se prikazuje tek nakon odgovora baze.
+Ponovni ulazak čita spremljene oznake; njihov pregled ne upozorava na
+nespremljene promjene. Pogreška veze čuva nacrt za ponovni pokušaj. Tijekom
+spremanja onemogućeni su izmjene, izlazak i ponovljeno slanje. Povratak iz
+pozadine ponovno provjerava ovlasti, a lokalne izmjene spaja sa svježim
+vrijednostima neizmijenjenih članova. Ako se članstvo promijeni, evidencija se
+može osvježiti prije novog pokušaja.
+
+**Uključi prošle treninge** omogućuje ponovno otvaranje evidencije nakon
+termina. Zadani raspored i dalje prikazuje buduće termine. Bez Supabase
+konfiguracije spremanje ostaje nedostupno; aplikacija ne prikazuje lažni uspjeh.
+
+SQL je provjeren na zasebnom PostgreSQL-u 18 s dostavljenim stupcima i RLS
+pravilima: 22 provjere unosa, izmjene, ovlasti, ponovnog slanja i poništavanja
+djelomičnog unosa te dodatna provjera trajnosti nakon ponovnog pokretanja baze.
+To ne potvrđuje da je migracija primijenjena u zajedničkom projektu.
+
+Ponovna lokalna SQL provjera zahtijeva praznu, izoliranu bazu `attendance_test`:
+
+```powershell
+psql -X -h 127.0.0.1 -p 55493 -U attendance_test -d attendance_test -f supabase/tests/attendance.sql
+# Nakon ponovnog pokretanja te testne baze:
+psql -X -h 127.0.0.1 -p 55493 -U attendance_test -d attendance_test -f supabase/tests/attendance_persistence.sql
+```
+
+API testovi koriste pravi Supabase klijent i Ktor MockEngine. Android testovi
+koriste stvarne repozitorije s izoliranim izvorom podataka te provjeravaju
+spremanje, ponovni pokušaj, ponovno otvaranje i izmjenu, rad u pozadini i
+pregled prošlih treninga. Testovi ne upisuju podatke u zajednički Supabase.
+
+Provjera 10. 12. 2026.: izgradnja, 304 jedinična testa, 20 Android testova
+evidencije i rasporeda te Lint prolaze. Lint ima 17 postojećih upozorenja.
 
 ## SCRUM-190: spremanje plana treninga
 

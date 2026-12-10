@@ -36,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.attendance.AttendanceStatus
+import hr.foi.squadsync.domain.attendance.AttendanceError
 import hr.foi.squadsync.domain.teams.TeamError
 import hr.foi.squadsync.domain.teams.TeamMember
 import hr.foi.squadsync.ui.theme.SquadSyncTheme
@@ -54,7 +55,9 @@ fun AttendanceScreen(
 ) {
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     val requestBack: () -> Unit = {
-        if (state.hasChanges) showDiscardDialog = true else onBack()
+        if (!state.isSaving) {
+            if (state.hasChanges) showDiscardDialog = true else onBack()
+        }
     }
     BackHandler(onBack = requestBack)
 
@@ -112,11 +115,11 @@ fun AttendanceScreen(
                         }
                     }
                     item {
-                        OutlinedButton(onClick = onMarkAllPresent,
+                        OutlinedButton(onClick = onMarkAllPresent, enabled = state.canEdit,
                             modifier = Modifier.fillMaxWidth().testTag("attendance_all_present")) {
                             Text(stringResource(R.string.attendance_all_present))
                         }
-                        TextButton(onClick = onClearMarks, enabled = state.hasChanges,
+                        TextButton(onClick = onClearMarks, enabled = state.canEdit && state.marks.isNotEmpty(),
                             modifier = Modifier.fillMaxWidth().testTag("attendance_clear")) {
                             Text(stringResource(R.string.attendance_clear))
                         }
@@ -125,6 +128,7 @@ fun AttendanceScreen(
                         AttendanceMemberCard(
                             member = member,
                             status = state.marks[member.id],
+                            enabled = state.canEdit,
                             onStatusChange = { onStatusChange(member.id, it) }
                         )
                     }
@@ -134,16 +138,33 @@ fun AttendanceScreen(
 
         Column(Modifier.padding(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(if (onSave == null) {
-                R.string.attendance_storage_unavailable
-            } else {
-                R.string.attendance_complete_before_saving
-            }), style = MaterialTheme.typography.bodySmall)
+            state.saveError?.let { error ->
+                Text(stringResource(attendanceSaveErrorMessage(error)),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("attendance_save_error"))
+                if (error == AttendanceError.INVALID_SELECTION) {
+                    TextButton(onClick = onRetry, enabled = !state.isSaving,
+                        modifier = Modifier.testTag("attendance_refresh")) {
+                        Text(stringResource(R.string.attendance_refresh))
+                    }
+                }
+            }
+            val saved = !state.hasChanges && (state.saveCompleted || state.savedMarks.isNotEmpty())
+            val message = when {
+                onSave == null -> R.string.attendance_storage_unavailable
+                state.isSaving -> R.string.attendance_saving
+                saved -> R.string.attendance_saved
+                state.unmarkedCount > 0 -> R.string.attendance_complete_before_saving
+                state.hasChanges -> R.string.attendance_unsaved_changes
+                else -> R.string.attendance_complete_before_saving
+            }
+            Text(stringResource(message), style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag(if (saved) "attendance_saved" else "attendance_save_status"))
             Button(onClick = { onSave?.invoke() }, enabled = onSave != null && state.canSubmit,
                 modifier = Modifier.fillMaxWidth().testTag("attendance_save")) {
-                Text(stringResource(R.string.attendance_save))
+                Text(stringResource(if (state.isSaving) R.string.attendance_saving else R.string.attendance_save))
             }
-            OutlinedButton(onClick = requestBack,
+            OutlinedButton(onClick = requestBack, enabled = !state.isSaving,
                 modifier = Modifier.fillMaxWidth().testTag("attendance_back")) {
                 Text(stringResource(R.string.attendance_back))
             }
@@ -177,6 +198,7 @@ fun AttendanceScreen(
 private fun AttendanceMemberCard(
     member: TeamMember,
     status: AttendanceStatus?,
+    enabled: Boolean,
     onStatusChange: (AttendanceStatus?) -> Unit
 ) {
     Card(Modifier.fillMaxWidth().testTag("attendance_member_${member.id}")) {
@@ -193,6 +215,7 @@ private fun AttendanceMemberCard(
                     val description = stringResource(R.string.attendance_member_status, member.fullName, label)
                     FilterChip(
                         selected = status == option,
+                        enabled = enabled,
                         onClick = { onStatusChange(if (status == option) null else option) },
                         label = { Text(label) },
                         modifier = Modifier.weight(1f)
@@ -211,6 +234,14 @@ private fun attendanceErrorMessage(error: TeamError): Int = when (error) {
     TeamError.ACCESS_DENIED -> R.string.attendance_access_denied
     TeamError.NOT_FOUND -> R.string.attendance_team_not_found
     TeamError.DATA_UNAVAILABLE -> R.string.attendance_data_unavailable
+}
+
+@StringRes
+private fun attendanceSaveErrorMessage(error: AttendanceError): Int = when (error) {
+    AttendanceError.SESSION_REQUIRED -> R.string.attendance_session_required
+    AttendanceError.ACCESS_DENIED -> R.string.attendance_access_denied
+    AttendanceError.INVALID_SELECTION -> R.string.attendance_invalid_selection
+    AttendanceError.DATA_UNAVAILABLE -> R.string.attendance_save_failed
 }
 
 @Preview(name = "Attendance", showBackground = true, widthDp = 360, heightDp = 800)

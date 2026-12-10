@@ -30,7 +30,7 @@ class AttendanceViewModelTest {
     private val ana = TeamMember("ana", "Ana", "Testić", "ana@example.test")
     private val ivan = TeamMember("ivan", "Ivan", "Testić", "ivan@example.test")
     private val repository = AttendanceTeamRepository(TeamRoster(team, listOf(ana, ivan)))
-    private val viewModel = AttendanceViewModel(repository, team.coachId, team.id)
+    private val viewModel = AttendanceViewModel(repository, team.coachId, team.id, "training-a")
 
     @After fun tearDown() { viewModel.viewModelScope.cancel() }
 

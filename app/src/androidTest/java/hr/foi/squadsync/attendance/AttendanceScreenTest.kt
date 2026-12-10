@@ -152,7 +152,7 @@ class AttendanceScreenTest {
     private fun showApp() {
         val trainings = listOf(first, later, empty)
         val repository = object : TrainingRepository {
-            override suspend fun getTrainings(teamId: String) = trainings.filter { it.teamId == teamId }
+            override suspend fun getTrainings(teamId: String, includePast: Boolean) = trainings.filter { it.teamId == teamId }
             override suspend fun createTraining(teamId: String, startsAt: LocalDateTime): Training =
                 error("Creating trainings is outside this test")
         }
