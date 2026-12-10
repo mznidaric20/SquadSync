@@ -17,7 +17,8 @@ data class AssignedTrainingUiState(
     val trainings: List<AssignedTraining> = emptyList(),
     val isLoading: Boolean = false,
     val error: AssignedTrainingError? = null,
-    val selectedTrainingId: String? = null
+    val selectedTrainingId: String? = null,
+    val trainingResult: TrainingResultUiState? = null
 ) {
     val selectedTraining: AssignedTraining?
         get() = trainings.firstOrNull {
@@ -61,6 +62,7 @@ class AssignedTrainingViewModel(
                 _uiState.update { state ->
                     state.copy(
                         trainings = trainings,
+                        trainingResult = null,
                         isLoading = false,
                         error = null,
                         selectedTrainingId =
@@ -88,7 +90,8 @@ class AssignedTrainingViewModel(
         _uiState.update { state ->
             if (state.trainings.any { it.id == trainingId }) {
                 state.copy(
-                    selectedTrainingId = trainingId
+                    selectedTrainingId = trainingId,
+                    trainingResult = null
                 )
             } else {
                 state
@@ -98,7 +101,52 @@ class AssignedTrainingViewModel(
 
     fun closeTraining() {
         _uiState.update {
-            it.copy(selectedTrainingId = null)
+            it.copy(selectedTrainingId = null,
+                trainingResult = null
+            )
+        }
+    }
+
+    fun openTrainingResult() {
+        _uiState.update { state ->
+            val training = state.selectedTraining
+                ?: return@update state
+
+            state.copy(
+                trainingResult = TrainingResultUiState(
+                    exercises = training.exercises.map { item ->
+                        ExerciseResultDraft(
+                            planItemId = item.planItemId,
+                            exercise = item.exercise
+                        )
+                    }
+                )
+            )
+        }
+    }
+
+    fun updateExerciseResult(draft: ExerciseResultDraft) {
+        _uiState.update { state ->
+            val result = state.trainingResult
+                ?: return@update state
+
+            state.copy(
+                trainingResult = result.copy(
+                    exercises = result.exercises.map {
+                        if (it.planItemId == draft.planItemId) {
+                            draft
+                        } else {
+                            it
+                        }
+                    }
+                )
+            )
+        }
+    }
+
+    fun closeTrainingResult() {
+        _uiState.update {
+            it.copy(trainingResult = null)
         }
     }
 
@@ -114,7 +162,8 @@ class AssignedTrainingViewModel(
                 trainings = emptyList(),
                 isLoading = false,
                 error = error,
-                selectedTrainingId = null
+                selectedTrainingId = null,
+                trainingResult = null
             )
         }
     }

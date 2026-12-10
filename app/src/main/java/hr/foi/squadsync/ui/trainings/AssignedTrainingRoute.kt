@@ -63,18 +63,33 @@ fun AssignedTrainingRoute(
     }
 
     BackHandler {
-        if (state.selectedTraining != null) {
-            viewModel.closeTraining()
-        } else {
-            onBack()
+        when {
+            state.trainingResult != null ->
+                viewModel.closeTrainingResult()
+
+            state.selectedTraining != null ->
+                viewModel.closeTraining()
+
+            else -> onBack()
         }
     }
 
-    AssignedTrainingScreen(
-        state = state,
-        onReload = viewModel::loadTrainings,
-        onOpenTraining = viewModel::openTraining,
-        onCloseTraining = viewModel::closeTraining,
-        onBack = onBack
-    )
+    val trainingResult = state.trainingResult
+
+    if (trainingResult != null) {
+        TrainingResultScreen(
+            state = trainingResult,
+            onExerciseChanged = viewModel::updateExerciseResult,
+            onBack = viewModel::closeTrainingResult
+        )
+    } else {
+        AssignedTrainingScreen(
+            state = state,
+            onReload = viewModel::loadTrainings,
+            onOpenTraining = viewModel::openTraining,
+            onCloseTraining = viewModel::closeTraining,
+            onBack = onBack,
+            onOpenTrainingResult = viewModel::openTrainingResult
+        )
+    }
 }

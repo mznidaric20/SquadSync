@@ -275,4 +275,20 @@
     <string name="assigned_training_access_denied">Nemaš pravo pristupa treninzima.</string>
     <string name="assigned_training_unavailable">Dohvaćanje treninga nije uspjelo. Pokušaj ponovno.</string>
 
+    <!-- SCRUM-82: Izrada obrasca za evidentiranje vježbi -->
+    <string name="training_result_title">Evidencija treninga</string>
+    <string name="training_result_description">Unesi rezultate odrađenih vježbi.</string>
+    <string name="training_result_open">Evidentiraj vježbe</string>
+    <string name="training_result_sets">Broj serija</string>
+    <string name="training_result_repetitions">Broj ponavljanja</string>
+    <string name="training_result_weight">Opterećenje (kg)</string>
+    <string name="training_result_rpe">Procjena napora (RPE 1–10)</string>
+    <string name="training_result_save">Spremi rezultate</string>
+    <string name="training_result_back">Natrag</string>
+    <string name="training_result_empty">Nema dostupnih vježbi za ovaj trening.</string>
+    <string name="training_result_invalid_sets">Broj serija mora biti veći od 0.</string>
+    <string name="training_result_invalid_repetitions">Broj ponavljanja mora biti veći od 0.</string>
+    <string name="training_result_invalid_weight">Unesi ispravno, nenegativno opterećenje.</string>
+    <string name="training_result_invalid_rpe">RPE mora biti između 1 i 10.</string>
+
 </resources>
