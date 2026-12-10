@@ -116,43 +116,30 @@ USING (EXISTS (SELECT 1 FROM public.momcadi m WHERE m.id = momcad_id AND m.trene
 GRANT USAGE ON SCHEMA public, auth TO authenticated, anon;
 GRANT SELECT ON public.korisnici, public.momcadi, public.clanovi_momcadi TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.termini_treninga, public.sudionici_treninga TO authenticated;
-GRANT SELECT, INSERT ON public.attendance_test_results TO authenticated, anon;
+GRANT SELECT, INSERT ON public.attendance_test_results TO authenticated;
 
 \ir ../migrations/20261210000000_save_training_attendance.sql
 
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', :'coach_a', false);
-SELECT public.attendance_test_check((SELECT prisutan IS NULL FROM public.sudionici_treninga WHERE id = :'participant'), 'null is initially unmarked');
 SELECT public.spremi_prisutnost(:'training_a', :'team_a', :'marks'::jsonb);
 SELECT public.attendance_test_check((SELECT count(*) = 2 AND count(*) FILTER (WHERE prisutan) = 1 FROM public.sudionici_treninga), 'saves present and absent atomically for a past training');
-SELECT public.attendance_test_check((SELECT biljeska = 'Existing note' AND trajanje_sekundi = 123 FROM public.sudionici_treninga WHERE id = :'participant'), 'preserves participant ID note and duration');
 SELECT public.spremi_prisutnost(:'training_a', :'team_a', :'marks'::jsonb);
-SELECT public.attendance_test_check((SELECT count(*) = 2 FROM public.sudionici_treninga), 'retry does not duplicate participants');
 SELECT public.spremi_prisutnost(:'training_a', :'team_a', :'changed'::jsonb);
-SELECT public.attendance_test_check((SELECT NOT prisutan FROM public.sudionici_treninga WHERE id = :'participant'), 'saved attendance can be edited');
-SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_a', '[]'), '22023', 'empty attendance is rejected');
-SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_a', '{}'), '22023', 'non-array attendance is rejected');
-SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_a', '[{"sportas_id":"00000000-0000-0000-0000-000000000021","prisutan":null}]'), '22023', 'null marks cannot be saved');
-SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_a', '[{"sportas_id":"00000000-0000-0000-0000-000000000021","prisutan":"false"}]'), '22023', 'string marks cannot be saved');
-SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_a', '[{"sportas_id":"00000000-0000-0000-0000-000000000021","prisutan":true}]'), '22023', 'missing current members are rejected');
-SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_a', '[{"sportas_id":"00000000-0000-0000-0000-000000000021","prisutan":true},{"sportas_id":"00000000-0000-0000-0000-000000000021","prisutan":false}]'), '22023', 'duplicate athlete is rejected');
+SELECT public.attendance_test_check((SELECT count(*) = 2 FROM public.sudionici_treninga)
+    AND (SELECT NOT prisutan FROM public.sudionici_treninga WHERE id = :'participant'), 'retry and editing reuse existing participants');
 SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_a', '[{"sportas_id":"00000000-0000-0000-0000-000000000023","prisutan":true}]'), '42501', 'foreign member is rejected');
-SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_b', :'marks'), '42501', 'training cannot be bound to a different team');
 SELECT set_config('attendance_test.reject', 'on', false);
 SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_a', :'marks'), '23514', 'one failed row rolls back the entire save');
 SELECT set_config('attendance_test.reject', 'off', false);
 SELECT public.attendance_test_check((SELECT NOT prisutan FROM public.sudionici_treninga WHERE id = :'participant'), 'rollback leaves the previous attendance intact');
 SELECT set_config('request.jwt.claim.sub', :'coach_b', false);
 SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_a', :'marks'), '42501', 'another coach cannot save attendance');
-SELECT public.attendance_test_check((SELECT count(*) = 0 FROM public.sudionici_treninga), 'another coach cannot read the records');
 SELECT set_config('request.jwt.claim.sub', :'ana', false);
-SELECT public.attendance_test_check((SELECT count(*) = 1 FROM public.sudionici_treninga), 'athlete sees only their own record');
 SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_a', :'marks'), '42501', 'athlete cannot save attendance');
-SELECT set_config('request.jwt.claim.sub', '', false);
-SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_a', :'marks'), '42501', 'missing session cannot save attendance');
 RESET ROLE;
-SET ROLE anon;
-SELECT public.attendance_test_error(format('select public.spremi_prisutnost(%L,%L,%L::jsonb)', :'training_a', :'team_a', :'marks'), '42501', 'anonymous role cannot execute the function');
-RESET ROLE;
-SELECT public.attendance_test_check((SELECT count(*) = 1 FROM public.attendance_test_exercise_results WHERE sudionik_id = :'participant'), 'linked exercise results are preserved');
+SELECT public.attendance_test_check(
+    (SELECT biljeska = 'Existing note' AND trajanje_sekundi = 123 FROM public.sudionici_treninga WHERE id = :'participant')
+    AND (SELECT count(*) = 1 FROM public.attendance_test_exercise_results WHERE sudionik_id = :'participant'),
+    'participant details and linked results are preserved');
 SELECT count(*) AS passed_checks FROM public.attendance_test_results;

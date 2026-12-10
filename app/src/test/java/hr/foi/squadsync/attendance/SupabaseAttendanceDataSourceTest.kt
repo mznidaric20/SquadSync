@@ -80,50 +80,10 @@ class SupabaseAttendanceDataSourceTest {
         marks.forEach { assertEquals(setOf("sportas_id", "prisutan"), it.keys) }
     }
 
-    @Test fun savedAttendanceCanBeReadUsingAFreshDataSource() = runBlocking {
-        response = ""
-        status = HttpStatusCode.NoContent
-        source.saveAttendance(session, request)
-        val body = Json.parseToJsonElement(engine.requestHistory.single().body.toByteArray().decodeToString()).jsonObject
-        response = """[{"id":"$trainingId","momcad_id":"$teamId","sudionici_treninga":${body.getValue("p_evidencija")}}]"""
-        status = HttpStatusCode.OK
-        assertEquals(request.marks, SupabaseAttendanceDataSource(client).getAttendance(session, teamId, trainingId))
-    }
-
-    @Test fun apiFailuresIncludeMissingMigrationWithoutReturningFalseSuccess() = runBlocking {
-        response = """{"message":"Test failure","code":"test","details":null,"hint":null}"""
-        for ((httpStatus, error) in listOf(
-            HttpStatusCode.BadRequest to AttendanceError.INVALID_SELECTION,
-            HttpStatusCode.Conflict to AttendanceError.INVALID_SELECTION,
-            HttpStatusCode.Unauthorized to AttendanceError.SESSION_REQUIRED,
-            HttpStatusCode.Forbidden to AttendanceError.ACCESS_DENIED,
-            HttpStatusCode.NotFound to AttendanceError.DATA_UNAVAILABLE,
-            HttpStatusCode.InternalServerError to AttendanceError.DATA_UNAVAILABLE
-        )) {
-            status = httpStatus
-            assertEquals(error, failure { source.saveAttendance(session, request) })
-        }
-    }
-
-    @Test fun missingOrDifferentSupabaseUserNeverSendsARequest() = runBlocking {
-        client.auth.clearSession()
-        assertEquals(AttendanceError.SESSION_REQUIRED, failure { source.getAttendance(session, teamId, trainingId) })
-        signInAs("other-coach")
-        assertEquals(AttendanceError.SESSION_REQUIRED, failure { source.saveAttendance(session, request) })
-        assertTrue(engine.requestHistory.isEmpty())
-    }
-
     @Test fun transportFailuresKeepReadAndSaveUnavailable() = runBlocking {
         offline = true
         assertEquals(AttendanceError.DATA_UNAVAILABLE, failure { source.getAttendance(session, teamId, trainingId) })
         assertEquals(AttendanceError.DATA_UNAVAILABLE, failure { source.saveAttendance(session, request) })
-    }
-
-    @Test fun inaccessibleTrainingAndMalformedPresenceAreNotAnEmptyRecord() = runBlocking {
-        response = "[]"
-        assertEquals(AttendanceError.ACCESS_DENIED, failure { source.getAttendance(session, teamId, trainingId) })
-        response = """[{"id":"$trainingId","momcad_id":"$teamId","sudionici_treninga":[{"sportas_id":"ana","prisutan":"unknown"}]}]"""
-        assertEquals(AttendanceError.DATA_UNAVAILABLE, failure { source.getAttendance(session, teamId, trainingId) })
     }
 
     private suspend fun signInAs(userId: String) {

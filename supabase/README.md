@@ -39,7 +39,7 @@ termina. Zadani raspored i dalje prikazuje buduće termine. Bez Supabase
 konfiguracije spremanje ostaje nedostupno; aplikacija ne prikazuje lažni uspjeh.
 
 SQL je provjeren na zasebnom PostgreSQL-u 18 s dostavljenim stupcima i RLS
-pravilima: 22 provjere unosa, izmjene, ovlasti, ponovnog slanja i poništavanja
+pravilima: 8 provjera unosa, izmjene, ovlasti, ponovnog slanja i poništavanja
 djelomičnog unosa te dodatna provjera trajnosti nakon ponovnog pokretanja baze.
 To ne potvrđuje da je migracija primijenjena u zajedničkom projektu.
 
@@ -53,11 +53,12 @@ psql -X -h 127.0.0.1 -p 55493 -U attendance_test -d attendance_test -f supabase/
 
 API testovi koriste pravi Supabase klijent i Ktor MockEngine. Android testovi
 koriste stvarne repozitorije s izoliranim izvorom podataka te provjeravaju
-spremanje, ponovni pokušaj, ponovno otvaranje i izmjenu, rad u pozadini i
-pregled prošlih treninga. Testovi ne upisuju podatke u zajednički Supabase.
+spremanje, ponovni pokušaj, ponovno otvaranje i izmjenu. Pregled prošlih
+treninga pokrivaju jedinični testovi. Testovi ne upisuju podatke u zajednički Supabase.
 
-Provjera 10. 12. 2026.: izgradnja, 304 jedinična testa, 20 Android testova
-evidencije i rasporeda te Lint prolaze. Lint ima 17 postojećih upozorenja.
+Za SCRUM-93 zadržano je 11 novih jediničnih testova, 2 Android testa i 9 SQL
+provjera, uključujući trajnost nakon ponovnog pokretanja baze. Ostali testovi
+projekta ostaju nepromijenjeni.
 
 ## SCRUM-190: spremanje plana treninga
 

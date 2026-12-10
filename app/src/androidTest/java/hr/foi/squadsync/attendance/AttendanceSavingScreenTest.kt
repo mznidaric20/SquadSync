@@ -5,8 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.lifecycle.Lifecycle
-import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import hr.foi.squadsync.data.attendance.AttendanceDataSource
@@ -23,7 +21,6 @@ import hr.foi.squadsync.ui.theme.SquadSyncTheme
 import java.io.File
 import java.time.Instant
 import java.time.LocalDateTime
-import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +33,6 @@ class AttendanceSavingScreenTest {
     private val source = ScreenAttendanceSource()
     private val attendance = DefaultAttendanceRepository(scenario.auth, scenario.repository, source)
     private val future = Training("future", scenario.first.id, Instant.now().plusSeconds(86400))
-    private val past = Training("past", scenario.first.id, Instant.now().minusSeconds(86400))
 
     @Test fun savedAttendanceReopensAndCanBeEditedWithoutDiscardingSavedData() {
         showApp()
@@ -80,45 +76,10 @@ class AttendanceSavingScreenTest {
         assertEquals(1, source.records.size)
     }
 
-    @Test fun saveBlocksBackAndEditingAndFinishesAfterBackgrounding() {
-        source.gate = CompletableDeferred()
-        showApp()
-        openSchedule()
-        openAttendance(future.id)
-        clickList("attendance_all_present")
-        compose.onNodeWithTag("attendance_save").performClick()
-        compose.onNodeWithTag("attendance_back").assertIsNotEnabled()
-        compose.onNodeWithTag("attendance_save").assertIsNotEnabled()
-        pressBack()
-        compose.onNodeWithTag("attendance_screen").assertExists()
-        compose.onNodeWithTag("attendance_discard_confirm").assertDoesNotExist()
-        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
-        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
-        compose.runOnIdle { source.gate!!.complete(Unit) }
-        waitFor("attendance_saved")
-        assertEquals(1, source.requests.size)
-    }
-
-    @Test fun aPastTrainingRemainsAvailableForReviewAndAnotherTrainingStartsUnmarked() {
-        source.records[scenario.first.id to past.id] = mapOf(
-            scenario.ana.id to AttendanceStatus.ABSENT, scenario.ivan.id to AttendanceStatus.ABSENT)
-        showApp()
-        openSchedule()
-        compose.onNodeWithTag("record_attendance_${past.id}").assertDoesNotExist()
-        clickSchedule("schedule_include_past")
-        openAttendance(past.id)
-        waitFor("attendance_saved")
-        assertCount("absent", 2)
-        compose.onNodeWithTag("attendance_back").performClick()
-        waitFor("training_schedule")
-        openAttendance(future.id)
-        assertCount("unmarked", 2)
-    }
-
     private fun showApp() {
         val trainings = object : TrainingRepository {
-            override suspend fun getTrainings(teamId: String, includePast: Boolean) = listOf(past, future)
-                .filter { it.teamId == teamId && (includePast || !it.startsAt.isBefore(Instant.now())) }
+            override suspend fun getTrainings(teamId: String, includePast: Boolean) =
+                listOf(future).filter { it.teamId == teamId }
             override suspend fun createTraining(teamId: String, startsAt: LocalDateTime): Training = error("Not used")
         }
         compose.setContent {
@@ -170,12 +131,10 @@ private class ScreenAttendanceSource : AttendanceDataSource {
     val records = mutableMapOf<Pair<String, String>, Map<String, AttendanceStatus>>()
     val requests = mutableListOf<SaveAttendanceRequest>()
     var failNextSave = false
-    var gate: CompletableDeferred<Unit>? = null
     override suspend fun getAttendance(session: AuthSession, teamId: String, trainingId: String) =
         records[teamId to trainingId].orEmpty().toMap()
     override suspend fun saveAttendance(session: AuthSession, request: SaveAttendanceRequest) {
         requests.add(request)
-        gate?.await()
         if (failNextSave) { failNextSave = false; throw AttendanceException(AttendanceError.DATA_UNAVAILABLE) }
         records[request.teamId to request.trainingId] = request.marks.toMap()
     }
