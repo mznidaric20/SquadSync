@@ -11,4 +11,11 @@
     <string name="simulator_error">Simulacija nije uspjela.</string>
     <!-- SCRUM-212: Praćenje treninga -->
     <string name="training_error">Praćenje treninga nije uspjelo.</string>
+    <string name="training_title">PRAĆENJE TRENINGA</string>
+    <string name="training_status_ready">Spremno za trening</string>
+    <string name="training_status_active">Trening u tijeku</string>
+    <string name="training_status_completed">Trening završen</string>
+    <string name="training_start">Pokreni trening</string>
+    <string name="training_stop">Završi trening</string>
+    <string name="training_restart">Novi trening</string>
 </resources>
