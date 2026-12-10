@@ -9,4 +9,6 @@
     <string name="simulator_start">Pokreni simulaciju</string>
     <string name="simulator_stop">Zaustavi simulaciju</string>
     <string name="simulator_error">Simulacija nije uspjela.</string>
+    <!-- SCRUM-212: Praćenje treninga -->
+    <string name="training_error">Praćenje treninga nije uspjelo.</string>
 </resources>
