@@ -37,7 +37,8 @@ fun TrainingScheduleScreen(
     onReload: () -> Unit,
     onCreateTraining: () -> Unit,
     onBack: () -> Unit,
-    onAssignTraining: ((Training) -> Unit)? = null
+    onAssignTraining: ((Training) -> Unit)? = null,
+    onRecordAttendance: ((Training) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy.")
@@ -116,6 +117,15 @@ fun TrainingScheduleScreen(
                             Text(stringResource(R.string.training_schedule_session))
                             Text(training.startsAt.atZone(zone).format(timeFormat),
                                 style = MaterialTheme.typography.titleLarge)
+                            if (onRecordAttendance != null) {
+                                OutlinedButton(
+                                    onClick = { onRecordAttendance(training) },
+                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                                        .testTag("record_attendance_${training.id}")
+                                ) {
+                                    Text(stringResource(R.string.attendance_title))
+                                }
+                            }
                             if (onAssignTraining != null) {
                                 OutlinedButton(
                                     onClick = { onAssignTraining(training) },

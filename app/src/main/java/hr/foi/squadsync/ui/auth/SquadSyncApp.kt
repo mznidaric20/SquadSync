@@ -50,6 +50,7 @@ import android.app.Activity
 import androidx.compose.ui.platform.LocalContext
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
 import hr.foi.squadsync.ui.trainings.AssignedTrainingRoute
+import hr.foi.squadsync.ui.attendance.AttendanceRoute
 
 private enum class AuthDestination {
     LOGIN,
@@ -63,6 +64,7 @@ private enum class TeamDestination {
     MEMBERS,
     CREATE_TRAINING,
     TRAINING_SCHEDULE,
+    TRAINING_ATTENDANCE,
     SELECT_SCHEDULE_TEAM,
     CREATE_TRAINING_PLAN,
     TRAINING_PLANS,
@@ -319,6 +321,7 @@ private fun AuthenticatedContent(
                     TeamDestination.MY_TEAMS
                 }
                 TeamDestination.ASSIGN_TRAINING -> TeamDestination.TRAINING_SCHEDULE
+                TeamDestination.TRAINING_ATTENDANCE -> TeamDestination.TRAINING_SCHEDULE
                 else -> TeamDestination.HOME
             }
             formMessage = null
@@ -487,6 +490,37 @@ private fun AuthenticatedContent(
                     }
                 } else {
                     null
+                },
+                onRecordAttendance = if (teamRepository != null) {
+                    { training ->
+                        selectedTrainingId = training.id
+                        selectedTrainingDate = training.startsAt
+                            .atZone(ZoneId.systemDefault())
+                            .format(DateTimeFormatter.ofPattern("dd.MM.yyyy. - HH:mm"))
+                        teamDestination = TeamDestination.TRAINING_ATTENDANCE
+                    }
+                } else {
+                    null
+                }
+            )
+        }
+
+        coach &&
+                teamDestination == TeamDestination.TRAINING_ATTENDANCE &&
+                selectedTeamId != null &&
+                selectedTrainingId != null &&
+                teamRepository != null -> {
+            AttendanceRoute(
+                coachId = user.id,
+                teamId = selectedTeamId!!,
+                trainingId = selectedTrainingId!!,
+                teamName = selectedTeamName,
+                trainingDate = selectedTrainingDate,
+                repository = teamRepository,
+                onBack = {
+                    selectedTrainingId = null
+                    selectedTrainingDate = ""
+                    teamDestination = TeamDestination.TRAINING_SCHEDULE
                 }
             )
         }
