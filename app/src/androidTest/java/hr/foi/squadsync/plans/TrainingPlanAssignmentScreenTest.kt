@@ -167,7 +167,7 @@ private class PlanAssignmentTestData(teamId: String) : PlanExerciseRepository, T
     override suspend fun getPlans(): List<SavedTrainingPlan> = plans.toList()
     override suspend fun getPlans(session: AuthSession): List<TrainingPlan> =
         plans.map { TrainingPlan(it.id, it.name) }
-    override suspend fun getByTeam(session: AuthSession, teamId: String): List<Training> =
+    override suspend fun getByTeam(session: AuthSession, teamId: String, includePast: Boolean): List<Training> =
         listOf(training).filter { it.teamId == teamId }
     override suspend fun save(session: AuthSession, training: Training) {
         error("Test koristi unaprijed pripremljen termin")

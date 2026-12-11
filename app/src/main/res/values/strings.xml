@@ -275,4 +275,41 @@
     <string name="assigned_training_access_denied">Nemaš pravo pristupa treninzima.</string>
     <string name="assigned_training_unavailable">Dohvaćanje treninga nije uspjelo. Pokušaj ponovno.</string>
 
+    <!-- SCRUM-92: evidencija prisutnosti -->
+    <string name="attendance_title">Evidencija prisutnosti</string>
+    <string name="attendance_description">Za svakog sportaša označi je li prisutan ili odsutan. Ponovnim dodirom možeš ukloniti oznaku.</string>
+    <string name="attendance_present">Prisutan</string>
+    <string name="attendance_absent">Odsutan</string>
+    <string name="attendance_member_status">%1$s: %2$s</string>
+    <string name="attendance_present_count">Prisutni: %1$d</string>
+    <string name="attendance_absent_count">Odsutni: %1$d</string>
+    <string name="attendance_unmarked_count">Neoznačeni: %1$d</string>
+    <string name="attendance_all_present">Svi prisutni</string>
+    <string name="attendance_clear">Poništi oznake</string>
+    <string name="attendance_empty">Ova momčad nema sportaša za evidenciju prisutnosti.</string>
+    <string name="attendance_retry">Pokušaj ponovno</string>
+    <string name="attendance_save">Spremi evidenciju</string>
+    <string name="attendance_back">Natrag</string>
+    <string name="attendance_storage_unavailable">Spremanje evidencije trenutačno nije dostupno. Oznake se zadržavaju samo dok je ovaj ekran otvoren.</string>
+    <string name="attendance_complete_before_saving">Prije spremanja označi prisutnost svih sportaša.</string>
+    <string name="attendance_session_required">Za evidenciju prisutnosti potrebna je važeća prijava.</string>
+    <string name="attendance_access_denied">Nemaš ovlasti za evidenciju prisutnosti ove momčadi.</string>
+    <string name="attendance_team_not_found">Odabrana momčad više nije dostupna.</string>
+    <string name="attendance_data_unavailable">Popis sportaša trenutačno nije dostupan. Pokušaj ponovno.</string>
+    <string name="attendance_discard_title">Odbaciti oznake prisutnosti?</string>
+    <string name="attendance_discard_message">Oznake nisu spremljene. Izlaskom s ekrana odbacit ćeš sve unesene oznake.</string>
+    <string name="attendance_discard_confirm">Odbaci i izađi</string>
+    <string name="attendance_discard_cancel">Nastavi uređivati</string>
+    <!-- SCRUM-93: spremanje evidencije prisutnosti -->
+    <string name="attendance_saving">Spremanje evidencije…</string>
+    <string name="attendance_saved">Evidencija prisutnosti je spremljena.</string>
+    <string name="attendance_unsaved_changes">Promjene prisutnosti nisu spremljene.</string>
+    <string name="attendance_save_failed">Spremanje nije uspjelo. Oznake su zadržane; pokušaj ponovno.</string>
+    <string name="attendance_invalid_selection">Provjeri oznake prisutnosti. Ako se članstvo momčadi promijenilo, osvježi evidenciju.</string>
+    <string name="attendance_refresh">Osvježi evidenciju</string>
+    <string name="training_include_past">Uključi prošle treninge</string>
+    <string name="training_hide_past">Sakrij prošle treninge</string>
+    <string name="training_schedule_all_history">Svi termini</string>
+    <string name="training_history_empty">Ova momčad još nema treninga.</string>
+    <string name="training_history_empty_date">Za odabrani datum nema treninga.</string>
 </resources>

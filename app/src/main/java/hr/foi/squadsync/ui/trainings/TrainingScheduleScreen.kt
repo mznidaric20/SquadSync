@@ -37,7 +37,9 @@ fun TrainingScheduleScreen(
     onReload: () -> Unit,
     onCreateTraining: () -> Unit,
     onBack: () -> Unit,
-    onAssignTraining: ((Training) -> Unit)? = null
+    onAssignTraining: ((Training) -> Unit)? = null,
+    onRecordAttendance: ((Training) -> Unit)? = null,
+    onIncludePast: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy.")
@@ -55,6 +57,14 @@ fun TrainingScheduleScreen(
                 style = MaterialTheme.typography.headlineLarge)
             Text(teamName, style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.testTag("schedule_team_name"))
+        }
+        if (onRecordAttendance != null) {
+            item {
+                OutlinedButton(onClick = { onIncludePast(!state.includePast) }, enabled = !state.isLoading,
+                    modifier = Modifier.fillMaxWidth().testTag("schedule_include_past")) {
+                    Text(stringResource(if (state.includePast) R.string.training_hide_past else R.string.training_include_past))
+                }
+            }
         }
         item {
             OutlinedButton(
@@ -74,7 +84,7 @@ fun TrainingScheduleScreen(
             if (state.selectedDate != null) {
                 TextButton(onClick = { onSelectDate(null) },
                     modifier = Modifier.testTag("schedule_all_dates")) {
-                    Text(stringResource(R.string.training_schedule_all))
+                    Text(stringResource(if (state.includePast) R.string.training_schedule_all_history else R.string.training_schedule_all))
                 }
             }
         }
@@ -100,10 +110,11 @@ fun TrainingScheduleScreen(
                     modifier = Modifier.testTag("schedule_error"))
             }
             trainingsByDate.isEmpty() -> item {
-                Text(stringResource(if (state.selectedDate == null) {
-                    R.string.training_schedule_empty
-                } else {
-                    R.string.training_schedule_empty_date
+                Text(stringResource(when {
+                    state.includePast && state.selectedDate == null -> R.string.training_history_empty
+                    state.includePast -> R.string.training_history_empty_date
+                    state.selectedDate == null -> R.string.training_schedule_empty
+                    else -> R.string.training_schedule_empty_date
                 }), modifier = Modifier.testTag("schedule_empty"))
             }
             else -> trainingsByDate.forEach { (date, trainings) ->
@@ -116,6 +127,15 @@ fun TrainingScheduleScreen(
                             Text(stringResource(R.string.training_schedule_session))
                             Text(training.startsAt.atZone(zone).format(timeFormat),
                                 style = MaterialTheme.typography.titleLarge)
+                            if (onRecordAttendance != null) {
+                                OutlinedButton(
+                                    onClick = { onRecordAttendance(training) },
+                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                                        .testTag("record_attendance_${training.id}")
+                                ) {
+                                    Text(stringResource(R.string.attendance_title))
+                                }
+                            }
                             if (onAssignTraining != null) {
                                 OutlinedButton(
                                     onClick = { onAssignTraining(training) },

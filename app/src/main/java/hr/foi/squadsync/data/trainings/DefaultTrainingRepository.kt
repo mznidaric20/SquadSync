@@ -35,10 +35,10 @@ class DefaultTrainingRepository(
             training
         }
 
-    override suspend fun getTrainings(teamId: String): List<Training> =
+    override suspend fun getTrainings(teamId: String, includePast: Boolean): List<Training> =
         withOwnTeam(teamId) { session ->
-            dataSource.getByTeam(session, teamId)
-                .filter { it.teamId == teamId && !it.startsAt.isBefore(now()) }
+            dataSource.getByTeam(session, teamId, includePast)
+                .filter { it.teamId == teamId && (includePast || !it.startsAt.isBefore(now())) }
                 .sortedBy { it.startsAt }
         }
 

@@ -278,7 +278,7 @@ private class ScheduleScreenRepository : TrainingRepository {
     var gate: CompletableDeferred<Unit>? = null
     var creates = 0
 
-    override suspend fun getTrainings(teamId: String): List<Training> {
+    override suspend fun getTrainings(teamId: String, includePast: Boolean): List<Training> {
         gate?.await()
         error?.let { throw TrainingException(it) }
         // Testni repozitorij postuje isti ugovor kao stvarni repozitorij.
