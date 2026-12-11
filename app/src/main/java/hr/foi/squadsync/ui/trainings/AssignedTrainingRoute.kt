@@ -16,14 +16,16 @@ import hr.foi.squadsync.domain.trainings.AssignedTraining
 import hr.foi.squadsync.domain.trainings.AssignedTrainingError
 import hr.foi.squadsync.domain.trainings.AssignedTrainingException
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
+import hr.foi.squadsync.domain.trainings.TrainingResultRepository
 
 @Composable
 fun AssignedTrainingRoute(
     athleteId: String,
     repository: AssignedTrainingRepository?,
+    trainingResultRepository: TrainingResultRepository?,
     onBack: () -> Unit
 ) {
-    val factory = remember(repository) {
+    val factory = remember(repository, trainingResultRepository) {
         viewModelFactory {
             initializer {
                 AssignedTrainingViewModel(
@@ -34,7 +36,8 @@ fun AssignedTrainingRoute(
                                 AssignedTrainingError.DATA_UNAVAILABLE
                             )
                         }
-                    }
+                    },
+                    trainingResultRepository
                 )
             }
         }
@@ -80,7 +83,9 @@ fun AssignedTrainingRoute(
         TrainingResultScreen(
             state = trainingResult,
             onExerciseChanged = viewModel::updateExerciseResult,
-            onBack = viewModel::closeTrainingResult
+            onBack = viewModel::closeTrainingResult,
+            onSave = viewModel::saveTrainingResult,
+            onRetryLoad = viewModel::retryTrainingResultLoad
         )
     } else {
         AssignedTrainingScreen(

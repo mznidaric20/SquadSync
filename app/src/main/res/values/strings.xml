@@ -290,5 +290,11 @@
     <string name="training_result_invalid_repetitions">Broj ponavljanja mora biti veći od 0.</string>
     <string name="training_result_invalid_weight">Unesi ispravno, nenegativno opterećenje.</string>
     <string name="training_result_invalid_rpe">RPE mora biti između 1 i 10.</string>
+    <string name="training_result_loading">Učitavanje rezultata…</string>
+    <string name="training_result_saving">Spremanje rezultata…</string>
+    <string name="training_result_saved">Rezultati su spremljeni.</string>
+    <string name="training_result_load_failed">Rezultati se nisu mogli učitati.</string>
+    <string name="training_result_save_failed">Rezultati se nisu mogli spremiti. Pokušaj ponovno.</string>
+    <string name="training_result_saved_values_required">Za prethodno spremljeni rezultat ostavi barem jednu vrijednost.</string>
 
 </resources>

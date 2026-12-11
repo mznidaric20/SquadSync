@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
+import hr.foi.squadsync.domain.trainings.TrainingResultError
 import hr.foi.squadsync.domain.trainings.TrainingResultValidationError
 
 @Composable
@@ -29,7 +30,8 @@ fun TrainingResultScreen(
     state: TrainingResultUiState,
     onExerciseChanged: (ExerciseResultDraft) -> Unit,
     onBack: () -> Unit,
-    onSave: (() -> Unit)? = null
+    onSave: () -> Unit,
+    onRetryLoad: () -> Unit
 ) {
     LazyColumn(
         modifier = Modifier
@@ -51,8 +53,18 @@ fun TrainingResultScreen(
             )
         }
 
-        if (state.exercises.isEmpty()) {
-            item {
+        val loadError = state.loadError
+        when {
+            state.isLoading -> item {
+                Text(stringResource(R.string.training_result_loading))
+            }
+            loadError != null -> item {
+                TrainingResultErrorText(loadError, R.string.training_result_load_failed)
+                OutlinedButton(onClick = onRetryLoad) {
+                    Text(stringResource(R.string.retry))
+                }
+            }
+            state.exercises.isEmpty() -> item {
                 Text(stringResource(R.string.training_result_empty))
             }
         }
@@ -63,23 +75,36 @@ fun TrainingResultScreen(
         ) { draft ->
             ExerciseResultCard(
                 draft = draft,
+                enabled = state.canEdit,
                 onChanged = onExerciseChanged
             )
         }
 
         item {
+            val saveError = state.saveError
+            when {
+                saveError != null ->
+                    TrainingResultErrorText(saveError, R.string.training_result_save_failed)
+                state.savedSuccessfully ->
+                    Text(stringResource(R.string.training_result_saved))
+            }
             Button(
-                onClick = { onSave?.invoke() },
-                enabled = state.canSave && onSave != null,
+                onClick = onSave,
+                enabled = state.canSave,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("training_result_save")
             ) {
-                Text(stringResource(R.string.training_result_save))
+                Text(
+                    stringResource(
+                        if (state.isSaving) R.string.training_result_saving else R.string.training_result_save
+                    )
+                )
             }
 
             OutlinedButton(
                 onClick = onBack,
+                enabled = !state.isSaving,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("training_result_back")
@@ -91,8 +116,19 @@ fun TrainingResultScreen(
 }
 
 @Composable
+private fun TrainingResultErrorText(error: TrainingResultError, fallbackMessage: Int) {
+    val message = when (error) {
+        TrainingResultError.SESSION_REQUIRED -> R.string.assigned_training_session_required
+        TrainingResultError.ACCESS_DENIED -> R.string.assigned_training_access_denied
+        TrainingResultError.INVALID_PARAMETERS, TrainingResultError.DATA_UNAVAILABLE -> fallbackMessage
+    }
+    Text(stringResource(message), color = MaterialTheme.colorScheme.error)
+}
+
+@Composable
 private fun ExerciseResultCard(
     draft: ExerciseResultDraft,
+    enabled: Boolean,
     onChanged: (ExerciseResultDraft) -> Unit
 ) {
     val error = draft.validationError()
@@ -113,6 +149,7 @@ private fun ExerciseResultCard(
 
             OutlinedTextField(
                 value = draft.sets,
+                enabled = enabled,
                 onValueChange = { onChanged(draft.copy(sets = it)) },
                 label = {
                     Text(stringResource(R.string.training_result_sets))
@@ -129,6 +166,7 @@ private fun ExerciseResultCard(
 
             OutlinedTextField(
                 value = draft.repetitions,
+                enabled = enabled,
                 onValueChange = {
                     onChanged(draft.copy(repetitions = it))
                 },
@@ -147,6 +185,7 @@ private fun ExerciseResultCard(
 
             OutlinedTextField(
                 value = draft.weightKg,
+                enabled = enabled,
                 onValueChange = { onChanged(draft.copy(weightKg = it)) },
                 label = {
                     Text(stringResource(R.string.training_result_weight))
@@ -163,6 +202,7 @@ private fun ExerciseResultCard(
 
             OutlinedTextField(
                 value = draft.rpe,
+                enabled = enabled,
                 onValueChange = { onChanged(draft.copy(rpe = it)) },
                 label = {
                     Text(stringResource(R.string.training_result_rpe))
@@ -177,7 +217,12 @@ private fun ExerciseResultCard(
                     .testTag("result_rpe_${draft.planItemId}")
             )
 
-            if (error != null) {
+            if (draft.isClearedSavedResult) {
+                Text(
+                    text = stringResource(R.string.training_result_saved_values_required),
+                    color = MaterialTheme.colorScheme.error
+                )
+            } else if (error != null) {
                 val message = when (error) {
                     TrainingResultValidationError.INVALID_SETS ->
                         R.string.training_result_invalid_sets

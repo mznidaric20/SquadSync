@@ -49,6 +49,7 @@ import androidx.lifecycle.ViewModelProvider
 import android.app.Activity
 import androidx.compose.ui.platform.LocalContext
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
+import hr.foi.squadsync.domain.trainings.TrainingResultRepository
 import hr.foi.squadsync.ui.trainings.AssignedTrainingRoute
 
 private enum class AuthDestination {
@@ -84,7 +85,8 @@ fun SquadSyncApp(
     trainingPlanRepository: TrainingPlanRepository? = null,
     trainingAssignmentRepository: TrainingAssignmentRepository? = null,
     exerciseRepository: ExerciseRepository? = null,
-    assignedTrainingRepository: AssignedTrainingRepository? = null
+    assignedTrainingRepository: AssignedTrainingRepository? = null,
+    trainingResultRepository: TrainingResultRepository? = null
 ) {
     val factory = remember(repository) {
         authViewModelFactory(repository)
@@ -199,7 +201,8 @@ fun SquadSyncApp(
                     trainingPlanRepository = trainingPlanRepository,
                     trainingAssignmentRepository = trainingAssignmentRepository,
                     exerciseRepository = exerciseRepository,
-                    assignedTrainingRepository = assignedTrainingRepository
+                    assignedTrainingRepository = assignedTrainingRepository,
+                    trainingResultRepository = trainingResultRepository
                 )
             }
         }
@@ -255,7 +258,8 @@ private fun AuthenticatedContent(
     trainingPlanRepository: TrainingPlanRepository?,
     trainingAssignmentRepository: TrainingAssignmentRepository?,
     exerciseRepository: ExerciseRepository?,
-    assignedTrainingRepository: AssignedTrainingRepository?
+    assignedTrainingRepository: AssignedTrainingRepository?,
+    trainingResultRepository: TrainingResultRepository?
 ) {
     var teamDestination by rememberSaveable {
         mutableStateOf(TeamDestination.HOME)
@@ -353,6 +357,7 @@ private fun AuthenticatedContent(
             AssignedTrainingRoute(
                 athleteId = user.id,
                 repository = assignedTrainingRepository,
+                trainingResultRepository = trainingResultRepository,
                 onBack = {
                     teamDestination = TeamDestination.HOME
                 }
