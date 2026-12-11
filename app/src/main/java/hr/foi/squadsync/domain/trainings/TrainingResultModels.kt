@@ -12,6 +12,10 @@ data class ExerciseResultValues(
 data class TrainingExerciseResult(
     val id: String,
     val participantId: String,
+    val trainingId: String,
+    val athleteId: String,
+    val planId: String,
+    val planItemId: String,
     val exerciseId: String,
     val values: ExerciseResultValues,
     val createdAt: Instant
