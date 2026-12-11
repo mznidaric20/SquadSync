@@ -26,7 +26,7 @@ data class ExerciseResultDraft(
     fun withSavedValues(values: ExerciseResultValues): ExerciseResultDraft = copy(
         sets = values.sets?.toString().orEmpty(),
         repetitions = values.repetitions?.toString().orEmpty(),
-        weightKg = values.weightKg?.toString().orEmpty(),
+        weightKg = values.weightKg?.toString()?.replace('.', ',').orEmpty(),
         rpe = values.rpe?.toString().orEmpty(),
         isSaved = true
     )

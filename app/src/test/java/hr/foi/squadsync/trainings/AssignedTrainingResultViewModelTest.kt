@@ -50,7 +50,7 @@ class AssignedTrainingResultViewModelTest {
         runCurrent()
         assertEquals("", form.exercises[0].sets)
         assertEquals("", form.exercises[0].rpe)
-        assertEquals("21.5", form.exercises[1].weightKg)
+        assertEquals("21,5", form.exercises[1].weightKg)
         assertEquals("7", form.exercises[1].rpe)
         assertTrue(form.exercises[1].isSaved)
 
