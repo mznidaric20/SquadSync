@@ -20,6 +20,8 @@ data class AttendanceUiState(
     val absentCount: Int get() = members.count { marks[it.id] == AttendanceStatus.ABSENT }
     val unmarkedCount: Int get() = members.size - presentCount - absentCount
     val hasChanges: Boolean get() = marks != savedMarks
+    val isSaved: Boolean get() = members.isNotEmpty() && unmarkedCount == 0 &&
+        !hasChanges && (saveCompleted || savedMarks.isNotEmpty())
     val canEdit: Boolean get() = !isLoading && !isSaving && error == null
     val canSubmit: Boolean get() = canEdit && hasLoadedData && hasChanges && members.isNotEmpty() && unmarkedCount == 0
 }

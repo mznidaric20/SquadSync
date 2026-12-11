@@ -149,7 +149,7 @@ fun AttendanceScreen(
                     }
                 }
             }
-            val saved = !state.hasChanges && (state.saveCompleted || state.savedMarks.isNotEmpty())
+            val saved = state.isSaved
             val message = when {
                 onSave == null -> R.string.attendance_storage_unavailable
                 state.isSaving -> R.string.attendance_saving

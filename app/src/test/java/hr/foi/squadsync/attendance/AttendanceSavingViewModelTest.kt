@@ -20,7 +20,7 @@ class AttendanceSavingViewModelTest {
     private val ana = TeamMember("ana", "Ana", "Testić", "ana@example.test")
     private val ivan = TeamMember("ivan", "Ivan", "Testić", "ivan@example.test")
     private val team = Team("team-a", "Seniori", "Nogomet", "coach-a", 2)
-    private val members = listOf(ana, ivan)
+    private var members = listOf(ana, ivan)
     private val teams = object : TeamRepository {
         override suspend fun getMyTeams() = listOf(team)
         override suspend fun getRoster(teamId: String) = TeamRoster(team, members)
@@ -48,6 +48,32 @@ class AttendanceSavingViewModelTest {
         reopened.loadMembers()
         runCurrent()
         assertEquals(repository.records, reopened.uiState.value.marks)
+    }
+
+    @Test fun newMemberRequiresCompleteAttendanceBeforeItIsShownAsSaved() = runTest {
+        viewModel.loadMembers()
+        runCurrent()
+        viewModel.markAllPresent()
+        viewModel.saveAttendance()
+        runCurrent()
+        assertTrue(viewModel.uiState.value.isSaved)
+
+        val newMember = TeamMember("petar", "Petar", "Testić", "petar@example.test")
+        members = members + newMember
+        viewModel.loadMembers()
+        runCurrent()
+
+        assertEquals(1, viewModel.uiState.value.unmarkedCount)
+        assertFalse(viewModel.uiState.value.hasChanges)
+        assertFalse(viewModel.uiState.value.isSaved)
+        assertFalse(viewModel.uiState.value.canSubmit)
+
+        viewModel.setStatus(newMember.id, AttendanceStatus.ABSENT)
+        assertTrue(viewModel.uiState.value.canSubmit)
+        assertFalse(viewModel.uiState.value.isSaved)
+        viewModel.saveAttendance()
+        runCurrent()
+        assertTrue(viewModel.uiState.value.isSaved)
     }
 
     @Test fun failedSaveKeepsTheDraftAndRetrySubmitsTheSameSelection() = runTest {
