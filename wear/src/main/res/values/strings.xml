@@ -18,4 +18,7 @@
     <string name="training_start">Pokreni trening</string>
     <string name="training_stop">Završi trening</string>
     <string name="training_restart">Novi trening</string>
+    <string name="wear_home_title">Odaberi način rada</string>
+    <string name="wear_home_training">Prati trening</string>
+    <string name="wear_home_simulator">Simulacija</string>
 </resources>

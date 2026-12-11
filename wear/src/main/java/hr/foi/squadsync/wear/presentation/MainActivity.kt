@@ -2,19 +2,38 @@ package hr.foi.squadsync.wear.presentation
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
+import hr.foi.squadsync.wear.R
 import hr.foi.squadsync.wear.data.measurements.SimulatedMeasurementSource
+import hr.foi.squadsync.wear.data.measurements.WearMeasurementSource
 import hr.foi.squadsync.wear.presentation.simulator.SimulatorScreen
-import hr.foi.squadsync.wear.presentation.simulator.SimulatorUiState
 import hr.foi.squadsync.wear.presentation.simulator.SimulatorViewModel
+import hr.foi.squadsync.wear.presentation.training.TrainingScreen
+import hr.foi.squadsync.wear.presentation.training.TrainingViewModel
 import hr.foi.squadsync.wear.presentation.theme.SquadSyncTheme
 
 class MainActivity : ComponentActivity() {
@@ -28,29 +47,147 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private enum class WearScreen {
+    HOME,
+    TRAINING,
+    SIMULATOR
+}
+
 @Composable
 fun WearApp() {
 
-    val factory = remember {
+    var currentScreen by rememberSaveable {
+        mutableStateOf(WearScreen.HOME)
+    }
+
+    val trainingFactory = remember {
+        TrainingViewModel.Factory(
+            measurementSource = WearMeasurementSource()
+        )
+    }
+
+    val simulatorFactory = remember {
         SimulatorViewModel.Factory(
             measurementSource = SimulatedMeasurementSource()
         )
     }
 
-    val simulatorViewModel: SimulatorViewModel = viewModel(
-        factory = factory
+    val trainingViewModel: TrainingViewModel = viewModel(
+        factory = trainingFactory
     )
 
-    val state by simulatorViewModel.uiState
+    val simulatorViewModel: SimulatorViewModel = viewModel(
+        factory = simulatorFactory
+    )
+
+    val trainingState by trainingViewModel.uiState
         .collectAsStateWithLifecycle()
+
+    val simulatorState by simulatorViewModel.uiState
+        .collectAsStateWithLifecycle()
+
+    BackHandler(
+        enabled = currentScreen != WearScreen.HOME
+    ) {
+        currentScreen = WearScreen.HOME
+    }
 
     SquadSyncTheme {
         AppScaffold {
-            SimulatorScreen(
-                state = state,
-                onStart = simulatorViewModel::startSimulation,
-                onStop = simulatorViewModel::stopSimulation
-            )
+            when (currentScreen) {
+
+                WearScreen.HOME -> {
+                    WearHomeScreen(
+                        onTraining = {
+                            currentScreen = WearScreen.TRAINING
+                        },
+                        onSimulator = {
+                            currentScreen = WearScreen.SIMULATOR
+                        },
+                        trainingEnabled = !simulatorState.isRunning,
+                        simulatorEnabled = !trainingState.isRunning
+                    )
+                }
+
+                WearScreen.TRAINING -> {
+                    TrainingScreen(
+                        state = trainingState,
+                        onStart = trainingViewModel::startTraining,
+                        onStop = trainingViewModel::stopTraining
+                    )
+                }
+
+                WearScreen.SIMULATOR -> {
+                    SimulatorScreen(
+                        state = simulatorState,
+                        onStart = simulatorViewModel::startSimulation,
+                        onStop = simulatorViewModel::stopSimulation
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WearHomeScreen(
+    onTraining: () -> Unit,
+    onSimulator: () -> Unit,
+    trainingEnabled: Boolean = true,
+    simulatorEnabled: Boolean = true
+) {
+    val listState = rememberTransformingLazyColumnState()
+
+    ScreenScaffold(
+        scrollState = listState
+    ) { contentPadding ->
+
+        TransformingLazyColumn(
+            state = listState,
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            item {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+
+            item {
+                Text(
+                    text = stringResource(R.string.wear_home_title),
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            item {
+                Button(
+                    onClick = onTraining,
+                    enabled = trainingEnabled,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(R.string.wear_home_training)
+                    )
+                }
+            }
+
+            item {
+                Button(
+                    onClick = onSimulator,
+                    enabled = simulatorEnabled,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(R.string.wear_home_simulator)
+                    )
+                }
+            }
         }
     }
 }
@@ -61,15 +198,9 @@ fun WearApp() {
 fun DefaultPreview() {
     SquadSyncTheme {
         AppScaffold {
-            SimulatorScreen(
-                state = SimulatorUiState(
-                    isRunning = true,
-                    durationSeconds = 125,
-                    heartRate = 112.0,
-                    measurementCount = 125
-                ),
-                onStart = {},
-                onStop = {}
+            WearHomeScreen(
+                onTraining = {},
+                onSimulator = {}
             )
         }
     }
