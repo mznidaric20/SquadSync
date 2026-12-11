@@ -44,6 +44,9 @@ import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
 import hr.foi.squadsync.data.remote.SupabaseTrainingResultDataSource
 import hr.foi.squadsync.data.trainings.DefaultTrainingResultRepository
 import hr.foi.squadsync.domain.trainings.TrainingResultRepository
+import hr.foi.squadsync.domain.attendance.AttendanceRepository
+import hr.foi.squadsync.data.attendance.DefaultAttendanceRepository
+import hr.foi.squadsync.data.remote.SupabaseAttendanceDataSource
 
 class AppContainer(context: Context) {
 
@@ -121,6 +124,10 @@ class AppContainer(context: Context) {
     // Termini koriste Supabase. Bez konfiguracije UI prikazuje nedostupnu pohranu.
     val trainingRepository: TrainingRepository? = supabaseClient?.let {
         DefaultTrainingRepository(authRepository, teamRepository, SupabaseTrainingDataSource(it))
+    }
+
+    val attendanceRepository: AttendanceRepository? = supabaseClient?.let {
+        DefaultAttendanceRepository(authRepository, teamRepository, SupabaseAttendanceDataSource(it))
     }
 
     val planExerciseRepository: PlanExerciseRepository? = supabaseClient?.let {

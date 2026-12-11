@@ -294,5 +294,5 @@ private class FormTestRepository : TrainingRepository {
         return Training("form-test-training", teamId, startsAt.atZone(ZoneId.systemDefault()).toInstant())
     }
 
-    override suspend fun getTrainings(teamId: String): List<Training> = emptyList()
+    override suspend fun getTrainings(teamId: String, includePast: Boolean): List<Training> = emptyList()
 }

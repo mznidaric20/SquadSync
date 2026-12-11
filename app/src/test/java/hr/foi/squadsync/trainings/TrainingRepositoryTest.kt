@@ -94,6 +94,14 @@ class TrainingRepositoryTest {
         assertEquals(listOf(earlier, later), repository.getTrainings(ownTeam.id))
     }
 
+    @Test fun attendanceCanIncludePastTrainingsWithoutIncludingAnotherTeamsData() = runTest {
+        val past = Training("past", ownTeam.id, now.minusSeconds(3600))
+        val future = Training("future", ownTeam.id, now.plusSeconds(3600))
+        source.trainings.addAll(listOf(future, Training("foreign", foreignTeam.id, now.minusSeconds(7200)), past))
+        assertEquals(listOf(past, future), repository.getTrainings(ownTeam.id, includePast = true))
+        assertEquals(listOf(future), repository.getTrainings(ownTeam.id))
+    }
+
     @Test fun signingOutDuringLoadingDoesNotReturnThePreviousUsersSchedule() = runTest {
         source.readGate = CompletableDeferred()
         val result = async { failure { repository.getTrainings(ownTeam.id) } }
@@ -123,7 +131,7 @@ private class MemoryTrainingDataSource : TrainingDataSource {
         trainings.add(training)
     }
 
-    override suspend fun getByTeam(session: AuthSession, teamId: String): List<Training> {
+    override suspend fun getByTeam(session: AuthSession, teamId: String, includePast: Boolean): List<Training> {
         reads++
         readGate?.await()
         return trainings.toList()

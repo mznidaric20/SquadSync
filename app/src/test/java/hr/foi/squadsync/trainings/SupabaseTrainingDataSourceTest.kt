@@ -99,6 +99,15 @@ class SupabaseTrainingDataSourceTest {
         assertFalse(cutoff.isAfter(Instant.now()))
     }
 
+    @Test fun attendanceHistoryOmitsTheFutureCutoffButKeepsTheTeamFilter() = runBlocking {
+        response = """[{"id":"${training.id}","momcad_id":"${ownTeam.id}","pocetak":"2020-07-12T16:30:00Z"}]"""
+        val result = source.getByTeam(session, ownTeam.id, includePast = true)
+        assertEquals(Instant.parse("2020-07-12T16:30:00Z"), result.single().startsAt)
+        val request = engine.requestHistory.single()
+        assertEquals("eq.${ownTeam.id}", request.url.parameters["momcad_id"])
+        assertNull(request.url.parameters["pocetak"])
+    }
+
     @Test fun mapsApiErrorsToSessionAccessAndAvailabilityErrors() = runBlocking {
         val cases = listOf(
             HttpStatusCode.Unauthorized to TrainingError.SESSION_REQUIRED,
