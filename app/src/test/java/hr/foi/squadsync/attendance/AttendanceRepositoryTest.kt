@@ -4,6 +4,8 @@ import hr.foi.squadsync.data.attendance.AttendanceDataSource
 import hr.foi.squadsync.data.attendance.DefaultAttendanceRepository
 import hr.foi.squadsync.domain.attendance.*
 import hr.foi.squadsync.domain.auth.AuthSession
+import hr.foi.squadsync.domain.auth.SessionState
+import hr.foi.squadsync.domain.auth.UserRole
 import hr.foi.squadsync.teams.*
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
@@ -40,6 +42,21 @@ class AttendanceRepositoryTest {
         teams.teams = listOf(foreignTeam)
         assertEquals(AttendanceError.ACCESS_DENIED, failure { repository.getAttendance(foreignTeam.id, request.trainingId) })
         assertEquals(AttendanceError.ACCESS_DENIED, failure { repository.saveAttendance(request.copy(teamId = foreignTeam.id)) })
+        assertEquals(0, source.reads)
+        assertEquals(0, source.writes)
+    }
+
+    @Test fun anAthleteCannotReadOrSaveAttendance() = runTest {
+        auth.sessionState.value = SessionState.Authenticated(
+            coachSession.copy(user = coach.copy(role = UserRole.ATHLETE))
+        )
+
+        assertEquals(AttendanceError.ACCESS_DENIED, failure {
+            repository.getAttendance(ownTeam.id, request.trainingId)
+        })
+        assertEquals(AttendanceError.ACCESS_DENIED, failure {
+            repository.saveAttendance(request)
+        })
         assertEquals(0, source.reads)
         assertEquals(0, source.writes)
     }
