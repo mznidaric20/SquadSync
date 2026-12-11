@@ -1,5 +1,19 @@
 # Supabase: termini i planovi treninga
 
+## SCRUM-84: izolirani SQL testovi
+
+Iz korijena repozitorija u PowerShellu instaliraj PGlite 0.6.3 u privremenu mapu i pokreni test:
+
+```powershell
+$scrum84TestDir = Join-Path $env:TEMP 'squadsync-scrum84-pglite'
+npm.cmd install --prefix "$scrum84TestDir" --no-save --no-audit --no-fund @electric-sql/pglite@0.6.3
+node supabase/test_scrum_84_results.mjs "$scrum84TestDir/node_modules/@electric-sql/pglite"
+```
+
+Test koristi bazu u memoriji i ispisuje `PASS` za svaku skupinu provjera.
+Pokriva prekid migracije nad nepraznom tablicom, RLS, atomski upis, ponovljeno
+spremanje, dvije stavke iste vježbe i vezu s osobnim rekordima.
+
 ## SCRUM-190: spremanje plana treninga
 
 U SQL Editoru projekta jednom treba pokrenuti
