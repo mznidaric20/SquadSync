@@ -170,6 +170,16 @@ try {
     assert.equal(await count('rezultati_vjezbi'), 0);
     console.log('PASS: anonymous and unassigned access, invalid metrics, wrong plan and atomic rollback');
 
+    await asUser(2);
+    const directInsert = `INSERT INTO rezultati_vjezbi
+        (sudionik_id, termin_id, sportas_id, plan_id, stavka_plana_id, vjezba_id, rpe)
+        VALUES ($1, $2, $3, $4, $5, $6, 6)`;
+    await assert.rejects(db.query(directInsert, [id(40), id(30), id(1), id(20), id(60), id(50)]),
+        { code: '42501' });
+    await assert.rejects(db.query(directInsert, [id(40), id(30), id(2), id(20), id(60), id(50)]),
+        { code: '23503' });
+    await asUser(1);
+
     const first = await save(30,
         { stavka_plana_id: id(60), rpe: 4 },
         { stavka_plana_id: id(61), serije: 3 },
@@ -186,6 +196,14 @@ try {
     assert.equal(await count('rezultati_vjezbi'), 2);
     assert.equal(await count('osobni_rekordi'), 1);
     await assert.rejects(save(30,
+        { stavka_plana_id: id(60), rpe: 9 },
+        { stavka_plana_id: id(61), rpe: 11 },
+    ), { code: '23514' });
+    const unchanged = (await db.query('SELECT rpe, opterecenje_kg FROM rezultati_vjezbi WHERE id = $1', [updated.id])).rows[0];
+    assert.equal(unchanged.rpe, null);
+    assert.notEqual(unchanged.opterecenje_kg, null);
+    assert.equal(Number(unchanged.opterecenje_kg), 0);
+    await assert.rejects(save(30,
         { stavka_plana_id: id(60), rpe: 5 },
         { stavka_plana_id: id(60), rpe: 6 },
     ), { code: '21000' });
@@ -197,6 +215,8 @@ try {
     assert.equal(spoof.rows.length, 0);
     const [own] = await save(30, { stavka_plana_id: id(60), rpe: 8 });
     assert.notEqual(own.id, first[0].id);
+    await assert.rejects(db.query('UPDATE rezultati_vjezbi SET stavka_plana_id = $1 WHERE id = $2',
+        [id(61), own.id]), { code: '42501' });
     await asUser(3);
     assert.equal(await count('rezultati_vjezbi'), 3);
     assert.equal(await count('osobni_rekordi'), 1);
