@@ -9,4 +9,17 @@
     <string name="simulator_start">Pokreni simulaciju</string>
     <string name="simulator_stop">Zaustavi simulaciju</string>
     <string name="simulator_error">Simulacija nije uspjela.</string>
+    <!-- SCRUM-212: Praćenje treninga -->
+    <string name="training_error">Praćenje treninga nije uspjelo.</string>
+    <string name="training_title">PRAĆENJE TRENINGA</string>
+    <string name="training_status_ready">Spremno za trening</string>
+    <string name="training_status_active">Trening u tijeku</string>
+    <string name="training_status_completed">Trening završen</string>
+    <string name="training_start">Pokreni trening</string>
+    <string name="training_stop">Završi trening</string>
+    <string name="training_restart">Novi trening</string>
+    <string name="wear_home_title">Odaberi način rada</string>
+    <string name="wear_home_training">Prati trening</string>
+    <string name="wear_home_simulator">Simulacija</string>
+    <string name="training_heart_rate_permission_denied">Za mjerenje pulsa potrebno je odobriti pristup senzoru.</string>
 </resources>
