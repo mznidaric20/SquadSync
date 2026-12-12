@@ -35,7 +35,11 @@ import hr.foi.squadsync.wear.presentation.simulator.SimulatorViewModel
 import hr.foi.squadsync.wear.presentation.training.TrainingScreen
 import hr.foi.squadsync.wear.presentation.training.TrainingViewModel
 import hr.foi.squadsync.wear.presentation.theme.SquadSyncTheme
-
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
+import hr.foi.squadsync.wear.data.measurements.HeartRatePermission
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +80,23 @@ fun WearApp() {
         factory = trainingFactory
     )
 
+    val context = LocalContext.current
+
+    val heartRatePermissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            if (granted) {
+                trainingViewModel.startTraining()
+            } else {
+                Toast.makeText(
+                    context,
+                    R.string.training_heart_rate_permission_denied,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
     val simulatorViewModel: SimulatorViewModel = viewModel(
         factory = simulatorFactory
     )
@@ -112,7 +133,15 @@ fun WearApp() {
                 WearScreen.TRAINING -> {
                     TrainingScreen(
                         state = trainingState,
-                        onStart = trainingViewModel::startTraining,
+                        onStart = {
+                            if (HeartRatePermission.isGranted(context)) {
+                                trainingViewModel.startTraining()
+                            } else {
+                                heartRatePermissionLauncher.launch(
+                                    HeartRatePermission.requiredPermission()
+                                )
+                            }
+                        },
                         onStop = trainingViewModel::stopTraining
                     )
                 }
