@@ -22,4 +22,7 @@
     <string name="wear_home_training">Prati trening</string>
     <string name="wear_home_simulator">Simulacija</string>
     <string name="training_heart_rate_permission_denied">Za mjerenje pulsa potrebno je odobriti pristup senzoru.</string>
+    <string name="training_heart_rate">Puls</string>
+    <string name="training_heart_rate_bpm">%1$d BPM</string>
+    <string name="training_heart_rate_unavailable">— BPM</string>
 </resources>

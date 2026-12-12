@@ -13,7 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
-
+import hr.foi.squadsync.core.measurements.MeasurementType
+import kotlin.math.roundToInt
 class TrainingViewModel(
     private val measurementSource: MeasurementSource
 ) : ViewModel() {
@@ -46,8 +47,13 @@ class TrainingViewModel(
                                 measurementSource.getMeasurements()
 
                             _uiState.value = _uiState.value.copy(
-                                durationSeconds =
-                                    measurements.durationSeconds
+                                durationSeconds = measurements.durationSeconds,
+                                heartRateBpm = measurements.measurements
+                                    .lastOrNull {
+                                        it.type == MeasurementType.HEART_RATE
+                                    }
+                                    ?.value
+                                    ?.roundToInt()
                             )
 
                             delay(1000L)
@@ -89,7 +95,13 @@ class TrainingViewModel(
                 _uiState.value = TrainingUiState(
                     isRunning = false,
                     isCompleted = true,
-                    durationSeconds = measurements.durationSeconds
+                    durationSeconds = measurements.durationSeconds,
+                    heartRateBpm = measurements.measurements
+                        .lastOrNull {
+                            it.type == MeasurementType.HEART_RATE
+                        }
+                        ?.value
+                        ?.roundToInt()
                 )
             } catch (exception: CancellationException) {
                 throw exception

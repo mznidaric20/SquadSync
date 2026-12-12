@@ -81,6 +81,29 @@ fun TrainingScreen(
                 )
             }
 
+            item {
+                Text(
+                    text = stringResource(R.string.training_heart_rate),
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+
+            item {
+                Text(
+                    text = state.heartRateBpm?.let {
+                        stringResource(R.string.training_heart_rate_bpm, it)
+                    } ?: stringResource(
+                        R.string.training_heart_rate_unavailable
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
+
             state.errorMessage?.let { message ->
                 item {
                     Text(
