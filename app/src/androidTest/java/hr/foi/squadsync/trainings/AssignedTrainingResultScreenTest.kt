@@ -88,7 +88,7 @@ class AssignedTrainingResultScreenTest {
         compose.onNodeWithTag("open_training_result").performClick()
         resultNode("result_sets_item-1").assertTextContains("3")
         resultNode("result_repetitions_item-1").assertTextContains("10")
-        resultNode("result_weight_item-1").assertTextContains("21.5")
+        resultNode("result_weight_item-1").assertTextContains("21,5")
         resultNode("result_rpe_item-1").assertTextContains("6")
         resultNode("result_rpe_item-2").assertTextContains("8")
     }
