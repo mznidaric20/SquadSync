@@ -1,10 +1,15 @@
 package hr.foi.squadsync.wear.data.measurements
 
-import hr.foi.squadsync.core.measurements.MeasurementSource
-import hr.foi.squadsync.core.measurements.TrainingMeasurements
 import android.os.SystemClock
+import hr.foi.squadsync.core.measurements.MeasurementSource
+import hr.foi.squadsync.core.measurements.MeasurementType
+import hr.foi.squadsync.core.measurements.SensorMeasurement
+import hr.foi.squadsync.core.measurements.TrainingMeasurements
+import java.time.Instant
+import java.util.UUID
 
 class WearMeasurementSource(
+    private val heartRateSensor: HeartRateSensor? = null,
     private val elapsedRealtime: () -> Long = {
         SystemClock.elapsedRealtime()
     }
@@ -13,6 +18,10 @@ class WearMeasurementSource(
     private var participantId: String? = null
     private var startedAt: Long? = null
     private var finishedAt: Long? = null
+
+    private val measurementLock = Any()
+    private val measurements = mutableListOf<SensorMeasurement>()
+    private var activeSessionId: String? = null
 
     override suspend fun start(participantId: String) {
         require(participantId.isNotBlank())
@@ -24,6 +33,46 @@ class WearMeasurementSource(
         this.participantId = participantId
         startedAt = elapsedRealtime()
         finishedAt = null
+
+        val sessionId = UUID.randomUUID().toString()
+
+        synchronized(measurementLock) {
+            measurements.clear()
+            activeSessionId = sessionId
+        }
+
+        try {
+            heartRateSensor?.start { heartRate ->
+                synchronized(measurementLock) {
+                    if (
+                        activeSessionId == sessionId &&
+                        heartRate.isFinite() &&
+                        heartRate > 0
+                    ) {
+                        measurements.add(
+                            SensorMeasurement(
+                                id = UUID.randomUUID().toString(),
+                                participantId = participantId,
+                                type = MeasurementType.HEART_RATE,
+                                value = heartRate,
+                                measuredAt = Instant.now()
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (exception: Exception) {
+            synchronized(measurementLock) {
+                activeSessionId = null
+                measurements.clear()
+            }
+
+            startedAt = null
+            finishedAt = null
+            this.participantId = null
+
+            throw exception
+        }
     }
 
     override suspend fun getMeasurements(): TrainingMeasurements {
@@ -41,7 +90,9 @@ class WearMeasurementSource(
         return TrainingMeasurements(
             participantId = participant,
             durationSeconds = durationSeconds,
-            measurements = emptyList()
+            measurements = synchronized(measurementLock) {
+                measurements.toList()
+            }
         )
     }
 
@@ -52,7 +103,13 @@ class WearMeasurementSource(
 
         if (finishedAt == null) {
             finishedAt = elapsedRealtime()
+
+            synchronized(measurementLock) {
+                activeSessionId = null
+            }
         }
+
+        heartRateSensor?.stop()
 
         return getMeasurements()
     }

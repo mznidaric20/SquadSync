@@ -40,6 +40,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
 import hr.foi.squadsync.wear.data.measurements.HeartRatePermission
+import hr.foi.squadsync.wear.data.measurements.WearHeartRateSensor
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,14 +60,19 @@ private enum class WearScreen {
 
 @Composable
 fun WearApp() {
-
     var currentScreen by rememberSaveable {
         mutableStateOf(WearScreen.HOME)
     }
 
+    val context = LocalContext.current
+
     val trainingFactory = remember {
         TrainingViewModel.Factory(
-            measurementSource = WearMeasurementSource()
+            measurementSource = WearMeasurementSource(
+                heartRateSensor = WearHeartRateSensor(
+                    context.applicationContext
+                )
+            )
         )
     }
 
@@ -79,8 +85,6 @@ fun WearApp() {
     val trainingViewModel: TrainingViewModel = viewModel(
         factory = trainingFactory
     )
-
-    val context = LocalContext.current
 
     val heartRatePermissionLauncher =
         rememberLauncherForActivityResult(
