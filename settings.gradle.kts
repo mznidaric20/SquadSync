@@ -25,4 +25,6 @@ dependencyResolutionManagement {
 rootProject.name = "SquadSync"
 include(":app")
 include(":core")
+include(":schedule-core")
+include(":schedule-list")
 include(":wear")
