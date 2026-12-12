@@ -3,6 +3,8 @@ package hr.foi.squadsync.wear.presentation.training
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import hr.foi.squadsync.core.measurements.MeasurementSource
+import hr.foi.squadsync.core.measurements.MeasurementType
+import hr.foi.squadsync.core.measurements.SensorMeasurement
 import hr.foi.squadsync.core.measurements.TrainingMeasurements
 import hr.foi.squadsync.wear.R
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +19,8 @@ import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import java.time.Instant
+import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrainingViewModelTest {
@@ -230,9 +234,82 @@ class TrainingViewModelTest {
         assertFalse(viewModel.uiState.value.isCompleted)
     }
 
+    @Test
+    fun heartRateIsInitiallyUnavailable() = runTest {
+        assertNull(viewModel.uiState.value.heartRateBpm)
+    }
+
+    @Test
+    fun trainingUpdatesHeartRate() = runTest {
+        viewModel.startTraining()
+        runCurrent()
+
+        source.heartRateBpm = 95.0
+
+        advanceTimeBy(1000)
+        runCurrent()
+
+        assertEquals(
+            95,
+            viewModel.uiState.value.heartRateBpm
+        )
+
+        source.heartRateBpm = 110.0
+
+        advanceTimeBy(1000)
+        runCurrent()
+
+        assertEquals(
+            110,
+            viewModel.uiState.value.heartRateBpm
+        )
+
+        viewModel.stopTraining()
+        runCurrent()
+    }
+
+    @Test
+    fun stoppedTrainingPreservesFinalHeartRate() = runTest {
+        viewModel.startTraining()
+        runCurrent()
+
+        source.heartRateBpm = 120.0
+
+        viewModel.stopTraining()
+        runCurrent()
+
+        assertEquals(
+            120,
+            viewModel.uiState.value.heartRateBpm
+        )
+
+        assertTrue(viewModel.uiState.value.isCompleted)
+    }
+
+    @Test
+    fun newTrainingResetsPreviousHeartRate() = runTest {
+        viewModel.startTraining()
+        runCurrent()
+
+        source.heartRateBpm = 100.0
+
+        viewModel.stopTraining()
+        runCurrent()
+
+        viewModel.startTraining()
+        runCurrent()
+
+        assertNull(viewModel.uiState.value.heartRateBpm)
+
+        viewModel.stopTraining()
+        runCurrent()
+    }
+
     private class FakeMeasurementSource : MeasurementSource {
 
         var durationSeconds = 0
+
+        var heartRateBpm: Double? = null
 
         var startCalls = 0
         var stopCalls = 0
@@ -252,6 +329,7 @@ class TrainingViewModelTest {
 
             this.participantId = participantId
             durationSeconds = 0
+            heartRateBpm = null
         }
 
         override suspend fun getMeasurements(): TrainingMeasurements {
@@ -276,7 +354,17 @@ class TrainingViewModelTest {
             return TrainingMeasurements(
                 participantId = participantId,
                 durationSeconds = durationSeconds,
-                measurements = emptyList()
+                measurements = heartRateBpm?.let { value ->
+                    listOf(
+                        SensorMeasurement(
+                            id = UUID.randomUUID().toString(),
+                            participantId = participantId,
+                            type = MeasurementType.HEART_RATE,
+                            value = value,
+                            measuredAt = Instant.now()
+                        )
+                    )
+                } ?: emptyList()
             )
         }
     }
