@@ -31,14 +31,16 @@ fun AssignedTrainingScreen(
     onReload: () -> Unit,
     onOpenTraining: (String) -> Unit,
     onCloseTraining: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenTrainingResult: (() -> Unit)? = null
 ) {
     val selectedTraining = state.selectedTraining
 
     if (selectedTraining != null) {
         AssignedTrainingDetails(
             training = selectedTraining,
-            onBack = onCloseTraining
+            onBack = onCloseTraining,
+            onOpenTrainingResult = onOpenTrainingResult
         )
         return
     }
@@ -185,7 +187,8 @@ fun AssignedTrainingScreen(
 @Composable
 private fun AssignedTrainingDetails(
     training: AssignedTraining,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenTrainingResult: (() -> Unit)?
 ) {
     Column(
         modifier = Modifier
@@ -215,6 +218,20 @@ private fun AssignedTrainingDetails(
                 )
 
                 AssignedTrainingDateTime(training)
+            }
+        }
+
+        if (onOpenTrainingResult != null) {
+            Button(
+                onClick = onOpenTrainingResult,
+                enabled = training.planId != null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("open_training_result")
+            ) {
+                Text(
+                    stringResource(R.string.training_result_open)
+                )
             }
         }
 

@@ -49,6 +49,7 @@ import androidx.lifecycle.ViewModelProvider
 import android.app.Activity
 import androidx.compose.ui.platform.LocalContext
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
+import hr.foi.squadsync.domain.trainings.TrainingResultRepository
 import hr.foi.squadsync.ui.trainings.AssignedTrainingRoute
 import hr.foi.squadsync.ui.attendance.AttendanceRoute
 import hr.foi.squadsync.domain.attendance.AttendanceRepository
@@ -88,6 +89,7 @@ fun SquadSyncApp(
     trainingAssignmentRepository: TrainingAssignmentRepository? = null,
     exerciseRepository: ExerciseRepository? = null,
     assignedTrainingRepository: AssignedTrainingRepository? = null,
+    trainingResultRepository: TrainingResultRepository? = null,
     attendanceRepository: AttendanceRepository? = null
 ) {
     val factory = remember(repository) {
@@ -204,6 +206,7 @@ fun SquadSyncApp(
                     trainingAssignmentRepository = trainingAssignmentRepository,
                     exerciseRepository = exerciseRepository,
                     assignedTrainingRepository = assignedTrainingRepository,
+                    trainingResultRepository = trainingResultRepository,
                     attendanceRepository = attendanceRepository
                 )
             }
@@ -261,6 +264,7 @@ private fun AuthenticatedContent(
     trainingAssignmentRepository: TrainingAssignmentRepository?,
     exerciseRepository: ExerciseRepository?,
     assignedTrainingRepository: AssignedTrainingRepository?,
+    trainingResultRepository: TrainingResultRepository?,
     attendanceRepository: AttendanceRepository?
 ) {
     var teamDestination by rememberSaveable {
@@ -360,6 +364,7 @@ private fun AuthenticatedContent(
             AssignedTrainingRoute(
                 athleteId = user.id,
                 repository = assignedTrainingRepository,
+                trainingResultRepository = trainingResultRepository,
                 onBack = {
                     teamDestination = TeamDestination.HOME
                 }
