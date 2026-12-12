@@ -44,7 +44,9 @@ class MainActivity : ComponentActivity() {
                         trainingPlanRepository = container.trainingPlanRepository,
                         trainingAssignmentRepository = container.trainingAssignmentRepository,
                         exerciseRepository = container.exerciseRepository,
-                        assignedTrainingRepository = container.assignedTrainingRepository
+                        assignedTrainingRepository = container.assignedTrainingRepository,
+                        trainingResultRepository = container.trainingResultRepository,
+                        attendanceRepository = container.attendanceRepository
                     )
 
                     Spacer(
