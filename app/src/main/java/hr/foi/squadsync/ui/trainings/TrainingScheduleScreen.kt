@@ -2,15 +2,12 @@ package hr.foi.squadsync.ui.trainings
 
 import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -24,8 +21,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.trainings.TrainingError
+import hr.foi.squadsync.schedule.core.ScheduleView
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import hr.foi.squadsync.domain.trainings.Training
 
@@ -37,13 +34,11 @@ fun TrainingScheduleScreen(
     onReload: () -> Unit,
     onCreateTraining: () -> Unit,
     onBack: () -> Unit,
+    scheduleView: ScheduleView,
     onAssignTraining: ((Training) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy.")
-    val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
-    val zone = ZoneId.systemDefault()
-    val trainingsByDate = state.visibleTrainings.groupBy { it.startsAt.atZone(zone).toLocalDate() }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)
@@ -99,37 +94,24 @@ fun TrainingScheduleScreen(
                 Text(stringResource(messageRes), color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.testTag("schedule_error"))
             }
-            trainingsByDate.isEmpty() -> item {
+            state.visibleTrainings.isEmpty() -> item {
                 Text(stringResource(if (state.selectedDate == null) {
                     R.string.training_schedule_empty
                 } else {
                     R.string.training_schedule_empty_date
                 }), modifier = Modifier.testTag("schedule_empty"))
             }
-            else -> trainingsByDate.forEach { (date, trainings) ->
-                item(key = "date_$date") {
-                    Text(date.format(dateFormat), style = MaterialTheme.typography.titleMedium)
-                }
-                items(trainings, key = { "training_${it.id}" }) { training ->
-                    Card(Modifier.fillMaxWidth().testTag("scheduled_${training.id}")) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text(stringResource(R.string.training_schedule_session))
-                            Text(training.startsAt.atZone(zone).format(timeFormat),
-                                style = MaterialTheme.typography.titleLarge)
-                            if (onAssignTraining != null) {
-                                OutlinedButton(
-                                    onClick = { onAssignTraining(training) },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 8.dp)
-                                        .testTag("assign_training_${training.id}")
-                                ) {
-                                    Text(stringResource(R.string.assignment_title))
-                                }
-                            }
+            else -> item {
+                // Ekran zna samo za sucelje; koji je prikaz odabran odlucuje AppContainer
+                scheduleView.Content(
+                    trainings = state.visibleTrainings.map { ScheduleTrainingMapper.fromTraining(it) },
+                    onTrainingSelected = { selected ->
+                        val training = state.visibleTrainings.find { it.id == selected.id }
+                        if (training != null && onAssignTraining != null) {
+                            onAssignTraining(training)
                         }
                     }
-                }
+                )
             }
         }
 

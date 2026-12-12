@@ -5,6 +5,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hr.foi.squadsync.data.local.LocalConsentRepository
+import hr.foi.squadsync.schedule.list.ListScheduleView
 import hr.foi.squadsync.data.local.LocalTeamJoinRepository
 import hr.foi.squadsync.data.trainings.DefaultTrainingAssignmentRepository
 import hr.foi.squadsync.data.trainings.DefaultTrainingRepository
@@ -54,7 +55,7 @@ class TrainingPlanAssignmentScreenTest {
 
         clickAssignment("assignment_back")
         waitFor("training_schedule")
-        clickIn("training_schedule", "assign_training_${data.training.id}")
+        clickIn("training_schedule", "scheduled_${data.training.id}")
         waitFor("assignment_plan_$planId")
         clickAssignment("assignment_plan_$planId", click = false)
         compose.onNodeWithTag("assignment_plan_$planId").assertIsSelected().assertIsNotEnabled()
@@ -113,7 +114,7 @@ class TrainingPlanAssignmentScreenTest {
         waitFor("show_schedule_${scenario.first.id}")
         compose.onNodeWithTag("show_schedule_${scenario.first.id}").performScrollTo().performClick()
         waitFor("training_schedule")
-        clickIn("training_schedule", "assign_training_${data.training.id}")
+        clickIn("training_schedule", "scheduled_${data.training.id}")
         waitFor("assignment_plan_$planId")
         compose.onNodeWithText("Plan za dodjelu").assertExists()
     }
@@ -137,6 +138,7 @@ class TrainingPlanAssignmentScreenTest {
                     repository = scenario.auth,
                     teamJoinRepository = LocalTeamJoinRepository(),
                     consentRepository = LocalConsentRepository(),
+                    scheduleView = ListScheduleView(),
                     teamRepository = scenario.repository,
                     planExerciseRepository = data,
                     trainingPlanRepository = data,

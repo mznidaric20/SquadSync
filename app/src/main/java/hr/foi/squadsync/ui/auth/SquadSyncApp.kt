@@ -50,6 +50,7 @@ import android.app.Activity
 import androidx.compose.ui.platform.LocalContext
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
 import hr.foi.squadsync.ui.trainings.AssignedTrainingRoute
+import hr.foi.squadsync.schedule.core.ScheduleView
 
 private enum class AuthDestination {
     LOGIN,
@@ -76,6 +77,7 @@ fun SquadSyncApp(
     repository: AuthRepository,
     teamJoinRepository: TeamJoinRepository,
     consentRepository: ConsentRepository,
+    scheduleView: ScheduleView,
     createTeamRepository: CreateTeamRepository? = null,
     teamListRepository: SupabaseTeamListRepository? = null,
     teamRepository: TeamRepository? = null,
@@ -195,6 +197,7 @@ fun SquadSyncApp(
                     createTeamRepository = createTeamRepository,
                     teamRepository = teamListRepository ?: teamRepository,
                     trainingRepository = trainingRepository,
+                    scheduleView = scheduleView,
                     planExerciseRepository = planExerciseRepository,
                     trainingPlanRepository = trainingPlanRepository,
                     trainingAssignmentRepository = trainingAssignmentRepository,
@@ -251,6 +254,7 @@ private fun AuthenticatedContent(
     createTeamRepository: CreateTeamRepository?,
     teamRepository: TeamRepository?,
     trainingRepository: TrainingRepository?,
+    scheduleView: ScheduleView,
     planExerciseRepository: PlanExerciseRepository?,
     trainingPlanRepository: TrainingPlanRepository?,
     trainingAssignmentRepository: TrainingAssignmentRepository?,
@@ -465,6 +469,7 @@ private fun AuthenticatedContent(
                 teamId = selectedTeamId!!,
                 teamName = selectedTeamName,
                 repository = trainingRepository,
+                scheduleView = scheduleView,
                 onCreateTraining = {
                     createFromSchedule = true
                     teamDestination = TeamDestination.CREATE_TRAINING
