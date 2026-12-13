@@ -1,36 +1,32 @@
 package hr.foi.squadsync.ui.access
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
@@ -41,11 +37,12 @@ import hr.foi.squadsync.domain.auth.UserRole
 import hr.foi.squadsync.ui.auth.AuthIcon
 import hr.foi.squadsync.ui.auth.SessionScreen
 import hr.foi.squadsync.ui.auth.SessionUiState
+import hr.foi.squadsync.ui.components.SquadCard
+import hr.foi.squadsync.ui.components.SquadFormScreen
+import hr.foi.squadsync.ui.components.SquadStyle
+import hr.foi.squadsync.ui.components.SquadTextButton
 import hr.foi.squadsync.ui.consent.ConsentUiState
 import hr.foi.squadsync.ui.teams.JoinTeamUiState
-import androidx.compose.foundation.clickable
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.TextButton
 
 private enum class RoleTab { PROFILE, ROLE_OVERVIEW }
 
@@ -116,7 +113,10 @@ fun RoleAwareScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface,
+                tonalElevation = 0.dp
+            ) {
                 NavigationBarItem(
                     selected = tab == RoleTab.PROFILE,
                     onClick = { tab = RoleTab.PROFILE },
@@ -144,7 +144,7 @@ fun RoleAwareScreen(
             }
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             when (tab) {
                 RoleTab.PROFILE -> SessionScreen(
                     user = user,
@@ -209,34 +209,15 @@ private fun RoleOverviewScreen(
         AccessAction.MANAGE_TRAINING_SCHEDULE
     )
 
-    Column(
-        Modifier.fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .safeDrawingPadding()
-            .padding(
-                PaddingValues(
-                    horizontal = 20.dp,
-                    vertical = 24.dp
-                )
-            ),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+    SquadFormScreen(
+        title = stringResource(title),
+        description = stringResource(R.string.access_role_intro)
     ) {
-        Text(
-            stringResource(title),
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        Text(
-            stringResource(R.string.access_role_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
         entries.forEach { item ->
-            Surface(
+            SquadCard(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(SquadStyle.cardShape)
                     .clickable(
                         enabled = item.action == AccessAction.CREATE_TEAM ||
                                 item.action == AccessAction.VIEW_OWN_TEAMS ||
@@ -249,10 +230,7 @@ private fun RoleOverviewScreen(
                                 onAssignedTrainingsClick()
                             else -> Unit
                         }
-                    },
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(20.dp)
-            ) {
+                    }) {
                 Row(
                     Modifier.padding(18.dp),
                     verticalAlignment = Alignment.Top
@@ -283,11 +261,8 @@ private fun RoleOverviewScreen(
         }
 
         if (canManageExercises || canManageTrainingSchedule) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(20.dp)
-            ) {
+            SquadCard(
+                modifier = Modifier.fillMaxWidth()) {
                 Column {
                     Row(
                         modifier = Modifier
@@ -338,7 +313,7 @@ private fun RoleOverviewScreen(
                                 modifier = Modifier.padding(horizontal = 18.dp)
                             )
 
-                            TextButton(
+                            SquadTextButton(
                                 onClick = onManageExercisesClick,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -370,7 +345,7 @@ private fun RoleOverviewScreen(
                             )
 
                             // Priprema za SCRUM-51
-                            TextButton(
+                            SquadTextButton(
                                 onClick = { onTrainingPlanClick?.invoke() },
                                 enabled = onTrainingPlanClick != null,
                                 modifier = Modifier
@@ -400,7 +375,7 @@ private fun RoleOverviewScreen(
                                 modifier = Modifier.padding(horizontal = 18.dp)
                             )
 
-                            TextButton(
+                            SquadTextButton(
                                 onClick = { onTrainingScheduleClick?.invoke() },
                                 enabled = onTrainingScheduleClick != null,
                                 modifier = Modifier

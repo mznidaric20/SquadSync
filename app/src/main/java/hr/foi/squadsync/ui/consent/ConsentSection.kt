@@ -5,10 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.consent.Consent
 import hr.foi.squadsync.domain.consent.ConsentError
+import hr.foi.squadsync.ui.components.SquadButton
+import hr.foi.squadsync.ui.components.SquadOutlinedButton
 import hr.foi.squadsync.ui.theme.SquadSyncTheme
 import java.time.OffsetDateTime
 import java.time.ZoneId
@@ -41,7 +42,7 @@ fun ConsentSection(
         val consent = state.consent
         if (consent == null && state.error != null) {
             // Ucitavanje nije uspjelo pa ne znamo je li privola dana. Nudimo samo ponovni pokusaj.
-            Button(onClick = onRetryClick, modifier = Modifier.fillMaxWidth()) {
+            SquadButton(onClick = onRetryClick, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.consent_retry_button))
             }
         } else if (consent != null && consent.isGiven) {
@@ -50,7 +51,7 @@ fun ConsentSection(
                 color = MaterialTheme.colorScheme.primary
             )
             // Obrubljeni gumb da se povlacenje ne klikne slucajno
-            OutlinedButton(onClick = onWithdrawConsentClick, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) {
+            SquadOutlinedButton(onClick = onWithdrawConsentClick, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) {
                 if (state.isLoading) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                 } else {
@@ -65,9 +66,9 @@ fun ConsentSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Button(onClick = onGiveConsentClick, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) {
+            SquadButton(onClick = onGiveConsentClick, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) {
                 if (state.isLoading) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = LocalContentColor.current, strokeWidth = 2.dp)
                 } else {
                     Text(stringResource(R.string.consent_button))
                 }

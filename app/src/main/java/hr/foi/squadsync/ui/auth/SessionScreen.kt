@@ -2,15 +2,11 @@ package hr.foi.squadsync.ui.auth
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -23,6 +19,12 @@ import hr.foi.squadsync.domain.access.RoleAccessPolicy
 import hr.foi.squadsync.domain.auth.AuthError
 import hr.foi.squadsync.domain.auth.UserProfile
 import hr.foi.squadsync.domain.auth.UserRole
+import hr.foi.squadsync.ui.components.SquadBrand
+import hr.foi.squadsync.ui.components.SquadButton
+import hr.foi.squadsync.ui.components.SquadCard
+import hr.foi.squadsync.ui.components.SquadFormScreen
+import hr.foi.squadsync.ui.components.SquadOutlinedButton
+import hr.foi.squadsync.ui.components.SquadTextButton
 import hr.foi.squadsync.ui.consent.ConsentSection
 import hr.foi.squadsync.ui.consent.ConsentUiState
 import hr.foi.squadsync.ui.teams.JoinTeamSection
@@ -47,68 +49,12 @@ fun SessionScreen(
     onCreateTeamClick: () -> Unit = {},
     onMyTeamsClick: () -> Unit = {}
 ) {
-    Column(
-        Modifier.fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .navigationBarsPadding(),
-        horizontalAlignment = Alignment.CenterHorizontally
+    SquadFormScreen(
+        title = stringResource(R.string.hello_user, user.firstName),
+        description = stringResource(R.string.profile_description),
+        titleTag = "session_greeting"
     ) {
-        Box(
-            Modifier.fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        listOf(SquadNavy, Color(0xFF0E3670))
-                    )
-                )
-        ) {
-            CourtArtwork(Modifier.matchParentSize())
-
-            Column(
-                Modifier.widthIn(max = 600.dp)
-                    .fillMaxWidth()
-                    .align(Alignment.Center)
-                    .statusBarsPadding()
-                    .padding(24.dp)
-            ) {
-                SquadBrand()
-
-                Spacer(Modifier.height(40.dp))
-
-                Text(
-                    stringResource(R.string.session_active),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = SquadCyan
-                )
-
-                Spacer(Modifier.height(12.dp))
-
-                Text(
-                    stringResource(R.string.hello_user, user.firstName),
-                    color = Color.White,
-                    style = MaterialTheme.typography.displaySmall,
-                    modifier = Modifier.testTag("session_greeting")
-                )
-
-                Spacer(Modifier.height(10.dp))
-
-                Text(
-                    stringResource(R.string.profile_description),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Color(0xFFBECEE6)
-                )
-
-                Spacer(Modifier.height(24.dp))
-            }
-        }
-
-        Surface(
-            Modifier.widthIn(max = 552.dp)
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .offset(y = (-16).dp),
-            shape = RoundedCornerShape(24.dp)
-        ) {
+        SquadCard(Modifier.fillMaxWidth()) {
             Column(
                 Modifier.padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
@@ -207,14 +153,11 @@ fun SessionScreen(
                 }
 
                 if (user.role == UserRole.COACH) {
-                    Button(
+                    SquadButton(
                         onClick = onMyTeamsClick,
                         modifier = Modifier.fillMaxWidth()
-                            .heightIn(min = 56.dp)
                             .testTag("open_teams"),
-                        enabled = !state.isBusy,
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
+                        enabled = !state.isBusy) {
                         AuthIcon(R.drawable.ic_team)
 
                         Spacer(Modifier.width(10.dp))
@@ -228,13 +171,10 @@ fun SessionScreen(
                     }
                 }
 
-                OutlinedButton(
+                SquadOutlinedButton(
                     onClick = onRefresh,
-                    modifier = Modifier.fillMaxWidth()
-                        .heightIn(min = 52.dp),
-                    enabled = !state.isBusy,
-                    shape = RoundedCornerShape(14.dp)
-                ) {
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !state.isBusy) {
                     if (state.isBusy) {
                         CircularProgressIndicator(
                             Modifier.size(18.dp),
@@ -245,7 +185,7 @@ fun SessionScreen(
                     }
                 }
 
-                TextButton(
+                SquadTextButton(
                     onClick = onSignOut,
                     enabled = !state.isBusy,
                     modifier = Modifier.fillMaxWidth()
@@ -304,35 +244,30 @@ internal fun SessionRecoveryScreen(
     onRetry: () -> Unit,
     onSignOut: () -> Unit
 ) {
-    Surface(Modifier.fillMaxSize()) {
-        Column(
-            Modifier.safeDrawingPadding().padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                stringResource(R.string.restore_failed_title),
-                style = MaterialTheme.typography.headlineMedium
-            )
+    SquadFormScreen(
+        title = stringResource(R.string.restore_failed_title),
+        onBack = onSignOut,
+        backEnabled = !state.isBusy
+    ) {
+        SquadCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                AuthErrorMessage(state.error ?: error)
 
-            Spacer(Modifier.height(20.dp))
+                SquadButton(
+                    onClick = onRetry,
+                    enabled = !state.isBusy,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.retry))
+                }
 
-            AuthErrorMessage(state.error ?: error)
-
-            Spacer(Modifier.height(20.dp))
-
-            Button(
-                onClick = onRetry,
-                enabled = !state.isBusy
-            ) {
-                Text(stringResource(R.string.retry))
-            }
-
-            TextButton(
-                onClick = onSignOut,
-                enabled = !state.isBusy
-            ) {
-                Text(stringResource(R.string.back_to_login))
+                SquadTextButton(
+                    onClick = onSignOut,
+                    enabled = !state.isBusy,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.back_to_login))
+                }
             }
         }
     }
