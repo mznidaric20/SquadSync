@@ -1,24 +1,21 @@
 package hr.foi.squadsync.ui.teams
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.teams.CreateTeamRequest
 import hr.foi.squadsync.domain.teams.validate
-import hr.foi.squadsync.ui.auth.CourtArtwork
-import hr.foi.squadsync.ui.auth.SquadBrand
-import hr.foi.squadsync.ui.theme.SquadCyan
-import hr.foi.squadsync.ui.theme.SquadNavy
+import hr.foi.squadsync.ui.components.SquadButton
+import hr.foi.squadsync.ui.components.SquadCard
+import hr.foi.squadsync.ui.components.SquadFormScreen
+import hr.foi.squadsync.ui.components.SquadOutlinedButton
+import hr.foi.squadsync.ui.components.SquadTextField
 import hr.foi.squadsync.ui.theme.SquadSyncTheme
 
 @Composable
@@ -35,67 +32,13 @@ fun CreateTeamScreen(
         mutableStateOf(false)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .navigationBarsPadding()
+    SquadFormScreen(
+        title = stringResource(R.string.create_team_title),
+        description = stringResource(R.string.create_team_description),
+        onBack = onBack,
+        backEnabled = !isSaving
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        listOf(SquadNavy, Color(0xFF0E3670))
-                    )
-                )
-        ) {
-            CourtArtwork(Modifier.matchParentSize())
-
-            Column(
-                modifier = Modifier
-                    .statusBarsPadding()
-                    .padding(24.dp)
-            ) {
-                SquadBrand()
-
-                Spacer(Modifier.height(32.dp))
-
-                Text(
-                    text = "UPRAVLJANJE MOMČADIMA",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = SquadCyan
-                )
-
-                Spacer(Modifier.height(12.dp))
-
-                Text(
-                    text = "Nova momčad",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = Color.White
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                Text(
-                    text = "Kreiraj momčad i organiziraj svoje sportaše.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFBECEE6)
-                )
-
-                Spacer(Modifier.height(20.dp))
-            }
-        }
-
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .offset(y = (-16).dp),
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surface
-        ) {
+        SquadCard(Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp)
@@ -111,7 +54,7 @@ fun CreateTeamScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                OutlinedTextField(
+                SquadTextField(
                     value = name,
                     onValueChange = {
                         name = it
@@ -127,11 +70,9 @@ fun CreateTeamScreen(
                     isError = showNameError,
                     supportingText = if (showNameError) {
                         { Text("Naziv momčadi je obvezan.") }
-                    } else null,
-                    shape = RoundedCornerShape(14.dp)
-                )
+                    } else null)
 
-                OutlinedTextField(
+                SquadTextField(
                     value = description,
                     onValueChange = { description = it },
                     modifier = Modifier.fillMaxWidth(),
@@ -141,9 +82,7 @@ fun CreateTeamScreen(
                     },
                     minLines = 3,
                     maxLines = 5,
-                    enabled = !isSaving,
-                    shape = RoundedCornerShape(14.dp)
-                )
+                    enabled = !isSaving)
 
                 Text(
                     text = "* Obvezno polje",
@@ -167,7 +106,7 @@ fun CreateTeamScreen(
                     )
                 }
 
-                Button(
+                SquadButton(
                     onClick = {
                         if (name.isBlank()) {
                             showNameError = true
@@ -181,13 +120,10 @@ fun CreateTeamScreen(
                         }
                     },
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 52.dp),
-                    enabled = !isSaving && saveSuccess == null,
-                    shape = RoundedCornerShape(14.dp)
-                ) {
+                        .fillMaxWidth(),
+                    enabled = !isSaving && saveSuccess == null) {
                     if (isSaving) {
-                        CircularProgressIndicator(
+                        CircularProgressIndicator(color = LocalContentColor.current,
                             modifier = Modifier.size(20.dp),
                             strokeWidth = 2.dp
                         )
@@ -196,12 +132,10 @@ fun CreateTeamScreen(
                     }
                 }
 
-                OutlinedButton(
+                SquadOutlinedButton(
                     onClick = onBack,
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = !isSaving,
-                    shape = RoundedCornerShape(14.dp)
-                ) {
+                    enabled = !isSaving) {
                     Text("Natrag")
                 }
             }

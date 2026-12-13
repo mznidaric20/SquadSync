@@ -1,8 +1,6 @@
 package hr.foi.squadsync.ui.teams
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -12,6 +10,10 @@ import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.teams.Team
 import hr.foi.squadsync.domain.teams.TeamRepository
+import hr.foi.squadsync.ui.components.SquadButton
+import hr.foi.squadsync.ui.components.SquadCard
+import hr.foi.squadsync.ui.components.SquadFormScreen
+import hr.foi.squadsync.ui.components.SquadOutlinedButton
 import kotlinx.coroutines.CancellationException
 
 @Composable
@@ -45,29 +47,12 @@ fun MyCreatedTeamsScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .safeDrawingPadding()
-            .padding(24.dp)
-            .testTag(if (selectForSchedule) "schedule_team_selection" else "my_teams"),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    SquadFormScreen(
+        title = if (selectForSchedule) stringResource(R.string.training_select_team) else stringResource(R.string.my_teams_title),
+        description = if (selectForSchedule) stringResource(R.string.training_select_team_info) else stringResource(R.string.my_teams_description),
+        onBack = onBack,
+        modifier = Modifier.testTag(if (selectForSchedule) "schedule_team_selection" else "my_teams")
     ) {
-        Text(
-            text = if (selectForSchedule) stringResource(R.string.training_select_team) else "Moje momčadi",
-            style = MaterialTheme.typography.headlineLarge
-        )
-
-        Text(
-            text = if (selectForSchedule) {
-                stringResource(R.string.training_select_team_info)
-            } else {
-                "Popis momčadi koje si kreirao."
-            },
-            style = MaterialTheme.typography.bodyMedium
-        )
-
         when {
             isLoading -> {
                 CircularProgressIndicator()
@@ -86,7 +71,7 @@ fun MyCreatedTeamsScreen(
 
             else -> {
                 teams.forEach { team ->
-                    Card(
+                    SquadCard(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -111,7 +96,7 @@ fun MyCreatedTeamsScreen(
                             }
 
                             if (!selectForSchedule) {
-                                OutlinedButton(
+                                SquadOutlinedButton(
                                     onClick = { onShowMembers(team.id) },
                                     modifier = Modifier.fillMaxWidth()
                                         .testTag("show_members_${team.id}")
@@ -119,7 +104,7 @@ fun MyCreatedTeamsScreen(
                                     Text(stringResource(R.string.teams_show_members))
                                 }
 
-                                OutlinedButton(
+                                SquadOutlinedButton(
                                     onClick = { onCreateTraining(team) },
                                     modifier = Modifier.fillMaxWidth()
                                         .testTag("create_training_${team.id}")
@@ -128,7 +113,7 @@ fun MyCreatedTeamsScreen(
                                 }
                             }
 
-                            OutlinedButton(
+                            SquadOutlinedButton(
                                 onClick = { onShowSchedule(team) },
                                 modifier = Modifier.fillMaxWidth()
                                     .testTag("show_schedule_${team.id}")
@@ -141,7 +126,7 @@ fun MyCreatedTeamsScreen(
             }
         }
 
-        Button(
+        SquadButton(
             onClick = { refreshKey++ },
             enabled = !isLoading,
             modifier = Modifier.fillMaxWidth()
@@ -149,7 +134,7 @@ fun MyCreatedTeamsScreen(
             Text("Osvježi")
         }
 
-        OutlinedButton(
+        SquadOutlinedButton(
             onClick = onBack,
             modifier = Modifier.fillMaxWidth()
         ) {

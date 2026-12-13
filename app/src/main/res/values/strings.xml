@@ -334,4 +334,8 @@
     <string name="training_schedule_all_history">Svi termini</string>
     <string name="training_history_empty">Ova momčad još nema treninga.</string>
     <string name="training_history_empty_date">Za odabrani datum nema treninga.</string>
+    <string name="create_team_title">Nova momčad</string>
+    <string name="create_team_description">Kreiraj momčad i organiziraj svoje sportaše.</string>
+    <string name="my_teams_title">Moje momčadi</string>
+    <string name="my_teams_description">Popis momčadi koje si kreirao.</string>
 </resources>
