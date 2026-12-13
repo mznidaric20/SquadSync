@@ -53,7 +53,6 @@
     <string name="restore_failed_title">Ne možemo učitati prijavu.</string>
     <string name="retry">Pokušaj ponovno</string>
     <string name="sign_out">Odjavi se</string>
-    <string name="session_active">SPREMAN ZA NOVI KORAK</string>
     <string name="hello_user">Bok, %1$s.</string>
     <string name="profile_description">Sve počinje dobrim timom. Tvoj račun je spreman.</string>
     <string name="refresh_profile">Osvježi profil</string>
@@ -64,7 +63,6 @@
 
     <string name="open_teams">Moje momčadi</string>
     <string name="teams_title">Članovi momčadi</string>
-    <string name="teams_eyebrow">SNAGA JE U EKIPI</string>
     <string name="teams_description">Svaki član čini razliku. Upoznaj svoj sastav.</string>
     <string name="teams_back">Natrag na moje momčadi</string>
     <string name="teams_show_members">Prikaži članove</string>
@@ -133,7 +131,6 @@
     <string name="access_training_schedule_info">Odaberi momčad, pregledaj raspored i dodaj novi termin treninga.</string>
 
     <!-- SCRUM-32: Definiranje vježbi -->
-    <string name="exercise_header">PLANIRANJE TRENINGA</string>
     <string name="exercise_title">Vježbe</string>
     <string name="exercise_description">Definiraj vježbe za svoje planove treninga.</string>
     <string name="exercise_new">Nova vježba</string>
