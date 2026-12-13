@@ -17,7 +17,7 @@ Projekt koristi ove verzije:
 
 - **Gradle:** 9.6.0
 - **Android Gradle Plugin:** 9.5.1
-- **Kotlin:** 2.2.10
+- **Kotlin:** 2.4.21
 - **Jetpack Compose BOM:** 2026.02.01
 - **Gradle Daemon JDK:** 25
 - **Android SDK za izgradnju:** 37
@@ -82,7 +82,7 @@ Provjeri piše li **Gradle 9.6.0** i je li za **Daemon JVM** zadana verzija **25
 3. Klikni **Run**.
 4. Pričekaj da se aplikacija instalira i otvori.
 
-Ako na zaslonu piše **Hello Android!**, aplikacija je pokrenuta.
+Ako se prikaže ekran **Prijava**, aplikacija je pokrenuta. Prijavi se s `sportas@squadsync.hr` / `Sportas123!` ili `trener@squadsync.hr` / `Trener123!`, ili registriraj novi lokalni račun. Provjeri profil i ponovno pokreni aplikaciju: spremljena prijava trebala bi se automatski učitati.
 
 ## 7. Provjera izgradnje
 
@@ -106,6 +106,15 @@ Ako se pojavi **BUILD SUCCESSFUL**, izgradnja je uspjela.
 
 Android Studio obično sam napravi datoteku **local.properties** s putanjom do Android SDK-a. Ako Android Studio ne pronalazi SDK, provjeri je li ispravno instaliran i postavljen.
 
+Za prijavu i registraciju preko Supabasea u **local.properties** dodaj:
+
+```properties
+SUPABASE_URL=https://<projekt>.supabase.co
+SUPABASE_KEY=<anon / publishable ključ>
+```
+
+Vrijednosti su u Supabaseu pod **Connect** ili **Project Settings → API Keys**. Koristi **anon (publishable)** ključ, nikad `service_role`. Nakon izmjene napravi **Gradle Sync**. Bez ovih vrijednosti aplikacija koristi lokalnu prijavu s testnim računima.
+
 **Datoteku **local.properties**, lozinke i API ključeve nemoj slati na GitHub.**
 
 ## 9. Najčešći problemi
@@ -118,4 +127,4 @@ Android Studio obično sam napravi datoteku **local.properties** s putanjom do A
 
 ## 10. Provjera da sve radi
 
-Postavljanje je završeno kada **Gradle Sync** uspješno završi, emulator se pokrene i aplikacija prikaže **Hello Android!**.
+Postavljanje je završeno kada **Gradle Sync** uspješno završi, emulator se pokrene i aplikacija prikaže **Prijavu** ili profil prethodno prijavljenog korisnika.

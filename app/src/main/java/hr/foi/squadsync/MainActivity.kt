@@ -1,47 +1,62 @@
 package hr.foi.squadsync
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import hr.foi.squadsync.ui.auth.SquadSyncApp
+import hr.foi.squadsync.ui.theme.SquadNavy
 import hr.foi.squadsync.ui.theme.SquadSyncTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
+
+        val container = (application as SquadSyncApplication).container
+
         setContent {
             SquadSyncTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                Box(Modifier.fillMaxSize()) {
+                    SquadSyncApp(
+                        repository = container.authRepository,
+                        teamJoinRepository = container.teamJoinRepository,
+                        consentRepository = container.consentRepository,
+                        createTeamRepository = container.createTeamRepository,
+                        teamListRepository = container.teamListRepository,
+                        teamRepository = container.teamRepository,
+                        trainingRepository = container.trainingRepository,
+                        planExerciseRepository = container.planExerciseRepository,
+                        trainingPlanRepository = container.trainingPlanRepository,
+                        trainingAssignmentRepository = container.trainingAssignmentRepository,
+                        exerciseRepository = container.exerciseRepository,
+                        assignedTrainingRepository = container.assignedTrainingRepository,
+                        trainingResultRepository = container.trainingResultRepository,
+                        attendanceRepository = container.attendanceRepository
+                    )
+
+                    Spacer(
+                        Modifier
+                            .fillMaxWidth()
+                            .windowInsetsTopHeight(WindowInsets.statusBars)
+                            .background(SquadNavy)
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    SquadSyncTheme {
-        Greeting("Android")
     }
 }
