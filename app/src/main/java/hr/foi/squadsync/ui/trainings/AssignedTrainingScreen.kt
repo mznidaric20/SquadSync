@@ -2,17 +2,11 @@ package hr.foi.squadsync.ui.trainings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,6 +16,11 @@ import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.trainings.AssignedTraining
 import hr.foi.squadsync.domain.trainings.AssignedTrainingError
+import hr.foi.squadsync.ui.components.SquadButton
+import hr.foi.squadsync.ui.components.SquadCard
+import hr.foi.squadsync.ui.components.SquadFormScreen
+import hr.foi.squadsync.ui.components.SquadListScreen
+import hr.foi.squadsync.ui.components.SquadOutlinedButton
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -45,30 +44,12 @@ fun AssignedTrainingScreen(
         return
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(24.dp)
-            .testTag("assigned_trainings"),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    SquadListScreen(
+        title = stringResource(R.string.assigned_training_title),
+        onBack = onBack,
+        description = stringResource(R.string.assigned_training_description),
+        modifier = Modifier.testTag("assigned_trainings")
     ) {
-        item {
-            Text(
-                text = stringResource(
-                    R.string.assigned_training_title
-                ),
-                style = MaterialTheme.typography.headlineLarge
-            )
-
-            Text(
-                text = stringResource(
-                    R.string.assigned_training_description
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
         when {
             state.isLoading -> item {
                 CircularProgressIndicator(
@@ -79,24 +60,26 @@ fun AssignedTrainingScreen(
             }
 
             state.error != null -> item {
-                val message = when (state.error) {
-                    AssignedTrainingError.SESSION_REQUIRED ->
-                        R.string.assigned_training_session_required
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val message = when (state.error) {
+                        AssignedTrainingError.SESSION_REQUIRED ->
+                            R.string.assigned_training_session_required
 
-                    AssignedTrainingError.ACCESS_DENIED ->
-                        R.string.assigned_training_access_denied
+                        AssignedTrainingError.ACCESS_DENIED ->
+                            R.string.assigned_training_access_denied
 
-                    AssignedTrainingError.DATA_UNAVAILABLE ->
-                        R.string.assigned_training_unavailable
-                }
+                        AssignedTrainingError.DATA_UNAVAILABLE ->
+                            R.string.assigned_training_unavailable
+                    }
 
-                Text(
-                    text = stringResource(message),
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.testTag(
-                        "assigned_training_error"
+                    Text(
+                        text = stringResource(message),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag(
+                            "assigned_training_error"
+                        )
                     )
-                )
+                }
             }
 
             state.trainings.isEmpty() -> item {
@@ -115,7 +98,7 @@ fun AssignedTrainingScreen(
                 key = { it.id }
             ) { training ->
 
-                Card(
+                SquadCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("assigned_training_${training.id}")
@@ -132,7 +115,7 @@ fun AssignedTrainingScreen(
 
                         AssignedTrainingDateTime(training)
 
-                        Button(
+                        SquadButton(
                             onClick = {
                                 onOpenTraining(training.id)
                             },
@@ -154,31 +137,33 @@ fun AssignedTrainingScreen(
         }
 
         item {
-            OutlinedButton(
-                onClick = onReload,
-                enabled = !state.isLoading,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("assigned_training_reload")
-            ) {
-                Text(
-                    stringResource(
-                        R.string.assigned_training_reload
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SquadOutlinedButton(
+                    onClick = onReload,
+                    enabled = !state.isLoading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("assigned_training_reload")
+                ) {
+                    Text(
+                        stringResource(
+                            R.string.assigned_training_reload
+                        )
                     )
-                )
-            }
+                }
 
-            OutlinedButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("assigned_training_back")
-            ) {
-                Text(
-                    stringResource(
-                        R.string.assigned_training_back
+                SquadOutlinedButton(
+                    onClick = onBack,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("assigned_training_back")
+                ) {
+                    Text(
+                        stringResource(
+                            R.string.assigned_training_back
+                        )
                     )
-                )
+                }
             }
         }
     }
@@ -190,22 +175,13 @@ private fun AssignedTrainingDetails(
     onBack: () -> Unit,
     onOpenTrainingResult: (() -> Unit)?
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(24.dp)
-            .testTag("assigned_training_details"),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    SquadFormScreen(
+        title = stringResource(R.string.assigned_training_details),
+        onBack = onBack,
+        modifier = Modifier.testTag("assigned_training_details")
     ) {
-        Text(
-            text = stringResource(
-                R.string.assigned_training_details
-            ),
-            style = MaterialTheme.typography.headlineLarge
-        )
 
-        Card(
+        SquadCard(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -222,7 +198,7 @@ private fun AssignedTrainingDetails(
         }
 
         if (onOpenTrainingResult != null) {
-            Button(
+            SquadButton(
                 onClick = onOpenTrainingResult,
                 enabled = training.planId != null,
                 modifier = Modifier
@@ -235,7 +211,7 @@ private fun AssignedTrainingDetails(
             }
         }
 
-        OutlinedButton(
+        SquadOutlinedButton(
             onClick = onBack,
             modifier = Modifier
                 .fillMaxWidth()
