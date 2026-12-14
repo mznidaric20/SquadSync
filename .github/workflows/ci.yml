@@ -75,10 +75,14 @@ jobs:
           arch: x86_64
           profile: pixel_6
           ram-size: 4096M
-          script: ./gradlew :app:connectedDebugAndroidTest
+          script: |
+            python3 .github/scripts/prepare-emulator.py
+            ./gradlew :app:connectedDebugAndroidTest
       # izvjestaji se spremaju samo ako neki prethodni korak padne
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: android-test-reports
-          path: app/build/reports/
+          path: |
+            app/build/reports/
+            app/build/outputs/androidTest-results/

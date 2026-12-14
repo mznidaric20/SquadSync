@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.auth.UserRole
+import hr.foi.squadsync.ui.components.SquadTextButton
 import hr.foi.squadsync.ui.theme.SquadSyncTheme
 
 @Composable
@@ -86,7 +87,7 @@ fun RegistrationScreen(
             Text(stringResource(R.string.required_fields_hint), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             SessionHint()
-            TextButton(onLoginClick, enabled = !state.isSubmitting, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            SquadTextButton(onLoginClick, enabled = !state.isSubmitting, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text(stringResource(R.string.has_account) + " " + stringResource(R.string.sign_in))
             }
         }

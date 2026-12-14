@@ -2,26 +2,19 @@ package hr.foi.squadsync.ui.trainings
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
+import hr.foi.squadsync.ui.components.SquadButton
+import hr.foi.squadsync.ui.components.SquadFormScreen
+import hr.foi.squadsync.ui.components.SquadOutlinedButton
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -37,23 +30,18 @@ fun CreateTrainingScreen(
 ) {
     val context = LocalContext.current
 
-    Column(
-        modifier = Modifier.fillMaxSize().testTag("create_training_form")
-            .verticalScroll(rememberScrollState())
-            .safeDrawingPadding()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    SquadFormScreen(
+        title = stringResource(R.string.training_create_title),
+        description = stringResource(R.string.training_create_description),
+        onBack = onBack,
+        backEnabled = !state.isSaving,
+        modifier = Modifier.testTag("create_training_form")
     ) {
-        Text(
-            stringResource(R.string.training_create_title),
-            style = MaterialTheme.typography.headlineLarge
-        )
         Text(teamName, style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.testTag("training_team_name"))
-        Text(stringResource(R.string.training_create_description))
 
         Text(stringResource(R.string.training_date_label))
-        OutlinedButton(
+        SquadOutlinedButton(
             onClick = {
                 val date = state.date ?: LocalDate.now()
                 DatePickerDialog(
@@ -70,7 +58,7 @@ fun CreateTrainingScreen(
         }
 
         Text(stringResource(R.string.training_time_label))
-        OutlinedButton(
+        SquadOutlinedButton(
             onClick = {
                 val time = state.time ?: LocalTime.of(18, 0)
                 TimePickerDialog(
@@ -94,14 +82,14 @@ fun CreateTrainingScreen(
         if (state.isSaving) {
             CircularProgressIndicator(modifier = Modifier.testTag("training_saving"))
         }
-        Button(
+        SquadButton(
             onClick = onCreate,
             enabled = !state.isSaving && !state.isCreated,
             modifier = Modifier.fillMaxWidth().testTag("training_save")
         ) {
             Text(stringResource(R.string.training_save))
         }
-        OutlinedButton(
+        SquadOutlinedButton(
             onClick = onBack,
             enabled = !state.isSaving,
             modifier = Modifier.fillMaxWidth().testTag("training_cancel")

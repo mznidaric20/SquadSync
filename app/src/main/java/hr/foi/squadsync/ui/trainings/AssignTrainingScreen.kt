@@ -3,20 +3,14 @@ package hr.foi.squadsync.ui.trainings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +22,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.trainings.TrainingAssignmentError
+import hr.foi.squadsync.ui.components.SquadButton
+import hr.foi.squadsync.ui.components.SquadCard
+import hr.foi.squadsync.ui.components.SquadListScreen
+import hr.foi.squadsync.ui.components.SquadOutlinedButton
 
 @Composable
 fun AssignTrainingScreen(
@@ -48,29 +46,24 @@ fun AssignTrainingScreen(
     val planSelectionEnabled =
         selectionEnabled && state.assignedPlanId == null
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(24.dp)
-            .testTag("assign_training_screen"),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    SquadListScreen(
+        title = stringResource(R.string.assignment_title),
+        onBack = onBack,
+        backEnabled = !state.isSaving,
+        modifier = Modifier.testTag("assign_training_screen")
     ) {
         item {
-            Text(
-                text = stringResource(R.string.assignment_title),
-                style = MaterialTheme.typography.headlineLarge
-            )
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = teamName,
+                    style = MaterialTheme.typography.titleLarge
+                )
 
-            Text(
-                text = teamName,
-                style = MaterialTheme.typography.titleLarge
-            )
-
-            Text(
-                text = trainingDate,
-                style = MaterialTheme.typography.bodyMedium
-            )
+                Text(
+                    text = trainingDate,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
 
         if (state.isLoading) {
@@ -108,7 +101,7 @@ fun AssignTrainingScreen(
                 items = state.plans,
                 key = { "plan_${it.id}" }
             ) { plan ->
-                Card(
+                SquadCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -137,22 +130,24 @@ fun AssignTrainingScreen(
             }
 
             item {
-                Text(
-                    text = stringResource(
-                        if (state.assignedPlanId != null) {
-                            R.string.assignment_plan_locked
-                        } else {
-                            R.string.assignment_plan_notice
-                        }
-                    ),
-                    style = MaterialTheme.typography.bodySmall
-                )
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = stringResource(
+                            if (state.assignedPlanId != null) {
+                                R.string.assignment_plan_locked
+                            } else {
+                                R.string.assignment_plan_notice
+                            }
+                        ),
+                        style = MaterialTheme.typography.bodySmall
+                    )
 
-                Text(
-                    text = stringResource(R.string.assignment_athletes_label),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 12.dp)
-                )
+                    Text(
+                        text = stringResource(R.string.assignment_athletes_label),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                }
             }
 
             if (state.athletes.isEmpty()) {
@@ -164,35 +159,37 @@ fun AssignTrainingScreen(
                 }
             } else {
                 item {
-                    val hasAvailableAthletes = state.athletes.any {
-                        it.id !in state.assignedAthleteIds
-                    }
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        val hasAvailableAthletes = state.athletes.any {
+                            it.id !in state.assignedAthleteIds
+                        }
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .toggleable(
-                                value = state.allAthletesSelected,
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .toggleable(
+                                    value = state.allAthletesSelected,
+                                    enabled = selectionEnabled &&
+                                            hasAvailableAthletes,
+                                    role = Role.Checkbox,
+                                    onValueChange = { onToggleAllAthletes() }
+                                )
+                                .padding(8.dp)
+                                .testTag("assignment_select_all"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Checkbox(
+                                checked = state.allAthletesSelected,
+                                onCheckedChange = null,
                                 enabled = selectionEnabled &&
-                                        hasAvailableAthletes,
-                                role = Role.Checkbox,
-                                onValueChange = { onToggleAllAthletes() }
+                                        hasAvailableAthletes
                             )
-                            .padding(8.dp)
-                            .testTag("assignment_select_all"),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Checkbox(
-                            checked = state.allAthletesSelected,
-                            onCheckedChange = null,
-                            enabled = selectionEnabled &&
-                                    hasAvailableAthletes
-                        )
 
-                        Text(
-                            stringResource(R.string.assignment_select_all)
-                        )
+                            Text(
+                                stringResource(R.string.assignment_select_all)
+                            )
+                        }
                     }
                 }
 
@@ -206,7 +203,7 @@ fun AssignTrainingScreen(
                     val checked = alreadyAssigned ||
                             athlete.id in state.selectedAthleteIds
 
-                    Card(
+                    SquadCard(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -263,21 +260,23 @@ fun AssignTrainingScreen(
 
         state.error?.let { error ->
             item {
-                Text(
-                    text = assignmentErrorMessage(error),
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.testTag("assignment_error")
-                )
-                if (!state.hasLoadedData &&
-                    !state.isLoading && !state.isSaving
-                ) {
-                    OutlinedButton(
-                        onClick = onRetry,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("assignment_retry")
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = assignmentErrorMessage(error),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("assignment_error")
+                    )
+                    if (!state.hasLoadedData &&
+                        !state.isLoading && !state.isSaving
                     ) {
-                        Text(stringResource(R.string.assignment_retry))
+                        SquadOutlinedButton(
+                            onClick = onRetry,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("assignment_retry")
+                        ) {
+                            Text(stringResource(R.string.assignment_retry))
+                        }
                     }
                 }
             }
@@ -293,7 +292,7 @@ fun AssignTrainingScreen(
 
         if (!state.isSuccess) {
             item {
-                Button(
+                SquadButton(
                     onClick = onAssign,
                     enabled = state.canAssign,
                     modifier = Modifier
@@ -306,7 +305,7 @@ fun AssignTrainingScreen(
         }
 
         item {
-            OutlinedButton(
+            SquadOutlinedButton(
                 onClick = onBack,
                 enabled = !state.isSaving,
                 modifier = Modifier

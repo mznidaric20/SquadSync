@@ -12,6 +12,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
+import hr.foi.squadsync.ui.components.SquadTextButton
 import hr.foi.squadsync.ui.theme.SquadSyncTheme
 
 @Composable
@@ -49,7 +50,7 @@ fun LoginScreen(
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.no_account), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onRegistrationClick, enabled = !state.isSubmitting) {
+                SquadTextButton(onRegistrationClick, enabled = !state.isSubmitting) {
                     Text(stringResource(R.string.join_team))
                     Spacer(Modifier.width(8.dp))
                     AuthIcon(R.drawable.ic_arrow)

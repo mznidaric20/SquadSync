@@ -1,6 +1,5 @@
 package hr.foi.squadsync.ui.teams
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,9 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -26,15 +22,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import hr.foi.squadsync.R
-import hr.foi.squadsync.domain.teams.TeamMember
+import hr.foi.squadsync.data.teams.local.DemoTeamCatalog
 import hr.foi.squadsync.domain.teams.Team
 import hr.foi.squadsync.domain.teams.TeamError
+import hr.foi.squadsync.domain.teams.TeamMember
 import hr.foi.squadsync.ui.auth.AuthIcon
-import hr.foi.squadsync.ui.auth.CourtArtwork
-import hr.foi.squadsync.ui.auth.SquadBrand
-import hr.foi.squadsync.data.teams.local.DemoTeamCatalog
-import hr.foi.squadsync.ui.theme.SquadCyan
-import hr.foi.squadsync.ui.theme.SquadNavy
+import hr.foi.squadsync.ui.components.SquadButton
+import hr.foi.squadsync.ui.components.SquadCard
+import hr.foi.squadsync.ui.components.SquadScreen
 import hr.foi.squadsync.ui.theme.SquadSyncTheme
 
 @Composable
@@ -45,68 +40,77 @@ fun TeamsScreen(
     onReload: () -> Unit = {}
 ) {
     val selectedTeam = state.selectedTeam
-    Scaffold(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = { TeamsTopBar(onBack) }
-    ) { innerPadding ->
+    SquadScreen(
+        title = stringResource(R.string.teams_title),
+        description = stringResource(R.string.teams_description),
+        onBack = onBack,
+        backTag = "teams_back",
+        modifier = modifier
+    ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding)
+            modifier = Modifier.fillMaxSize()
                 .testTag("teams_list"),
             contentPadding = PaddingValues(bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            item(key = "intro") { TeamsIntro(isDemo = state.isDemo) }
+            if (state.isDemo) {
+                item(key = "demo") {
+                    Text(stringResource(R.string.teams_demo_badge),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp))
+                }
+            }
             if (state.isLoading) {
                 item(key = "loading_teams") {
                     TeamsLoadingState(stringResource(R.string.teams_loading),
-                        Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(20.dp))
+                        Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(24.dp))
                 }
             } else if (selectedTeam != null) {
                 item(key = "team") {
                     TeamSummary(selectedTeam,
-                        Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 20.dp))
+                        Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp))
                 }
                 item(key = "members_heading") {
                     RosterHeading(selectedTeam, onReload, !state.isLoadingMembers,
-                        Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 16.dp))
+                        Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 16.dp))
                 }
                 if (state.isLoadingMembers) {
                     item(key = "loading_members") {
                         TeamsLoadingState(stringResource(R.string.teams_members_loading),
-                            Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 20.dp))
+                            Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 24.dp))
                     }
                 } else if (state.error != null) {
                     item(key = "roster_error") {
                         TeamsErrorState(state.error, onReload,
-                            Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 20.dp))
+                            Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 24.dp))
                     }
                 } else if (state.members.isEmpty()) {
                     item(key = "empty_roster_${selectedTeam.id}") {
                         TeamsEmptyState(
                             title = stringResource(R.string.teams_empty_title),
                             description = stringResource(R.string.teams_empty_description),
-                            modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 20.dp)
+                            modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 24.dp)
                                 .testTag("empty_team")
                         )
                     }
                 } else {
                     items(state.members, key = { "${selectedTeam.id}_${it.id}" }) { member ->
-                        MemberCard(member, Modifier.widthIn(max = 680.dp).fillMaxWidth()
-                            .padding(horizontal = 20.dp).padding(bottom = 10.dp))
+                        MemberCard(member, Modifier.widthIn(max = 720.dp).fillMaxWidth()
+                            .padding(horizontal = 24.dp).padding(bottom = 10.dp))
                     }
                 }
             } else if (state.error != null) {
                 item(key = "teams_error") {
                     TeamsErrorState(state.error, onReload,
-                        Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(20.dp))
+                        Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(24.dp))
                 }
             } else {
                 item(key = "no_teams") {
                     TeamsEmptyState(
                         title = stringResource(R.string.teams_none_title),
                         description = stringResource(R.string.teams_none_description),
-                        modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(20.dp)
+                        modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(24.dp)
                             .testTag("no_teams")
                     )
                 }
@@ -116,61 +120,8 @@ fun TeamsScreen(
 }
 
 @Composable
-private fun TeamsTopBar(onBack: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().background(SquadNavy).statusBarsPadding()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-            .padding(start = 4.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(onClick = onBack, modifier = Modifier.testTag("teams_back")) {
-            Icon(painterResource(R.drawable.ic_arrow), contentDescription = stringResource(R.string.teams_back),
-                tint = Color.White, modifier = Modifier.size(23.dp).rotate(180f))
-        }
-        SquadBrand(compact = true)
-        Spacer(Modifier.weight(1f))
-        Surface(color = Color.White.copy(alpha = 0.08f), shape = RoundedCornerShape(50)) {
-            Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                AuthIcon(R.drawable.ic_coach, Modifier.size(17.dp), tint = SquadCyan)
-                Text(stringResource(R.string.role_coach), color = Color.White,
-                    style = MaterialTheme.typography.labelMedium)
-            }
-        }
-    }
-}
-
-@Composable
-private fun TeamsIntro(isDemo: Boolean) {
-    Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(SquadNavy, Color(0xFF0E3670))))) {
-        CourtArtwork(Modifier.matchParentSize())
-        Column(Modifier.widthIn(max = 680.dp).fillMaxWidth().align(Alignment.Center)
-            .padding(horizontal = 24.dp, vertical = 24.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.teams_eyebrow), color = SquadCyan,
-                    style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
-                if (isDemo) {
-                    Surface(color = Color.White.copy(alpha = 0.08f), shape = RoundedCornerShape(8.dp)) {
-                        Text(stringResource(R.string.teams_demo_badge), color = Color(0xFFBECEE6),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
-                    }
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.teams_title), color = Color.White,
-                style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
-            Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.teams_description), color = Color(0xFFBECEE6),
-                style = MaterialTheme.typography.bodyMedium, modifier = Modifier.widthIn(max = 330.dp))
-        }
-    }
-}
-
-@Composable
 private fun TeamSummary(team: Team, modifier: Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shadowElevation = 1.dp) {
+    SquadCard(modifier) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -212,8 +163,7 @@ private fun RosterHeading(team: Team, onReload: () -> Unit, enabled: Boolean, mo
 
 @Composable
 private fun MemberCard(member: TeamMember, modifier: Modifier) {
-    Surface(modifier.semantics(mergeDescendants = true) {}.testTag("member_${member.id}"),
-        shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    SquadCard(modifier.semantics(mergeDescendants = true) {}.testTag("member_${member.id}")) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.size(50.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
@@ -235,8 +185,7 @@ private fun MemberCard(member: TeamMember, modifier: Modifier) {
 
 @Composable
 private fun TeamsLoadingState(message: String, modifier: Modifier) {
-    Surface(modifier.testTag("teams_loading"), shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    SquadCard(modifier.testTag("teams_loading")) {
         Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 2.dp)
@@ -254,8 +203,7 @@ private fun TeamsErrorState(error: TeamError, onRetry: () -> Unit, modifier: Mod
         TeamError.NOT_FOUND -> R.string.teams_not_found
         TeamError.DATA_UNAVAILABLE -> R.string.teams_data_unavailable
     }
-    Surface(modifier.testTag("teams_error"), shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    SquadCard(modifier.testTag("teams_error")) {
         Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             AuthIcon(R.drawable.ic_shield, tint = MaterialTheme.colorScheme.error)
@@ -264,7 +212,7 @@ private fun TeamsErrorState(error: TeamError, onRetry: () -> Unit, modifier: Mod
             Text(stringResource(description), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             if (error == TeamError.DATA_UNAVAILABLE || error == TeamError.NOT_FOUND) {
-                Button(onClick = onRetry, shape = RoundedCornerShape(12.dp)) {
+                SquadButton(onClick = onRetry) {
                     Text(stringResource(R.string.retry))
                 }
             }
@@ -274,8 +222,7 @@ private fun TeamsErrorState(error: TeamError, onRetry: () -> Unit, modifier: Mod
 
 @Composable
 private fun TeamsEmptyState(title: String, description: String, modifier: Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    SquadCard(modifier) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 36.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.size(80.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),

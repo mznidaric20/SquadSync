@@ -9,6 +9,8 @@ import androidx.compose.ui.unit.sp
 val Typography = Typography(
     displaySmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Black,
         fontSize = 36.sp, lineHeight = 40.sp, letterSpacing = (-1).sp),
+    headlineLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold,
+        fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.6).sp),
     headlineMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold,
         fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.6).sp),
     titleLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold,

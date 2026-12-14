@@ -3,12 +3,11 @@ package hr.foi.squadsync.ui.auth
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,16 +19,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -40,21 +35,21 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.auth.AuthError
-import hr.foi.squadsync.ui.theme.SquadBlue
+import hr.foi.squadsync.ui.components.CourtArtwork
+import hr.foi.squadsync.ui.components.SquadBrand
+import hr.foi.squadsync.ui.components.SquadButton
+import hr.foi.squadsync.ui.components.SquadCard
+import hr.foi.squadsync.ui.components.SquadTextField
 import hr.foi.squadsync.ui.theme.SquadCyan
 import hr.foi.squadsync.ui.theme.SquadNavy
 
@@ -108,7 +103,7 @@ private fun AuthFormPanel(
     modifier: Modifier,
     content: @Composable ColumnScope.(compact: Boolean) -> Unit
 ) {
-    Surface(modifier, shape = RoundedCornerShape(if (compact) 20.dp else 28.dp), color = MaterialTheme.colorScheme.surface) {
+    SquadCard(modifier) {
         Column(Modifier.padding(horizontal = 24.dp, vertical = if (compact) 16.dp else 24.dp),
             verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 18.dp)) {
             AuthTabs(registration, onLogin, onRegistration, navigationEnabled)
@@ -158,65 +153,6 @@ private fun AuthHero(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun SquadBrand(modifier: Modifier = Modifier, compact: Boolean = false) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-        Canvas(Modifier.size(if (compact) 34.dp else 43.dp)
-            .background(SquadBlue, RoundedCornerShape(if (compact) 10.dp else 13.dp)).padding(if (compact) 8.dp else 10.dp)) {
-            val w = size.width
-            val h = size.height
-            listOf(0.1f to 0.38f, 0.38f to 0.66f, 0.66f to 0.94f).forEachIndexed { index, (start, end) ->
-                drawLine(if (index == 2) SquadCyan else Color.White,
-                    Offset(w * start, h * 0.82f), Offset(w * end, h * 0.18f),
-                    strokeWidth = w * 0.15f, cap = StrokeCap.Round)
-            }
-        }
-        Column {
-            Text(stringResource(R.string.app_name), color = Color.White,
-                style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.ExtraBold)
-            if (!compact) {
-                Text(stringResource(R.string.brand_tagline), color = Color(0xFF9BB3D6), fontSize = 8.sp,
-                    letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-    }
-}
-
-@Composable
-internal fun CourtArtwork(modifier: Modifier = Modifier) {
-    Canvas(modifier.clip(RoundedCornerShape(0.dp))) {
-        val center = Offset(size.width * 0.91f, size.height * 0.6f)
-        drawCircle(SquadBlue.copy(alpha = 0.14f), size.width * 0.58f, center)
-        drawCircle(SquadBlue.copy(alpha = 0.13f), size.width * 0.4f, center)
-        rotate(-19f, center) {
-            val left = size.width * 0.66f
-            val top = size.height * 0.14f
-            val width = size.width * 0.55f
-            val height = size.height * 0.78f
-            val ink = SquadCyan.copy(alpha = 0.16f)
-            drawRoundRect(ink, Offset(left, top), Size(width, height), CornerRadius(12.dp.toPx()),
-                style = Stroke(1.dp.toPx()))
-            drawLine(ink, Offset(left, top + height / 2), Offset(left + width, top + height / 2), 1.dp.toPx())
-            drawCircle(ink, width * 0.19f, Offset(left + width / 2, top + height / 2),
-                style = Stroke(1.dp.toPx()))
-            drawRect(ink, Offset(left + width * 0.23f, top), Size(width * 0.54f, height * 0.18f),
-                style = Stroke(1.dp.toPx()))
-            drawRect(ink, Offset(left + width * 0.23f, top + height * 0.82f), Size(width * 0.54f, height * 0.18f),
-                style = Stroke(1.dp.toPx()))
-            val points = listOf(Offset(left + width * 0.18f, top + height * 0.76f),
-                Offset(left + width * 0.66f, top + height * 0.56f),
-                Offset(left + width * 0.43f, top + height * 0.28f))
-            drawPath(Path().apply { moveTo(points[0].x, points[0].y); lineTo(points[1].x, points[1].y)
-                lineTo(points[2].x, points[2].y) }, SquadCyan.copy(alpha = 0.25f), style = Stroke(2.dp.toPx()))
-            points.forEach {
-                drawCircle(SquadCyan.copy(alpha = 0.12f), 10.dp.toPx(), it)
-                drawCircle(SquadCyan.copy(alpha = 0.55f), 3.dp.toPx(), it)
             }
         }
     }
@@ -278,12 +214,10 @@ internal fun AuthField(
     Column(modifier.bringIntoViewRequester(bringIntoView).onSizeChanged { fieldSize = it }
         .semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-        OutlinedTextField(value = value, onValueChange = onValueChange,
+        SquadTextField(value = value, onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth().onFocusChanged { isFocused = it.isFocused }
                 .semantics { contentDescription = label },
             singleLine = true, enabled = enabled, isError = error != null,
-            textStyle = MaterialTheme.typography.bodyLarge,
-            shape = RoundedCornerShape(14.dp),
             placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyMedium) },
             leadingIcon = { AuthIcon(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             trailingIcon = if (password) {{
@@ -301,12 +235,7 @@ internal fun AuthField(
                 keyboardType = if (password) KeyboardType.Password else keyboardType, imeAction = imeAction),
             keyboardActions = KeyboardActions(
                 onNext = { focus.moveFocus(FocusDirection.Next) },
-                onDone = { keyboard?.hide(); focus.clearFocus(); onDone() }),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant))
+                onDone = { keyboard?.hide(); focus.clearFocus(); onDone() }))
         error?.let { FieldError(it) }
     }
 }
@@ -338,13 +267,12 @@ internal fun AuthErrorMessage(error: AuthError) {
 
 @Composable
 internal fun AuthSubmitButton(text: String, loadingText: String, loading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(onClick, modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !loading,
-        shape = RoundedCornerShape(14.dp), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
+    SquadButton(onClick, modifier.fillMaxWidth(), enabled = !loading) {
         if (loading) {
             CircularProgressIndicator(Modifier.size(19.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
             Spacer(Modifier.width(10.dp))
         }
-        Text(if (loading) loadingText else text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(if (loading) loadingText else text, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
         if (!loading) AuthIcon(R.drawable.ic_arrow)
     }
 }

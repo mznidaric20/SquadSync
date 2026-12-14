@@ -2,18 +2,11 @@ package hr.foi.squadsync.ui.trainings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -24,6 +17,11 @@ import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.trainings.TrainingResultError
 import hr.foi.squadsync.domain.trainings.TrainingResultValidationError
+import hr.foi.squadsync.ui.components.SquadButton
+import hr.foi.squadsync.ui.components.SquadCard
+import hr.foi.squadsync.ui.components.SquadListScreen
+import hr.foi.squadsync.ui.components.SquadOutlinedButton
+import hr.foi.squadsync.ui.components.SquadTextField
 
 @Composable
 fun TrainingResultScreen(
@@ -33,35 +31,24 @@ fun TrainingResultScreen(
     onSave: () -> Unit,
     onRetryLoad: () -> Unit
 ) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(24.dp)
-            .testTag("training_result_screen"),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    SquadListScreen(
+        title = stringResource(R.string.training_result_title),
+        onBack = onBack,
+        backEnabled = !state.isSaving,
+        description = stringResource(R.string.training_result_description),
+        modifier = Modifier.testTag("training_result_screen")
     ) {
-        item {
-            Text(
-                text = stringResource(R.string.training_result_title),
-                style = MaterialTheme.typography.headlineLarge
-            )
-
-            Text(
-                text = stringResource(R.string.training_result_description),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
         val loadError = state.loadError
         when {
             state.isLoading -> item {
                 Text(stringResource(R.string.training_result_loading))
             }
             loadError != null -> item {
-                TrainingResultErrorText(loadError, R.string.training_result_load_failed)
-                OutlinedButton(onClick = onRetryLoad) {
-                    Text(stringResource(R.string.retry))
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TrainingResultErrorText(loadError, R.string.training_result_load_failed)
+                    SquadOutlinedButton(onClick = onRetryLoad) {
+                        Text(stringResource(R.string.retry))
+                    }
                 }
             }
             state.exercises.isEmpty() -> item {
@@ -81,35 +68,37 @@ fun TrainingResultScreen(
         }
 
         item {
-            val saveError = state.saveError
-            when {
-                saveError != null ->
-                    TrainingResultErrorText(saveError, R.string.training_result_save_failed)
-                state.savedSuccessfully ->
-                    Text(stringResource(R.string.training_result_saved))
-            }
-            Button(
-                onClick = onSave,
-                enabled = state.canSave,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("training_result_save")
-            ) {
-                Text(
-                    stringResource(
-                        if (state.isSaving) R.string.training_result_saving else R.string.training_result_save
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val saveError = state.saveError
+                when {
+                    saveError != null ->
+                        TrainingResultErrorText(saveError, R.string.training_result_save_failed)
+                    state.savedSuccessfully ->
+                        Text(stringResource(R.string.training_result_saved))
+                }
+                SquadButton(
+                    onClick = onSave,
+                    enabled = state.canSave,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("training_result_save")
+                ) {
+                    Text(
+                        stringResource(
+                            if (state.isSaving) R.string.training_result_saving else R.string.training_result_save
+                        )
                     )
-                )
-            }
+                }
 
-            OutlinedButton(
-                onClick = onBack,
-                enabled = !state.isSaving,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("training_result_back")
-            ) {
-                Text(stringResource(R.string.training_result_back))
+                SquadOutlinedButton(
+                    onClick = onBack,
+                    enabled = !state.isSaving,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("training_result_back")
+                ) {
+                    Text(stringResource(R.string.training_result_back))
+                }
             }
         }
     }
@@ -133,7 +122,7 @@ private fun ExerciseResultCard(
 ) {
     val error = draft.validationError()
 
-    Card(
+    SquadCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("exercise_result_${draft.planItemId}")
@@ -147,7 +136,7 @@ private fun ExerciseResultCard(
                 style = MaterialTheme.typography.titleLarge
             )
 
-            OutlinedTextField(
+            SquadTextField(
                 value = draft.sets,
                 enabled = enabled,
                 onValueChange = { onChanged(draft.copy(sets = it)) },
@@ -164,7 +153,7 @@ private fun ExerciseResultCard(
                     .testTag("result_sets_${draft.planItemId}")
             )
 
-            OutlinedTextField(
+            SquadTextField(
                 value = draft.repetitions,
                 enabled = enabled,
                 onValueChange = {
@@ -183,7 +172,7 @@ private fun ExerciseResultCard(
                     .testTag("result_repetitions_${draft.planItemId}")
             )
 
-            OutlinedTextField(
+            SquadTextField(
                 value = draft.weightKg,
                 enabled = enabled,
                 onValueChange = { onChanged(draft.copy(weightKg = it)) },
@@ -200,7 +189,7 @@ private fun ExerciseResultCard(
                     .testTag("result_weight_${draft.planItemId}")
             )
 
-            OutlinedTextField(
+            SquadTextField(
                 value = draft.rpe,
                 enabled = enabled,
                 onValueChange = { onChanged(draft.copy(rpe = it)) },

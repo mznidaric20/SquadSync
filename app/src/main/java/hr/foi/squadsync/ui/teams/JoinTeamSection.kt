@@ -6,10 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,9 +18,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.teams.TeamJoinError
+import hr.foi.squadsync.ui.components.SquadButton
+import hr.foi.squadsync.ui.components.SquadTextField
 import hr.foi.squadsync.ui.theme.SquadSyncTheme
 
-// Minimalni izgled. Uskladivanje sa skicom ide u zaseban tiket za redizajn.
 @Composable
 fun JoinTeamSection(
     state: JoinTeamUiState,
@@ -31,7 +31,7 @@ fun JoinTeamSection(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.team_join_title), style = MaterialTheme.typography.titleMedium)
 
-        OutlinedTextField(
+        SquadTextField(
             value = state.accessCode,
             onValueChange = onAccessCodeChange,
             label = { Text(stringResource(R.string.team_join_code_label)) },
@@ -52,9 +52,9 @@ fun JoinTeamSection(
             Text(stringResource(R.string.team_join_success, state.joinedTeamName), color = MaterialTheme.colorScheme.primary)
         }
 
-        Button(onClick = onJoinClick, enabled = !state.isSubmitting, modifier = Modifier.fillMaxWidth()) {
+        SquadButton(onClick = onJoinClick, enabled = !state.isSubmitting, modifier = Modifier.fillMaxWidth()) {
             if (state.isSubmitting) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), color = LocalContentColor.current, strokeWidth = 2.dp)
             } else {
                 Text(stringResource(R.string.team_join_button))
             }

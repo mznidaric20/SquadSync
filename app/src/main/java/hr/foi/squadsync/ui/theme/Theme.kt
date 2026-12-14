@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import hr.foi.squadsync.ui.components.SquadShapes
 
 private val LightColorScheme = lightColorScheme(
     primary = SquadBlue,
@@ -13,6 +14,10 @@ private val LightColorScheme = lightColorScheme(
     primaryContainer = SquadIce,
     onPrimaryContainer = Color(0xFF1649A8),
     secondary = Color(0xFF47627E),
+    onSecondary = Color.White,
+    secondaryContainer = SquadIce,
+    onSecondaryContainer = SquadNavy,
+    surfaceTint = SquadBlue,
     background = Color(0xFFF2F5FB),
     onBackground = SquadNavy,
     surface = Color.White,
@@ -32,6 +37,10 @@ private val DarkColorScheme = darkColorScheme(
     primaryContainer = Color(0xFF19375D),
     onPrimaryContainer = Color(0xFFCFE3FF),
     secondary = SquadCyan,
+    onSecondary = Color(0xFF062657),
+    secondaryContainer = Color(0xFF19375D),
+    onSecondaryContainer = Color(0xFFCFE3FF),
+    surfaceTint = Color(0xFF99BFFF),
     background = Color(0xFF091426),
     onBackground = Color(0xFFE8F0FF),
     surface = Color(0xFF111F36),
@@ -53,6 +62,7 @@ fun SquadSyncTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
         typography = Typography,
+        shapes = SquadShapes,
         content = content
     )
 }
