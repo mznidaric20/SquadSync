@@ -1,4 +1,5 @@
 <resources>
     <string name="schedule_list_name">Popis</string>
     <string name="schedule_list_training">Trening</string>
+    <string name="schedule_list_empty">Nema planiranih treninga.</string>
 </resources>

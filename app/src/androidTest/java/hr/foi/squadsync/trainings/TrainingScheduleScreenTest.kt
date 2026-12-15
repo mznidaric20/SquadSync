@@ -80,7 +80,7 @@ class TrainingScheduleScreenTest {
         clickSchedule("schedule_date")
         selectDate(date.plusDays(5))
         compose.onNodeWithTag("schedule_empty")
-            .assertTextEquals("Za odabrani datum nema planiranih treninga.")
+            .assertTextEquals("Nema planiranih treninga.")
         clickSchedule("schedule_all_dates")
         compose.onNodeWithTag("training_schedule").performScrollToNode(hasTestTag("scheduled_later"))
         compose.onNodeWithTag("scheduled_later").assertIsDisplayed()
@@ -91,7 +91,7 @@ class TrainingScheduleScreenTest {
         openSchedule(scenario.first.id)
         waitFor("schedule_empty")
         compose.onNodeWithTag("schedule_empty")
-            .assertTextEquals("Ova momčad još nema planiranih treninga.")
+            .assertTextEquals("Nema planiranih treninga.")
     }
 
     @Test fun unavailableStorageShowsErrorInsteadOfAnEmptySchedule() {

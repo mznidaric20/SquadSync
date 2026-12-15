@@ -94,15 +94,9 @@ fun TrainingScheduleScreen(
                 Text(stringResource(messageRes), color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.testTag("schedule_error"))
             }
-            state.visibleTrainings.isEmpty() -> item {
-                Text(stringResource(if (state.selectedDate == null) {
-                    R.string.training_schedule_empty
-                } else {
-                    R.string.training_schedule_empty_date
-                }), modifier = Modifier.testTag("schedule_empty"))
-            }
             else -> item {
-                // Ekran zna samo za sucelje; koji je prikaz odabran odlucuje AppContainer
+                // Ekran zna samo za sucelje; koji je prikaz odabran odlucuje AppContainer.
+                // Prazan popis se takoder salje prikazu jer on sam odlucuje kako ga prikazati.
                 scheduleView.Content(
                     trainings = state.visibleTrainings.map { ScheduleTrainingMapper.fromTraining(it) },
                     onTrainingSelected = { selected ->

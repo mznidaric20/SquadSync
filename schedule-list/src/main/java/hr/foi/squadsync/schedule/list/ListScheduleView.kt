@@ -27,6 +27,14 @@ class ListScheduleView : ScheduleView {
         trainings: List<ScheduleTraining>,
         onTrainingSelected: (ScheduleTraining) -> Unit
     ) {
+        if (trainings.isEmpty()) {
+            Text(
+                stringResource(R.string.schedule_list_empty),
+                modifier = Modifier.testTag("schedule_empty")
+            )
+            return
+        }
+
         val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy.")
         val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
         val zone = ZoneId.systemDefault()
