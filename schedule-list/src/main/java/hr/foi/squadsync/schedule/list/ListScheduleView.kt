@@ -30,7 +30,7 @@ class ListScheduleView : ScheduleView {
         val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy.")
         val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
         val zone = ZoneId.systemDefault()
-        val trainingsByDate = trainings.groupBy { it.startsAt.atZone(zone).toLocalDate() }
+        val trainingsByDate = TrainingGrouping.groupByDate(trainings, zone)
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             trainingsByDate.forEach { (date, dayTrainings) ->
