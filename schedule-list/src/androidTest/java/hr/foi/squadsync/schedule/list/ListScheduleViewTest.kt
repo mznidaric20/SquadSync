@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hr.foi.squadsync.schedule.core.ScheduleTraining
@@ -45,6 +46,16 @@ class ListScheduleViewTest {
         compose.onNodeWithTag("scheduled_second").performClick()
 
         assertEquals(second, selected)
+    }
+
+    @Test
+    fun givenTraining_whenShown_thenDateHeadingHasCroatianWeekday() {
+        compose.setContent {
+            ListScheduleView().Content(trainings = listOf(first), onTrainingSelected = {})
+        }
+
+
+        compose.onNodeWithText("srijeda, 16.12.2026.").assertIsDisplayed()
     }
 
     @Test
