@@ -30,10 +30,10 @@ jobs:
       # gradlew u gitu nema oznaku izvrsne datoteke, pa je postavljamo ovdje
       - run: chmod +x gradlew
       - run: ./gradlew :core:build :app:testDebugUnitTest :wear:testDebugUnitTest
-      - run: ./gradlew :wear:assembleDebug
+      - run: ./gradlew :wear:assembleDebug :schedule-calendar:assembleDebug
       # Android testovi se ovdje samo prevode, a pokrecu se u jobu android-tests
       - run: ./gradlew :app:compileDebugAndroidTestKotlin
-      - run: ./gradlew :app:lintDebug :wear:lintDebug
+      - run: ./gradlew :app:lintDebug :wear:lintDebug :schedule-calendar:lintDebug
       # izvjestaji se spremaju samo ako neki prethodni korak padne
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -43,6 +43,7 @@ jobs:
             app/build/reports/
             core/build/reports/
             wear/build/reports/
+            schedule-calendar/build/reports/
 
   android-tests:
     name: Android tests
