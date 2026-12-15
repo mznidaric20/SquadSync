@@ -16,6 +16,7 @@ import hr.foi.squadsync.schedule.core.ScheduleTraining
 import hr.foi.squadsync.schedule.core.ScheduleView
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 // Prikaz rasporeda kao popis termina grupiranih po datumu
 class ListScheduleView : ScheduleView {
@@ -35,7 +36,8 @@ class ListScheduleView : ScheduleView {
             return
         }
 
-        val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy.")
+        // Hrvatski nazivi dana jer je cijela aplikacija na hrvatskom, bez obzira na jezik mobitela
+        val dateFormat = DateTimeFormatter.ofPattern("EEEE, dd.MM.yyyy.", Locale.forLanguageTag("hr"))
         val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
         val zone = ZoneId.systemDefault()
         val trainingsByDate = TrainingGrouping.groupByDate(trainings, zone)
