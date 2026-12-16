@@ -261,6 +261,9 @@
     <string name="training_plans_open">Otvori plan</string>
 
     <!-- SCRUM-71: Pregled dodijeljenih treninga -->
+    <string name="training_history_title">Povijest treninga</string>
+    <string name="training_history_description">Odrađeni treninzi sa spremljenim rezultatima vježbi.</string>
+    <string name="athlete_training_history_empty">Još nemaš odrađenih treninga sa spremljenim rezultatima.</string>
     <string name="assigned_training_title">Moji treninzi</string>
     <string name="assigned_training_description">Pregled dodijeljenih treninga i aktivnosti.</string>
     <string name="assigned_training_empty">Trenutno nemaš dodijeljenih treninga.</string>

@@ -14,7 +14,8 @@ enum class AccessAction {
     VIEW_OWN_MEMBERSHIPS,
     GIVE_CONSENT,
     MANAGE_EXERCISES,
-    VIEW_ASSIGNED_TRAININGS
+    VIEW_ASSIGNED_TRAININGS,
+    VIEW_TRAINING_HISTORY
 }
 
 object RoleAccessPolicy {
@@ -33,7 +34,8 @@ object RoleAccessPolicy {
         AccessAction.JOIN_TEAM,
         AccessAction.VIEW_OWN_MEMBERSHIPS,
         AccessAction.GIVE_CONSENT,
-        AccessAction.VIEW_ASSIGNED_TRAININGS
+        AccessAction.VIEW_ASSIGNED_TRAININGS,
+        AccessAction.VIEW_TRAINING_HISTORY
     )
 
     fun canAccess(role: UserRole, action: AccessAction): Boolean {
