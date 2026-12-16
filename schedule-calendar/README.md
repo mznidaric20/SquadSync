@@ -21,16 +21,21 @@ korisničko sučelje. Modul ima vlastiti namespace, manifest i tekstove.
 Na taj način prikazi ovise o zajedničkom ugovoru, u skladu s DIP-om.
 Za izmjenu kalendara nije potrebno mijenjati modul popisa.
 
-## Nastavak rada
+## Kalendarski prikaz
 
-Prvi dio SCRUM-202 zamjenjuje početnu poruku ugrađenim Compose kalendarom.
+SCRUM-202 zamjenjuje početnu poruku ugrađenim Compose kalendarom.
 Na početku je odabran današnji datum. Korisnik može mijenjati mjesece i
 odabrati drugi dan, a ispod kalendara vidi odabrani datum s hrvatskim nazivom dana.
 Odabir pamti `rememberDatePickerState`, uključujući ponovno stvaranje ekrana.
 
-Sljedeći dio dodaje treninge toga dana, prazan dan i pozivanje
-`onTrainingSelected` s odabranim treningom. Za to treba koristiti primljene
-podatke i tipove iz ugovora, bez ovisnosti o `app` ili `schedule-list` modulu.
+Ispod odabranog datuma prikazuju se samo treninzi toga dana, poredani po vremenu
+početka. Datum i vrijeme treninga računaju se u lokalnoj vremenskoj zoni uređaja,
+kao i u prikazu popisa. Ako nema treninga, prikazuje se poruka za prazan dan,
+a kalendar i dalje ostaje dostupan za odabir drugog datuma.
+
+Pritisak na karticu poziva `onTrainingSelected` s izvornim `ScheduleTraining`
+objektom. Aplikacija zatim odlučuje koji ekran otvoriti. Modul koristi samo
+primljene podatke i tipove iz ugovora, bez ovisnosti o `app` ili `schedule-list`.
 
 Prepoznavanje modula i odabir prikaza u aplikaciji pripadaju podzadacima
 SCRUM-203 i SCRUM-204. Trenutačno aplikacija i dalje koristi postojeći popis;

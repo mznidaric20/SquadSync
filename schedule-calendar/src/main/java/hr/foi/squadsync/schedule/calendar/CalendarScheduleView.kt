@@ -3,6 +3,8 @@ package hr.foi.squadsync.schedule.calendar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +19,7 @@ import hr.foi.squadsync.schedule.core.ScheduleTraining
 import hr.foi.squadsync.schedule.core.ScheduleView
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -38,6 +41,12 @@ class CalendarScheduleView : ScheduleView {
             Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
         }
         val dateFormat = DateTimeFormatter.ofPattern("EEEE, dd.MM.yyyy.", Locale.forLanguageTag("hr"))
+        val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
+        val zone = ZoneId.systemDefault()
+        // Datum treninga gledamo u lokalnoj zoni, kao i u prikazu popisa.
+        val dayTrainings = trainings
+            .filter { it.startsAt.atZone(zone).toLocalDate() == selectedDate }
+            .sortedBy { it.startsAt }
 
         Column(
             modifier = Modifier.fillMaxWidth().testTag("schedule_calendar"),
@@ -60,6 +69,27 @@ class CalendarScheduleView : ScheduleView {
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.testTag("schedule_calendar_selected_date")
                 )
+                if (dayTrainings.isEmpty()) {
+                    Text(
+                        stringResource(R.string.schedule_calendar_empty_day),
+                        modifier = Modifier.testTag("schedule_calendar_empty_day")
+                    )
+                } else {
+                    dayTrainings.forEach { training ->
+                        Card(
+                            onClick = { onTrainingSelected(training) },
+                            modifier = Modifier.fillMaxWidth().testTag("scheduled_${training.id}")
+                        ) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text(stringResource(R.string.schedule_calendar_training))
+                                Text(
+                                    training.startsAt.atZone(zone).format(timeFormat),
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
