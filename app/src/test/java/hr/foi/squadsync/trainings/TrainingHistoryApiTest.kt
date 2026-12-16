@@ -6,6 +6,7 @@ import hr.foi.squadsync.domain.auth.SessionState
 import hr.foi.squadsync.domain.auth.UserRole
 import hr.foi.squadsync.domain.trainings.AssignedTrainingError
 import hr.foi.squadsync.domain.trainings.AssignedTrainingException
+import hr.foi.squadsync.domain.trainings.ExerciseResultValues
 import hr.foi.squadsync.teams.TestAuthRepository
 import hr.foi.squadsync.teams.coachSession
 import io.github.jan.supabase.SupabaseClient
@@ -143,6 +144,90 @@ class TrainingHistoryApiTest {
         response = "[]"
         signOutDuringResponse = true
         assertEquals(AssignedTrainingError.SESSION_REQUIRED, failure { repository.getTrainingHistory() })
+    }
+
+    private fun detailsResponse(athleteId: String = session.user.id) = """[{
+        "id":"a","pocetak":"2026-12-10T12:00:00Z",
+        "planovi_treninga":{"naziv":"Plan","stavke_plana":[
+            {"id":"third","redni_broj":3,"vjezbe":{"naziv":"Squat"}},
+            {"id":"first","redni_broj":1,"vjezbe":{"naziv":"Squat"}},
+            {"id":"second","redni_broj":2,"vjezbe":{"naziv":"Press"}}
+        ]},
+        "rezultati_vjezbi":[
+            {"sportas_id":"$athleteId","stavka_plana_id":"third","rpe":8},
+            {"sportas_id":"${session.user.id}","stavka_plana_id":"first",
+             "serije":3,"ponavljanja":10,"opterecenje_kg":12.5,"rpe":6}
+        ]
+    }]"""
+
+    @Test
+    fun detailsMatchRepeatedExercisesByPlanItemAndPreservePartialAndMissingValues() = runBlocking {
+        response = detailsResponse()
+        val items = repository.getHistoryExercises("a")
+        assertEquals(listOf("first", "second", "third"), items.map { it.planItemId })
+        assertEquals(listOf("Squat", "Press", "Squat"), items.map { it.name })
+        assertEquals(ExerciseResultValues(3, 10, 12.5, 6), items[0].result)
+        assertEquals(null, items[1].result)
+        assertEquals(ExerciseResultValues(rpe = 8), items[2].result)
+        val params = engine.requestHistory.single().url.parameters
+        assertEquals("eq.a", params["id"])
+        assertEquals("eq.${session.user.id}", params["rezultati_vjezbi.sportas_id"])
+        assertEquals("lte.2026-12-16T12:00:00Z", params["pocetak"])
+        assertTrue(params["select"]!!.contains("stavka_plana_id,serije,ponavljanja,opterecenje_kg,rpe"))
+    }
+
+    @Test
+    fun zeroWeightAloneIsARecordedResult() = runBlocking {
+        response = detailsResponse().replace("\"rpe\":8", "\"opterecenje_kg\":0")
+        val third = repository.getHistoryExercises("a").single { it.planItemId == "third" }
+        assertEquals(ExerciseResultValues(weightKg = 0.0), third.result)
+    }
+
+    @Test
+    fun detailsRejectDuplicateItemsOrResultsAndInvalidResultMappings() = runBlocking {
+        val valid = detailsResponse()
+        for (invalid in listOf(
+            valid.replace("\"id\":\"second\"", "\"id\":\"first\""),
+            valid.replace("\"stavka_plana_id\":\"third\"", "\"stavka_plana_id\":\"first\""),
+            valid.replace("\"stavka_plana_id\":\"third\"", "\"stavka_plana_id\":\"unknown\""),
+            valid.replace("\"rpe\":8", "\"rpe\":null")
+        )) {
+            response = invalid
+            assertEquals(AssignedTrainingError.DATA_UNAVAILABLE, failure { repository.getHistoryExercises("a") })
+        }
+    }
+
+    @Test
+    fun signOutWhileReadingDetailsRejectsLateResponse() = runBlocking {
+        response = detailsResponse()
+        signOutDuringResponse = true
+        assertEquals(AssignedTrainingError.SESSION_REQUIRED, failure { repository.getHistoryExercises("a") })
+    }
+
+    @Test
+    fun detailsRejectForeignResultsWrongSlotFutureSlotAndMissingRows() = runBlocking {
+        for (invalid in listOf(
+            detailsResponse("other"), detailsResponse().replace("2026-", "2027-"),
+            detailsResponse().replace("\"a\"", "\"b\""), "[]"
+        )) {
+            response = invalid
+            assertEquals(AssignedTrainingError.DATA_UNAVAILABLE, failure { repository.getHistoryExercises("a") })
+        }
+    }
+
+    @Test
+    fun detailsRequireAthleteAndRespectForbiddenResponse() = runBlocking {
+        auth.sessionState.value = SessionState.Authenticated(
+            session.copy(user = session.user.copy(role = UserRole.COACH))
+        )
+        assertEquals(AssignedTrainingError.ACCESS_DENIED, failure { repository.getHistoryExercises("a") })
+        auth.sessionState.value = SessionState.SignedOut
+        assertEquals(AssignedTrainingError.SESSION_REQUIRED, failure { repository.getHistoryExercises("a") })
+        assertTrue(engine.requestHistory.isEmpty())
+        auth.sessionState.value = SessionState.Authenticated(session)
+        response = """{"message":"Forbidden"}"""
+        status = HttpStatusCode.Forbidden
+        assertEquals(AssignedTrainingError.ACCESS_DENIED, failure { repository.getHistoryExercises("a") })
     }
 
     private suspend fun failure(action: suspend () -> Any?): AssignedTrainingError {

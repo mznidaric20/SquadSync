@@ -261,6 +261,10 @@
     <string name="training_plans_open">Otvori plan</string>
 
     <!-- SCRUM-71: Pregled dodijeljenih treninga -->
+    <string name="training_history_exercise">%1$d. %2$s</string>
+    <string name="training_history_recorded">Spremljeni rezultat</string>
+    <string name="training_history_missing">Nema spremljenog rezultata</string>
+    <string name="training_history_rpe">RPE: %1$s</string>
     <string name="training_history_title">Povijest treninga</string>
     <string name="training_history_description">Odrađeni treninzi sa spremljenim rezultatima vježbi.</string>
     <string name="athlete_training_history_empty">Još nemaš odrađenih treninga sa spremljenim rezultatima.</string>
