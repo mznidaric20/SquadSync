@@ -1,4 +1,4 @@
 <resources>
     <string name="schedule_calendar_name">Kalendar</string>
-    <string name="schedule_calendar_in_preparation">Kalendarski prikaz je u pripremi.</string>
+    <string name="schedule_calendar_choose_date">Odaberi datum treninga</string>
 </resources>

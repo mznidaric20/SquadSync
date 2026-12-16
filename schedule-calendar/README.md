@@ -23,8 +23,12 @@ Za izmjenu kalendara nije potrebno mijenjati modul popisa.
 
 ## Nastavak rada
 
-`Content` zasad prikazuje poruku „Kalendarski prikaz je u pripremi.”
-SCRUM-202 dodaje odabir datuma, treninge toga dana, prazan dan i pozivanje
+Prvi dio SCRUM-202 zamjenjuje početnu poruku ugrađenim Compose kalendarom.
+Na početku je odabran današnji datum. Korisnik može mijenjati mjesece i
+odabrati drugi dan, a ispod kalendara vidi odabrani datum s hrvatskim nazivom dana.
+Odabir pamti `rememberDatePickerState`, uključujući ponovno stvaranje ekrana.
+
+Sljedeći dio dodaje treninge toga dana, prazan dan i pozivanje
 `onTrainingSelected` s odabranim treningom. Za to treba koristiti primljene
 podatke i tipove iz ugovora, bez ovisnosti o `app` ili `schedule-list` modulu.
 
