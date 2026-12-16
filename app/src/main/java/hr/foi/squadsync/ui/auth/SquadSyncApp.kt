@@ -49,6 +49,8 @@ import androidx.lifecycle.ViewModelProvider
 import android.app.Activity
 import androidx.compose.ui.platform.LocalContext
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
+import hr.foi.squadsync.domain.trainings.TrainingHistoryRepository
+import hr.foi.squadsync.ui.trainings.TrainingHistoryRoute
 import hr.foi.squadsync.domain.trainings.TrainingResultRepository
 import hr.foi.squadsync.ui.trainings.AssignedTrainingRoute
 import hr.foi.squadsync.ui.attendance.AttendanceRoute
@@ -72,7 +74,8 @@ private enum class TeamDestination {
     TRAINING_PLANS,
     ASSIGN_TRAINING,
     EXERCISES,
-    ASSIGNED_TRAININGS
+    ASSIGNED_TRAININGS,
+    TRAINING_HISTORY
 }
 
 @Composable
@@ -90,7 +93,8 @@ fun SquadSyncApp(
     exerciseRepository: ExerciseRepository? = null,
     assignedTrainingRepository: AssignedTrainingRepository? = null,
     trainingResultRepository: TrainingResultRepository? = null,
-    attendanceRepository: AttendanceRepository? = null
+    attendanceRepository: AttendanceRepository? = null,
+    trainingHistoryRepository: TrainingHistoryRepository? = null
 ) {
     val factory = remember(repository) {
         authViewModelFactory(repository)
@@ -206,6 +210,7 @@ fun SquadSyncApp(
                     trainingAssignmentRepository = trainingAssignmentRepository,
                     exerciseRepository = exerciseRepository,
                     assignedTrainingRepository = assignedTrainingRepository,
+                    trainingHistoryRepository = trainingHistoryRepository,
                     trainingResultRepository = trainingResultRepository,
                     attendanceRepository = attendanceRepository
                 )
@@ -264,6 +269,7 @@ private fun AuthenticatedContent(
     trainingAssignmentRepository: TrainingAssignmentRepository?,
     exerciseRepository: ExerciseRepository?,
     assignedTrainingRepository: AssignedTrainingRepository?,
+    trainingHistoryRepository: TrainingHistoryRepository?,
     trainingResultRepository: TrainingResultRepository?,
     attendanceRepository: AttendanceRepository?
 ) {
@@ -355,6 +361,14 @@ private fun AuthenticatedContent(
                 planRepository = trainingPlanRepository,
                 onSaved = { teamDestination = TeamDestination.TRAINING_PLANS },
                 onBack = { teamDestination = TeamDestination.TRAINING_PLANS }
+            )
+        }
+
+        user.role == UserRole.ATHLETE && teamDestination == TeamDestination.TRAINING_HISTORY -> {
+            TrainingHistoryRoute(
+                athleteId = user.id,
+                repository = trainingHistoryRepository,
+                onBack = { teamDestination = TeamDestination.HOME }
             )
         }
 
@@ -697,6 +711,11 @@ private fun AuthenticatedContent(
                     onAssignedTrainingsClick = {
                         if (user.role == UserRole.ATHLETE) {
                             teamDestination = TeamDestination.ASSIGNED_TRAININGS
+                        }
+                    },
+                    onTrainingHistoryClick = {
+                        if (user.role == UserRole.ATHLETE) {
+                            teamDestination = TeamDestination.TRAINING_HISTORY
                         }
                     }
                 )

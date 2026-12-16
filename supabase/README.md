@@ -60,6 +60,50 @@ Za SCRUM-93 zadržano je 11 novih jediničnih testova, 2 Android testa i 9 SQL
 provjera, uključujući trajnost nakon ponovnog pokretanja baze. Ostali testovi
 projekta ostaju nepromijenjeni.
 
+## SCRUM-109 – Povijest treninga (SCRUM-105)
+
+Iz korijena projekta pokreni `node supabase/test_scrum_105_history.mjs` (Node.js 20+)
+nakon pripreme varijabli ispod. Skripta šalje samo GET zahtjeve na `/rest/v1/`.
+Pokreći ga samo na potvrđenom izoliranom Supabase projektu s već pripremljenim
+podacima. Skripta ne izvršava migracije i ne stvara korisnike, termine ni rezultate.
+PGlite iz SCRUM-84 ne pokriva PostgREST relacije ni aktivna pravila projekta.
+
+Oba testna sportaša moraju biti sudionici sva četiri termina s dostupnim planom
+i vježbama. Koristi različite rezultate za isti termin i stavku plana kod A i B.
+Potrebna je barem jedna zajednička stavka s različitim vrijednostima.
+Oba računa moraju moći čitati vlastiti profil, sudjelovanja i planove.
+Odaberi termine koji su unutar prvog odgovora API-ja za povijest.
+Skripta, kao i aplikacija, traži popis bez ograničenja na četiri ID-a, a za
+usporedbu očekivanog redoslijeda izdvaja testne termine lokalno.
+
+Koristi postojeće sesije testnih sportaša. Skripta ne prijavljuje korisnike niti
+osvježava tokene. Učitaj vrijednosti iz upravitelja tajni u okruženje procesa.
+Ne spremaj ih u projekt, naredbeni redak, snimke zaslona ili izvještaje.
+Nakon testa ukloni varijable ili zatvori privremenu sesiju terminala.
+
+| Varijabla | Vrijednost |
+|---|---|
+| `SCRUM105_ISOLATED` | `yes` tek nakon provjere izolacije projekta |
+| `SCRUM105_URL` | Provjereni korijenski HTTPS URL testnog projekta (HTTP samo za localhost ili 127.0.0.1) |
+| `SCRUM105_PUBLISHABLE_KEY` | Ključ s prefiksom `sb_publishable_` iz istog projekta. Administratorski i stari JWT ključevi nisu podržani. |
+| `SCRUM105_TOKEN_A`, `SCRUM105_TOKEN_B` | Važeći pristupni JWT-ovi dvaju sportaša bez prefiksa Bearer, s ulogom authenticated i izdavateljem `<korijenski URL>/auth/v1` |
+| `SCRUM105_SHARED` | UUID novijeg prošlog termina s rezultatima obaju sportaša |
+| `SCRUM105_ONLY_A` | UUID starijeg prošlog termina s rezultatima samo sportaša A |
+| `SCRUM105_EMPTY` | UUID prošlog termina bez rezultata |
+| `SCRUM105_FUTURE` | UUID budućeg termina s rezultatima obaju sportaša |
+
+UUID-ove zapiši malim slovima. Potvrda izolacije je ručna. Provjeri projekt
+prije postavljanja varijable ISOLATED. Lokalno čitanje JWT polja služi za
+provjeru konfiguracije, dok potpis tokena provjerava poslužitelj.
+
+Očekuje se jedna završna poruka PASS i izlazni kod 0. Kod 1 označava grešku
+konfiguracije, zahtjeva ili provjere. Test provjerava redoslijed i
+članstvo u povijesti, povezivanje stavki plana s rezultatima te izolaciju u
+oba smjera, uključujući izravan dohvat rezultata bez filtra vlasnika.
+Provjerava učinak SELECT pravila za testne račune. Ne pregledava katalog SQL
+pravila i ne provjerava pisanje. Prazan termin znači da za ta dva sportaša
+nema vidljivih rezultata. Podatke ostalih korisnika skripta ne može potvrditi.
+
 ## SCRUM-84: izolirani SQL testovi
 
 Iz korijena repozitorija u PowerShellu instaliraj PGlite 0.6.3 u privremenu mapu i pokreni test:

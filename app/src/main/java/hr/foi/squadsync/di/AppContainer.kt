@@ -44,6 +44,9 @@ import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
 import hr.foi.squadsync.data.remote.SupabaseTrainingResultDataSource
 import hr.foi.squadsync.data.trainings.DefaultTrainingResultRepository
 import hr.foi.squadsync.domain.trainings.TrainingResultRepository
+import hr.foi.squadsync.data.remote.SupabaseTrainingHistoryDataSource
+import hr.foi.squadsync.data.trainings.DefaultTrainingHistoryRepository
+import hr.foi.squadsync.domain.trainings.TrainingHistoryRepository
 import hr.foi.squadsync.domain.attendance.AttendanceRepository
 import hr.foi.squadsync.data.attendance.DefaultAttendanceRepository
 import hr.foi.squadsync.data.remote.SupabaseAttendanceDataSource
@@ -162,6 +165,11 @@ class AppContainer(context: Context) {
                 authRepository = authRepository,
                 dataSource = SupabaseAssignedTrainingDataSource(it)
             )
+        }
+
+    val trainingHistoryRepository: TrainingHistoryRepository? =
+        supabaseClient?.let {
+            DefaultTrainingHistoryRepository(authRepository, SupabaseTrainingHistoryDataSource(it))
         }
 
     val trainingResultRepository: TrainingResultRepository? =

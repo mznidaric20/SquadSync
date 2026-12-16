@@ -82,6 +82,11 @@ private val accessEntries = listOf(
         AccessAction.VIEW_ASSIGNED_TRAININGS,
         R.string.assigned_training_title,
         R.string.assigned_training_description
+    ),
+    AccessEntry(
+        AccessAction.VIEW_TRAINING_HISTORY,
+        R.string.training_history_title,
+        R.string.training_history_description
     )
 )
 
@@ -103,7 +108,8 @@ fun RoleAwareScreen(
     onManageExercisesClick: () -> Unit = {},
     onTrainingPlanClick: (() -> Unit)? = null,
     onTrainingScheduleClick: (() -> Unit)? = null,
-    onAssignedTrainingsClick: () -> Unit = {}
+    onAssignedTrainingsClick: () -> Unit = {},
+    onTrainingHistoryClick: () -> Unit = {}
 ) {
     var tab by rememberSaveable(user.id) {
         mutableStateOf(RoleTab.PROFILE)
@@ -169,7 +175,8 @@ fun RoleAwareScreen(
                     onManageExercisesClick = onManageExercisesClick,
                     onTrainingPlanClick = onTrainingPlanClick,
                     onTrainingScheduleClick = onTrainingScheduleClick,
-                    onAssignedTrainingsClick = onAssignedTrainingsClick
+                    onAssignedTrainingsClick = onAssignedTrainingsClick,
+                    onTrainingHistoryClick = onTrainingHistoryClick
                 )
             }
         }
@@ -184,7 +191,8 @@ private fun RoleOverviewScreen(
     onManageExercisesClick: () -> Unit,
     onTrainingPlanClick: (() -> Unit)?,
     onTrainingScheduleClick: (() -> Unit)?,
-    onAssignedTrainingsClick: () -> Unit
+    onAssignedTrainingsClick: () -> Unit,
+    onTrainingHistoryClick: () -> Unit
 ) {
     var trainingExpanded by rememberSaveable(user.id) {
         mutableStateOf(false)
@@ -240,13 +248,15 @@ private fun RoleOverviewScreen(
                     .clickable(
                         enabled = item.action == AccessAction.CREATE_TEAM ||
                                 item.action == AccessAction.VIEW_OWN_TEAMS ||
-                                item.action == AccessAction.VIEW_ASSIGNED_TRAININGS
+                                item.action == AccessAction.VIEW_ASSIGNED_TRAININGS ||
+                                item.action == AccessAction.VIEW_TRAINING_HISTORY
                     ) {
                         when (item.action) {
                             AccessAction.CREATE_TEAM -> onCreateTeamClick()
                             AccessAction.VIEW_OWN_TEAMS -> onMyTeamsClick()
                             AccessAction.VIEW_ASSIGNED_TRAININGS ->
                                 onAssignedTrainingsClick()
+                            AccessAction.VIEW_TRAINING_HISTORY -> onTrainingHistoryClick()
                             else -> Unit
                         }
                     },

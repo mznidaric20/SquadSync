@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.trainings.AssignedTraining
 import hr.foi.squadsync.domain.trainings.AssignedTrainingError
+import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -130,7 +131,7 @@ fun AssignedTrainingScreen(
                             style = MaterialTheme.typography.titleLarge
                         )
 
-                        AssignedTrainingDateTime(training)
+                        TrainingDateTime(training.startsAt)
 
                         Button(
                             onClick = {
@@ -217,7 +218,7 @@ private fun AssignedTrainingDetails(
                     style = MaterialTheme.typography.titleLarge
                 )
 
-                AssignedTrainingDateTime(training)
+                TrainingDateTime(training.startsAt)
             }
         }
 
@@ -251,10 +252,8 @@ private fun AssignedTrainingDetails(
 }
 
 @Composable
-private fun AssignedTrainingDateTime(
-    training: AssignedTraining
-) {
-    val dateTime = training.startsAt.atZone(
+internal fun TrainingDateTime(startsAt: Instant) {
+    val dateTime = startsAt.atZone(
         ZoneId.systemDefault()
     )
 
