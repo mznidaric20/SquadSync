@@ -16,6 +16,7 @@ class SimulatedMeasurementSource(
 ) : MeasurementSource {
 
     private var participantId: String? = null
+    private var trainingSessionId: String? = null
     private var startedAt: Instant? = null
     private var finishedAt: Instant? = null
 
@@ -31,6 +32,7 @@ class SimulatedMeasurementSource(
         }
 
         this.participantId = participantId
+        trainingSessionId = UUID.randomUUID().toString()
         startedAt = clock.instant()
         finishedAt = null
         measurements.clear()
@@ -42,6 +44,7 @@ class SimulatedMeasurementSource(
         }
 
         val participant = checkNotNull(participantId)
+        val sessionId = checkNotNull(trainingSessionId)
         val currentTime = finishedAt ?: clock.instant()
 
         val durationSeconds = Duration
@@ -52,6 +55,7 @@ class SimulatedMeasurementSource(
 
         generateMeasurements(
             participantId = participant,
+            trainingSessionId = sessionId,
             startedAt = start,
             durationSeconds = durationSeconds
         )
@@ -59,7 +63,10 @@ class SimulatedMeasurementSource(
         return TrainingMeasurements(
             participantId = participant,
             durationSeconds = durationSeconds,
-            measurements = measurements.toList()
+            measurements = measurements.toList(),
+            trainingSessionId = sessionId,
+            startedAt = start,
+            finishedAt = finishedAt
         )
     }
 
@@ -77,6 +84,7 @@ class SimulatedMeasurementSource(
 
     private fun generateMeasurements(
         participantId: String,
+        trainingSessionId: String,
         startedAt: Instant,
         durationSeconds: Int
     ) {
@@ -96,7 +104,8 @@ class SimulatedMeasurementSource(
                     participantId = participantId,
                     type = MeasurementType.HEART_RATE,
                     value = heartRate,
-                    measuredAt = startedAt.plusSeconds(measurementSecond)
+                    measuredAt = startedAt.plusSeconds(measurementSecond),
+                    trainingSessionId = trainingSessionId
                 )
             )
         }

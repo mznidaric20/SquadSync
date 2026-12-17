@@ -5,6 +5,7 @@ import hr.foi.squadsync.core.measurements.MeasurementSource
 import hr.foi.squadsync.core.measurements.MeasurementType
 import hr.foi.squadsync.core.measurements.SensorMeasurement
 import hr.foi.squadsync.core.measurements.TrainingMeasurements
+import java.time.Clock
 import java.time.Instant
 import java.util.UUID
 
@@ -12,12 +13,18 @@ class WearMeasurementSource(
     private val heartRateSensor: HeartRateSensor? = null,
     private val elapsedRealtime: () -> Long = {
         SystemClock.elapsedRealtime()
-    }
+    },
+    private val clock: Clock = Clock.systemUTC()
 ) : MeasurementSource {
 
     private var participantId: String? = null
+    private var trainingSessionId: String? = null
+
     private var startedAt: Long? = null
     private var finishedAt: Long? = null
+
+    private var startedAtInstant: Instant? = null
+    private var finishedAtInstant: Instant? = null
 
     private val measurementLock = Any()
     private val measurements = mutableListOf<SensorMeasurement>()
@@ -30,11 +37,16 @@ class WearMeasurementSource(
             "Trening je već pokrenut."
         }
 
+        val sessionId = UUID.randomUUID().toString()
+
         this.participantId = participantId
+        trainingSessionId = sessionId
+
         startedAt = elapsedRealtime()
         finishedAt = null
 
-        val sessionId = UUID.randomUUID().toString()
+        startedAtInstant = clock.instant()
+        finishedAtInstant = null
 
         synchronized(measurementLock) {
             measurements.clear()
@@ -55,7 +67,8 @@ class WearMeasurementSource(
                                 participantId = participantId,
                                 type = MeasurementType.HEART_RATE,
                                 value = heartRate,
-                                measuredAt = Instant.now()
+                                measuredAt = clock.instant(),
+                                trainingSessionId = sessionId
                             )
                         )
                     }
@@ -69,6 +82,9 @@ class WearMeasurementSource(
 
             startedAt = null
             finishedAt = null
+            startedAtInstant = null
+            finishedAtInstant = null
+            trainingSessionId = null
             this.participantId = null
 
             throw exception
@@ -81,6 +97,7 @@ class WearMeasurementSource(
         }
 
         val participant = checkNotNull(participantId)
+        val sessionId = checkNotNull(trainingSessionId)
         val currentTime = finishedAt ?: elapsedRealtime()
 
         val durationSeconds = ((currentTime - start) / 1000L)
@@ -92,7 +109,10 @@ class WearMeasurementSource(
             durationSeconds = durationSeconds,
             measurements = synchronized(measurementLock) {
                 measurements.toList()
-            }
+            },
+            trainingSessionId = sessionId,
+            startedAt = startedAtInstant,
+            finishedAt = finishedAtInstant
         )
     }
 
@@ -102,9 +122,9 @@ class WearMeasurementSource(
         }
 
         if (finishedAt == null) {
-            finishedAt = elapsedRealtime()
-
             synchronized(measurementLock) {
+                finishedAt = elapsedRealtime()
+                finishedAtInstant = clock.instant()
                 activeSessionId = null
             }
         }
