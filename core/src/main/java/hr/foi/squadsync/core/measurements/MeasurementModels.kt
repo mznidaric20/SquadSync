@@ -15,11 +15,15 @@ data class SensorMeasurement(
     val participantId: String,
     val type: MeasurementType,
     val value: Double,
-    val measuredAt: Instant
+    val measuredAt: Instant,
+    val trainingSessionId: String? = null
 )
 
 data class TrainingMeasurements(
     val participantId: String,
     val durationSeconds: Int,
-    val measurements: List<SensorMeasurement>
+    val measurements: List<SensorMeasurement>,
+    val trainingSessionId: String? = null,
+    val startedAt: Instant? = null,
+    val finishedAt: Instant? = null
 )
