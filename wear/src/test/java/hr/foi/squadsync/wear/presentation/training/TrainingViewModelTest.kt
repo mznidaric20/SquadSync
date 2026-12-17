@@ -305,6 +305,84 @@ class TrainingViewModelTest {
         runCurrent()
     }
 
+    @Test
+    fun completedTrainingRetainsMeasurementData() = runTest {
+        viewModel.startTraining()
+        runCurrent()
+
+        source.durationSeconds = 120
+        source.heartRateBpm = 105.0
+
+        assertTrue(viewModel.completedTrainings.value.isEmpty())
+
+        viewModel.stopTraining()
+        runCurrent()
+
+        val completed = viewModel.completedTrainings.value
+
+        assertEquals(1, completed.size)
+        assertEquals(120, completed.first().durationSeconds)
+        assertEquals(1, completed.first().measurements.size)
+
+        assertEquals(
+            105.0,
+            completed.first().measurements.first().value,
+            0.001
+        )
+    }
+
+    @Test
+    fun newTrainingPreservesPreviousCompletedTraining() = runTest {
+        viewModel.startTraining()
+        runCurrent()
+
+        source.durationSeconds = 30
+        source.heartRateBpm = 95.0
+
+        viewModel.stopTraining()
+        runCurrent()
+
+        val firstTraining =
+            viewModel.completedTrainings.value.first()
+
+        viewModel.startTraining()
+        runCurrent()
+
+        assertEquals(
+            firstTraining,
+            viewModel.completedTrainings.value.first()
+        )
+
+        source.durationSeconds = 60
+        source.heartRateBpm = 115.0
+
+        viewModel.stopTraining()
+        runCurrent()
+
+        val completed = viewModel.completedTrainings.value
+
+        assertEquals(2, completed.size)
+        assertEquals(30, completed[0].durationSeconds)
+        assertEquals(60, completed[1].durationSeconds)
+    }
+
+    @Test
+    fun repeatedStopDoesNotDuplicateCompletedTraining() = runTest {
+        viewModel.startTraining()
+        runCurrent()
+
+        viewModel.stopTraining()
+        runCurrent()
+
+        viewModel.stopTraining()
+        runCurrent()
+
+        assertEquals(
+            1,
+            viewModel.completedTrainings.value.size
+        )
+    }
+
     private class FakeMeasurementSource : MeasurementSource {
 
         var durationSeconds = 0

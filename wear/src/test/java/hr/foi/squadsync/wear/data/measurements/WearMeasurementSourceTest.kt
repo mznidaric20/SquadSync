@@ -147,4 +147,66 @@ class WearMeasurementSourceTest {
             // Expected result.
         }
     }
+
+    @Test
+    fun trainingSessionIdRemainsTheSameDuringTraining() = runTest {
+        source.start(participantId)
+
+        val initial = source.getMeasurements()
+
+        currentTime += 5000L
+
+        val active = source.getMeasurements()
+        val completed = source.stop()
+
+        assertNotNull(initial.trainingSessionId)
+
+        assertEquals(
+            initial.trainingSessionId,
+            active.trainingSessionId
+        )
+
+        assertEquals(
+            initial.trainingSessionId,
+            completed.trainingSessionId
+        )
+    }
+
+    @Test
+    fun newTrainingCreatesDifferentSessionId() = runTest {
+        source.start(participantId)
+
+        val first = source.stop()
+
+        source.start(participantId)
+
+        val second = source.stop()
+
+        assertNotNull(first.trainingSessionId)
+        assertNotNull(second.trainingSessionId)
+
+        assertNotEquals(
+            first.trainingSessionId,
+            second.trainingSessionId
+        )
+    }
+
+    @Test
+    fun trainingContainsStartAndFinishTime() = runTest {
+        source.start(participantId)
+
+        val active = source.getMeasurements()
+
+        assertNotNull(active.startedAt)
+        assertNull(active.finishedAt)
+
+        val completed = source.stop()
+
+        assertEquals(
+            active.startedAt,
+            completed.startedAt
+        )
+
+        assertNotNull(completed.finishedAt)
+    }
 }

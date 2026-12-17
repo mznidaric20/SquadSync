@@ -133,6 +133,26 @@ class WearHeartRateMeasurementTest {
         )
     }
 
+    @Test
+    fun heartRateMeasurementsBelongToTrainingSession() = runTest {
+        source.start(participantId)
+
+        sensor.emit(80.0)
+        sensor.emit(95.0)
+        sensor.emit(110.0)
+
+        val result = source.stop()
+
+        assertNotNull(result.trainingSessionId)
+        assertEquals(3, result.measurements.size)
+
+        assertTrue(
+            result.measurements.all {
+                it.trainingSessionId == result.trainingSessionId
+            }
+        )
+    }
+
     private class FakeHeartRateSensor : HeartRateSensor {
 
         var startCalls = 0
