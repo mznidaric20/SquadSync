@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import hr.foi.squadsync.core.measurements.MeasurementSource
+import hr.foi.squadsync.core.measurements.MeasurementType
+import hr.foi.squadsync.core.measurements.TrainingMeasurements
 import hr.foi.squadsync.wear.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -13,14 +15,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
-import hr.foi.squadsync.core.measurements.MeasurementType
 import kotlin.math.roundToInt
+
 class TrainingViewModel(
     private val measurementSource: MeasurementSource
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TrainingUiState())
     val uiState = _uiState.asStateFlow()
+
+    private val _completedTrainings =
+        MutableStateFlow<List<TrainingMeasurements>>(emptyList())
+
+    val completedTrainings = _completedTrainings.asStateFlow()
 
     private var trackingJob: Job? = null
     private var commandJob: Job? = null
@@ -47,7 +54,8 @@ class TrainingViewModel(
                                 measurementSource.getMeasurements()
 
                             _uiState.value = _uiState.value.copy(
-                                durationSeconds = measurements.durationSeconds,
+                                durationSeconds =
+                                    measurements.durationSeconds,
                                 heartRateBpm = measurements.measurements
                                     .lastOrNull {
                                         it.type == MeasurementType.HEART_RATE
@@ -91,6 +99,13 @@ class TrainingViewModel(
                 trackingJob = null
 
                 val measurements = measurementSource.stop()
+
+                val completedTraining = measurements.copy(
+                    measurements = measurements.measurements.toList()
+                )
+
+                _completedTrainings.value =
+                    _completedTrainings.value + completedTraining
 
                 _uiState.value = TrainingUiState(
                     isRunning = false,
