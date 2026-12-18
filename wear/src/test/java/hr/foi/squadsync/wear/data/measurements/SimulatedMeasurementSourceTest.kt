@@ -255,6 +255,98 @@ class SimulatedMeasurementSourceTest {
         }
     }
 
+    @Test
+    fun simulatedMeasurementsBelongToTrainingSession() = runTest {
+        source.start(participantId)
+        clock.advanceSeconds(20)
+
+        val result = source.stop()
+
+        assertNotNull(result.trainingSessionId)
+        assertEquals(20, result.measurements.size)
+
+        assertTrue(
+            result.measurements.all {
+                it.trainingSessionId == result.trainingSessionId
+            }
+        )
+    }
+
+    @Test
+    fun sessionIdRemainsUnchangedDuringSimulation() = runTest {
+        source.start(participantId)
+
+        val initial = source.getMeasurements()
+
+        clock.advanceSeconds(10)
+
+        val active = source.getMeasurements()
+        val completed = source.stop()
+
+        assertNotNull(initial.trainingSessionId)
+        assertEquals(initial.trainingSessionId, active.trainingSessionId)
+        assertEquals(initial.trainingSessionId, completed.trainingSessionId)
+    }
+
+    @Test
+    fun simulatedTrainingContainsCorrectStartAndFinishTime() = runTest {
+        source.start(participantId)
+
+        val active = source.getMeasurements()
+
+        assertEquals(initialTime, active.startedAt)
+        assertNull(active.finishedAt)
+
+        clock.advanceSeconds(120)
+
+        val completed = source.stop()
+
+        assertEquals(initialTime, completed.startedAt)
+        assertEquals(initialTime.plusSeconds(120), completed.finishedAt)
+        assertEquals(120, completed.durationSeconds)
+    }
+
+    @Test
+    fun multipleTrainingSessionsRemainIndependent() = runTest {
+        source.start(participantId)
+        clock.advanceSeconds(30)
+
+        val first = source.stop()
+
+        source.start(participantId)
+        clock.advanceSeconds(15)
+
+        val second = source.stop()
+
+        assertNotNull(first.trainingSessionId)
+        assertNotNull(second.trainingSessionId)
+
+        assertNotEquals(
+            first.trainingSessionId,
+            second.trainingSessionId
+        )
+
+        assertEquals(30, first.measurements.size)
+        assertEquals(15, second.measurements.size)
+
+        assertTrue(
+            first.measurements.all {
+                it.trainingSessionId == first.trainingSessionId
+            }
+        )
+
+        assertTrue(
+            second.measurements.all {
+                it.trainingSessionId == second.trainingSessionId
+            }
+        )
+
+        val firstIds = first.measurements.map { it.id }.toSet()
+        val secondIds = second.measurements.map { it.id }.toSet()
+
+        assertTrue(firstIds.intersect(secondIds).isEmpty())
+    }
+
     private class MutableClock(
         private var currentTime: Instant,
         private val clockZone: ZoneId = ZoneOffset.UTC
