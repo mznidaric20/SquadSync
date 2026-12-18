@@ -1,4 +1,4 @@
-# Automatsko prepoznavanje prikaza rasporeda
+# Registracija i odabir prikaza rasporeda
 
 SCRUM-203 koristi `ServiceLoader` za dohvat implementacija sučelja `ScheduleView`.
 Svaki modul registrira vlastitu klasu. `AppContainer` traži dostupne prikaze
@@ -44,14 +44,14 @@ konstruktore pri R8 optimizaciji.
 `AppContainer.scheduleViews` sadrži otkrivene prikaze, poredane po `id`.
 Svaki `id` mora biti jedinstven; ponovljena oznaka prijavljuje grešku.
 
-Prvi dio SCRUM-204 prosljeđuje cijeli popis iz `AppContainer` kroz `MainActivity`,
+SCRUM-204 prosljeđuje cijeli popis iz `AppContainer` kroz `MainActivity`,
 `SquadSyncApp` i `TrainingScheduleRoute` do ekrana `TrainingScheduleScreen`.
 Ekran uzima učitani prikaz s oznakom `list` kao početni prikaz.
 Ako popis nije uključen, uzima prvi dostupni prikaz. Ako nijedan modul nije
 registriran, `AppContainer` prijavljuje jasnu grešku konfiguracije.
 U aplikacijskom Kotlin kodu nema popisa klasa prikaza niti poziva njihovih konstruktora.
 
-Drugi dio SCRUM-204 dodaje opcije „Način prikaza” iz `id` i `nameRes` pronađenih
+Ekran prikazuje opcije „Način prikaza” iz `id` i `nameRes` pronađenih
 implementacija. Odabrana oznaka sprema se pomoću `rememberSaveable`. Ako spremljeni
 prikaz više nije dostupan, ekran koristi početni dostupni prikaz.
 
@@ -61,7 +61,15 @@ repozitorij. Filtar datuma pripada modulu popisa, a kalendar sam bira svoj dan.
 povratak vraća prethodni odabir dana i mjeseca. Stanje ekrana vezano je uz korisnika
 i momčad. Oba prikaza koriste isti događaj odabira treninga za postojeću navigaciju.
 
-Završni dio SCRUM-204 dodaje šire testove prebacivanja i dokumentira rezultate.
+## Kako isprobati odabir prikaza
+
+1. Kao trener otvori raspored odabrane momčadi. Početno je odabran „Popis”.
+2. U popisu odaberi datum i zatim pritisni „Kalendar”. Kalendar ima svoj odabir
+   dana i pristup svim učitanim treninzima te momčadi.
+3. Vrati se na „Popis”. Prethodni filtar datuma ostaje odabran. Isto vrijedi za
+   odabrani dan i mjesec pri povratku na „Kalendar”.
+4. Pritisak na trening u oba prikaza šalje odabrani trening postojećoj navigaciji.
+   Opcija „Osvježi raspored” zasebno ponovno dohvaća podatke.
 
 ## Dodavanje novog prikaza
 
@@ -80,10 +88,16 @@ Provjera proširivosti zasebnim trećim modulom pripada SCRUM-205.
 otkriva popis i kalendar s ispravnim nazivima te da `AppContainer` zadržava
 sve otkrivene prikaze dostupnima za prosljeđivanje ekranu.
 
+Postojeći `TrainingScheduleScreenTest` provjerava prebacivanje bez dodatnog dohvata
+i očuvanje zasebnih filtara datuma. `ScheduleViewSelectionTest` dodaje samo dvije
+provjere: obnovu odabranog prikaza i datuma iz spremljenog stanja te vraćanje
+izvornog treninga iz oba prikaza kroz isti callback ekrana.
+
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest :schedule-list:testDebugUnitTest
 .\gradlew.bat :app:assembleDebug :app:assembleRelease :app:lintDebug :schedule-core:lintDebug
 .\gradlew.bat :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=hr.foi.squadsync.trainings.ScheduleViewDiscoveryTest"
+.\gradlew.bat :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=hr.foi.squadsync.trainings.ScheduleViewSelectionTest,hr.foi.squadsync.trainings.TrainingScheduleScreenTest#switchingViewsKeepsTheirDatesAndDoesNotReloadTrainings"
 ```
 
 Za posljednju naredbu treba pokrenut emulator ili spojen Android uređaj.
@@ -112,3 +126,11 @@ Drugi dio SCRUM-204 provjeren 18. 12. 2026.:
   uključujući prebacivanje prikaza, očuvanje njihovih datuma i provjeru broja dohvata.
 - Uspjele su debug izgradnja aplikacije, izgradnja testnog APK-a i lint aplikacije
   i modula popisa.
+
+Završni dio SCRUM-204 provjeren 18. 12. 2026.:
+
+- Dodana su samo dva nova UI testa: obnova prikaza i datuma te ispravan callback
+  iz oba prikaza. Na Pixel 8 emulatoru s API-jem 36 prošla su oba nova testa i
+  postojeći test prebacivanja, ukupno 3 ciljane provjere bez preskočenih testova.
+- Uspjele su izgradnja testnog APK-a, optimizirana release izgradnja aplikacije
+  i lint. Release APK sadrži registracije popisa i kalendara.
