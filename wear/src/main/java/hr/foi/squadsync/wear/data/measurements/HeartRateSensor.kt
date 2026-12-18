@@ -4,7 +4,10 @@ interface HeartRateSensor {
 
     suspend fun isSupported(): Boolean
 
-    suspend fun start(onHeartRate: (Double) -> Unit)
+    suspend fun start(
+        onAvailabilityChanged: (Boolean) -> Unit,
+        onHeartRate: (Double) -> Unit
+    )
 
     suspend fun stop()
 }

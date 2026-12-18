@@ -8,6 +8,7 @@ import androidx.health.services.client.unregisterMeasureCallback
 import androidx.health.services.client.data.Availability
 import androidx.health.services.client.data.DataPointContainer
 import androidx.health.services.client.data.DataType
+import androidx.health.services.client.data.DataTypeAvailability
 import androidx.health.services.client.data.DeltaDataType
 
 class WearHeartRateSensor(
@@ -27,8 +28,16 @@ class WearHeartRateSensor(
                 capabilities.supportedDataTypesMeasure
     }
 
-    override suspend fun start(onHeartRate: (Double) -> Unit) {
-        if (callback != null || !isSupported()) return
+    override suspend fun start(
+        onAvailabilityChanged: (Boolean) -> Unit,
+        onHeartRate: (Double) -> Unit
+    ) {
+        if (callback != null) return
+
+        if (!isSupported()) {
+            onAvailabilityChanged(false)
+            return
+        }
 
         val measurementCallback = object : MeasureCallback {
 
@@ -36,7 +45,17 @@ class WearHeartRateSensor(
                 dataType: DeltaDataType<*, *>,
                 availability: Availability
             ) {
-                // Dostupnost senzora.
+                when (availability) {
+                    DataTypeAvailability.AVAILABLE ->
+                        onAvailabilityChanged(true)
+
+                    DataTypeAvailability.ACQUIRING,
+                    DataTypeAvailability.UNAVAILABLE,
+                    DataTypeAvailability.UNAVAILABLE_DEVICE_OFF_BODY ->
+                        onAvailabilityChanged(false)
+
+                    else -> Unit
+                }
             }
 
             override fun onDataReceived(

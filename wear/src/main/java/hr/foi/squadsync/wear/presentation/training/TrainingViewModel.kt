@@ -56,12 +56,7 @@ class TrainingViewModel(
                             _uiState.value = _uiState.value.copy(
                                 durationSeconds =
                                     measurements.durationSeconds,
-                                heartRateBpm = measurements.measurements
-                                    .lastOrNull {
-                                        it.type == MeasurementType.HEART_RATE
-                                    }
-                                    ?.value
-                                    ?.roundToInt()
+                                heartRateBpm = measurements.liveHeartRateBpm?.roundToInt()
                             )
 
                             delay(1000L)

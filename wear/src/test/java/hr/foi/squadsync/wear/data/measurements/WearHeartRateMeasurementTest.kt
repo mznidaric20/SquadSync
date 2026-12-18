@@ -176,6 +176,37 @@ class WearHeartRateMeasurementTest {
         )
     }
 
+    @Test
+    fun unavailableSensorClearsLiveHeartRate() = runTest {
+        source.start(participantId)
+
+        sensor.setAvailability(true)
+        sensor.emit(85.0)
+
+        assertEquals(
+            85.0,
+            source.getMeasurements().liveHeartRateBpm ?: -1.0,
+            0.001
+        )
+
+        sensor.setAvailability(false)
+
+        assertNull(source.getMeasurements().liveHeartRateBpm)
+        assertEquals(1, source.getMeasurements().measurements.size)
+
+        sensor.setAvailability(true)
+
+        assertNull(source.getMeasurements().liveHeartRateBpm)
+
+        sensor.emit(90.0)
+
+        assertEquals(
+            90.0,
+            source.getMeasurements().liveHeartRateBpm ?: -1.0,
+            0.001
+        )
+    }
+
     private class FakeHeartRateSensor : HeartRateSensor {
 
         var startCalls = 0
@@ -185,11 +216,19 @@ class WearHeartRateMeasurementTest {
 
         override suspend fun isSupported(): Boolean = true
 
+        private var availabilityCallback: ((Boolean) -> Unit)? = null
+
         override suspend fun start(
+            onAvailabilityChanged: (Boolean) -> Unit,
             onHeartRate: (Double) -> Unit
         ) {
             startCalls++
             callback = onHeartRate
+            availabilityCallback = onAvailabilityChanged
+        }
+
+        fun setAvailability(available: Boolean) {
+            availabilityCallback?.invoke(available)
         }
 
         override suspend fun stop() {

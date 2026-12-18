@@ -25,5 +25,8 @@ data class TrainingMeasurements(
     val measurements: List<SensorMeasurement>,
     val trainingSessionId: String? = null,
     val startedAt: Instant? = null,
-    val finishedAt: Instant? = null
+    val finishedAt: Instant? = null,
+    val liveHeartRateBpm: Double? = measurements
+        .lastOrNull { it.type == MeasurementType.HEART_RATE }
+        ?.value
 )
