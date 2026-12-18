@@ -21,7 +21,7 @@ fun TrainingScheduleRoute(
     repository: TrainingRepository?,
     onCreateTraining: () -> Unit,
     onBack: () -> Unit,
-    scheduleView: ScheduleView,
+    scheduleViews: List<ScheduleView>,
     onAssignTraining: ((Training) -> Unit)? = null
 ) {
     val factory = remember(repository, teamId) {
@@ -46,7 +46,7 @@ fun TrainingScheduleRoute(
         onReload = viewModel::refresh,
         onCreateTraining = onCreateTraining,
         onBack = onBack,
-        scheduleView = scheduleView,
+        scheduleViews = scheduleViews,
         onAssignTraining = onAssignTraining
     )
 }

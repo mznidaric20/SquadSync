@@ -44,13 +44,16 @@ konstruktore pri R8 optimizaciji.
 `AppContainer.scheduleViews` sadrži otkrivene prikaze, poredane po `id`.
 Svaki `id` mora biti jedinstven; ponovljena oznaka prijavljuje grešku.
 
-`scheduleView` uzima učitani prikaz s oznakom `list` kao početni prikaz.
+Prvi dio SCRUM-204 prosljeđuje cijeli popis iz `AppContainer` kroz `MainActivity`,
+`SquadSyncApp` i `TrainingScheduleRoute` do ekrana `TrainingScheduleScreen`.
+Ekran zasad uzima učitani prikaz s oznakom `list` kao početni prikaz.
 Ako popis nije uključen, uzima prvi dostupni prikaz. Ako nijedan modul nije
-registriran, prijavljuje jasnu grešku konfiguracije. U aplikacijskom Kotlin
-kodu nema popisa klasa prikaza niti poziva njihovih konstruktora.
+registriran, `AppContainer` prijavljuje jasnu grešku konfiguracije.
+U aplikacijskom Kotlin kodu nema popisa klasa prikaza niti poziva njihovih konstruktora.
 
-SCRUM-204 koristi dostupne implementacije za prikaz opcija i prebacivanje
-prikaza na ekranu. Trenutačno se i dalje prikazuje početni popis.
+Sljedeći dio SCRUM-204 dodaje opcije odabira, prebacivanje prikaza i očuvanje
+podataka i stanja. Završni dio dodaje testove prebacivanja i dokumentira rezultate.
+Trenutačno se i dalje prikazuje početni popis.
 
 ## Dodavanje novog prikaza
 
@@ -66,8 +69,8 @@ Provjera proširivosti zasebnim trećim modulom pripada SCRUM-205.
 ## Provjera
 
 `ScheduleViewDiscoveryTest` na uređaju provjerava da zapakirana aplikacija
-otkriva popis i kalendar s ispravnim nazivima te da `AppContainer` koristi
-otkriveni objekt popisa kao početni prikaz.
+otkriva popis i kalendar s ispravnim nazivima te da `AppContainer` zadržava
+sve otkrivene prikaze dostupnima za prosljeđivanje ekranu.
 
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest :schedule-list:testDebugUnitTest
@@ -85,3 +88,10 @@ Provjereno 18. 12. 2026.:
 - Uspjele su debug izgradnja, izgradnja testnog APK-a i optimizirana release izgradnja aplikacije.
 - Registracijska datoteka u debug i release APK-u sadrži obje implementacije.
 - Lint aplikacije i `schedule-core` modula završio je bez grešaka.
+
+Prvi dio SCRUM-204 provjeren 18. 12. 2026.:
+
+- Prošla su sva 272 jedinična testa aplikacije.
+- Na Pixel 8 emulatoru s API-jem 36 prošlo je 10 postojećih testova ekrana rasporeda
+  uz oba pronađena prikaza i 2 testa registracije, bez preskočenih testova.
+- Uspjele su debug izgradnja aplikacije, izgradnja testnog APK-a i lint aplikacije.

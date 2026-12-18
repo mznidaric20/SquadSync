@@ -123,11 +123,9 @@ class AppContainer(context: Context) {
     }
 
     // Module otkrivamo preko zajednickog ugovora, bez navodenja njihovih klasa.
-    val scheduleViews: List<ScheduleView> = ScheduleViewLoader.load()
-
-    // Pocetni prikaz ostaje popis; odabir na ekranu dodaje SCRUM-204.
-    val scheduleView: ScheduleView = scheduleViews.firstOrNull { it.id == "list" }
-        ?: checkNotNull(scheduleViews.firstOrNull()) { "Nije pronaden nijedan prikaz rasporeda." }
+    val scheduleViews: List<ScheduleView> = ScheduleViewLoader.load().also { views ->
+        check(views.isNotEmpty()) { "Nije pronaden nijedan prikaz rasporeda." }
+    }
 
     val planExerciseRepository: PlanExerciseRepository? = supabaseClient?.let {
         SupabasePlanExerciseRepository(it, authRepository)

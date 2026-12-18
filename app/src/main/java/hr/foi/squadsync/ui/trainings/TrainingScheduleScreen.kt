@@ -34,11 +34,14 @@ fun TrainingScheduleScreen(
     onReload: () -> Unit,
     onCreateTraining: () -> Unit,
     onBack: () -> Unit,
-    scheduleView: ScheduleView,
+    scheduleViews: List<ScheduleView>,
     onAssignTraining: ((Training) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy.")
+    // Ekran prima sve prikaze; mogucnost promjene dodaje sljedeci dio SCRUM-204.
+    val scheduleView = scheduleViews.firstOrNull { it.id == "list" }
+        ?: checkNotNull(scheduleViews.firstOrNull()) { "Nije pronaden nijedan prikaz rasporeda." }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)
@@ -95,7 +98,7 @@ fun TrainingScheduleScreen(
                     modifier = Modifier.testTag("schedule_error"))
             }
             else -> item {
-                // Ekran zna samo za sucelje; koji je prikaz odabran odlucuje AppContainer.
+                // Ekran koristi odabrani prikaz preko zajednickog sucelja.
                 // Prazan popis se takoder salje prikazu jer on sam odlucuje kako ga prikazati.
                 scheduleView.Content(
                     trainings = state.visibleTrainings.map { ScheduleTrainingMapper.fromTraining(it) },
