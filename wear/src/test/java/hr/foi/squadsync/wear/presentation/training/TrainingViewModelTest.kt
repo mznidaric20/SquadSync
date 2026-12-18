@@ -383,6 +383,87 @@ class TrainingViewModelTest {
         )
     }
 
+    @Test
+    fun trainingCanCompleteWithoutHeartRateMeasurements() = runTest {
+        viewModel.startTraining()
+        runCurrent()
+
+        source.durationSeconds = 60
+
+        viewModel.stopTraining()
+        runCurrent()
+
+        val state = viewModel.uiState.value
+        val completed = viewModel.completedTrainings.value
+
+        assertTrue(state.isCompleted)
+        assertNull(state.heartRateBpm)
+        assertEquals(60, state.durationSeconds)
+
+        assertEquals(1, completed.size)
+        assertTrue(completed.first().measurements.isEmpty())
+    }
+
+    @Test
+    fun failedStopDoesNotStoreCompletedTraining() = runTest {
+        viewModel.startTraining()
+        runCurrent()
+
+        source.failOnStop = true
+
+        viewModel.stopTraining()
+        runCurrent()
+
+        assertFalse(viewModel.uiState.value.isCompleted)
+        assertNotNull(viewModel.uiState.value.errorMessage)
+        assertTrue(viewModel.completedTrainings.value.isEmpty())
+    }
+
+    @Test
+    fun failedTrainingPreservesPreviouslyCompletedTraining() = runTest {
+        viewModel.startTraining()
+        runCurrent()
+
+        source.durationSeconds = 60
+
+        viewModel.stopTraining()
+        runCurrent()
+
+        val previousTraining =
+            viewModel.completedTrainings.value.first()
+
+        viewModel.startTraining()
+        runCurrent()
+
+        source.failOnRead = true
+
+        advanceTimeBy(1000)
+        runCurrent()
+
+        assertFalse(viewModel.uiState.value.isRunning)
+        assertNotNull(viewModel.uiState.value.errorMessage)
+
+        assertEquals(
+            listOf(previousTraining),
+            viewModel.completedTrainings.value
+        )
+    }
+
+    @Test
+    fun rapidStartRequestsCreateOnlyOneTraining() = runTest {
+        viewModel.startTraining()
+        viewModel.startTraining()
+        viewModel.startTraining()
+
+        runCurrent()
+
+        assertEquals(1, source.startCalls)
+        assertTrue(viewModel.uiState.value.isRunning)
+
+        viewModel.stopTraining()
+        runCurrent()
+    }
+
     private class FakeMeasurementSource : MeasurementSource {
 
         var durationSeconds = 0

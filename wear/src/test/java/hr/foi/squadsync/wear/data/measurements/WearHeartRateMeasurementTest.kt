@@ -153,6 +153,29 @@ class WearHeartRateMeasurementTest {
         )
     }
 
+    @Test
+    fun measurementSnapshotIsNotModifiedByNewReadings() = runTest {
+        source.start(participantId)
+
+        sensor.emit(80.0)
+
+        val firstSnapshot = source.getMeasurements()
+
+        sensor.emit(100.0)
+        sensor.emit(120.0)
+
+        val finalSnapshot = source.stop()
+
+        assertEquals(1, firstSnapshot.measurements.size)
+        assertEquals(3, finalSnapshot.measurements.size)
+
+        assertEquals(
+            80.0,
+            firstSnapshot.measurements.first().value,
+            0.001
+        )
+    }
+
     private class FakeHeartRateSensor : HeartRateSensor {
 
         var startCalls = 0
