@@ -37,9 +37,10 @@ Pritisak na karticu poziva `onTrainingSelected` s izvornim `ScheduleTraining`
 objektom. Aplikacija zatim odlučuje koji ekran otvoriti. Modul koristi samo
 primljene podatke i tipove iz ugovora, bez ovisnosti o `app` ili `schedule-list`.
 
-Prepoznavanje modula i odabir prikaza u aplikaciji pripadaju podzadacima
-SCRUM-203 i SCRUM-204. Trenutačno aplikacija i dalje koristi postojeći popis;
-kalendar se još ne nudi korisniku.
+SCRUM-203 uključuje kalendar u aplikaciju i automatski ga prepoznaje preko
+`ServiceLoadera`. Način registracije opisan je u [dokumentaciji modula](../docs/SCHEDULE_MODULES.md).
+SCRUM-204 dodaje opcije odabira na ekranu. Trenutačno aplikacija i dalje koristi
+početni prikaz popisa; kalendar se još ne nudi korisniku za odabir.
 
 ## Provjera
 
@@ -93,7 +94,7 @@ Za pokretanje treba biti spojen uređaj ili pokrenut emulator s API-jem 28 ili n
 Izvještaj je u `schedule-calendar/build/reports/androidTests/connected/debug/index.html`.
 CI prevodi i pokreće ove testove uz postojeće Android testove aplikacije te sprema
 izvještaje ako provjera padne. Testovi provjeravaju događaj odabira treninga;
-povezivanje kalendara s navigacijom aplikacije slijedi kroz SCRUM-203 i SCRUM-204.
+opcije odabira i prebacivanje prikaza u aplikaciji slijede kroz SCRUM-204.
 
 ## Dosadašnje provjere
 
