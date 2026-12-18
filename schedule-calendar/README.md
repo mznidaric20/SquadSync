@@ -39,8 +39,9 @@ primljene podatke i tipove iz ugovora, bez ovisnosti o `app` ili `schedule-list`
 
 SCRUM-203 uključuje kalendar u aplikaciju i automatski ga prepoznaje preko
 `ServiceLoadera`. Način registracije opisan je u [dokumentaciji modula](../docs/SCHEDULE_MODULES.md).
-SCRUM-204 dodaje opcije odabira na ekranu. Trenutačno aplikacija i dalje koristi
-početni prikaz popisa; kalendar se još ne nudi korisniku za odabir.
+Drugi dio SCRUM-204 dodaje opcije odabira na ekranu rasporeda. Korisnik može
+prebacivati popis i kalendar uz iste učitane treninge. Svaki prikaz pamti svoj
+odabir datuma, a kalendar i prikazani mjesec.
 
 ## Provjera
 
@@ -94,7 +95,7 @@ Za pokretanje treba biti spojen uređaj ili pokrenut emulator s API-jem 28 ili n
 Izvještaj je u `schedule-calendar/build/reports/androidTests/connected/debug/index.html`.
 CI prevodi i pokreće ove testove uz postojeće Android testove aplikacije te sprema
 izvještaje ako provjera padne. Testovi provjeravaju događaj odabira treninga;
-opcije odabira i prebacivanje prikaza u aplikaciji slijede kroz SCRUM-204.
+šire provjere prebacivanja u aplikaciji dovršavaju se u završnom dijelu SCRUM-204.
 
 ## Dosadašnje provjere
 

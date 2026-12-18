@@ -1,47 +1,55 @@
 package hr.foi.squadsync.ui.trainings
 
-import android.app.DatePickerDialog
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.trainings.TrainingError
 import hr.foi.squadsync.schedule.core.ScheduleView
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import hr.foi.squadsync.domain.trainings.Training
 
 @Composable
 fun TrainingScheduleScreen(
     teamName: String,
     state: TrainingScheduleUiState,
-    onSelectDate: (LocalDate?) -> Unit,
     onReload: () -> Unit,
     onCreateTraining: () -> Unit,
     onBack: () -> Unit,
     scheduleViews: List<ScheduleView>,
     onAssignTraining: ((Training) -> Unit)? = null
 ) {
-    val context = LocalContext.current
-    val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy.")
-    // Ekran prima sve prikaze; mogucnost promjene dodaje sljedeci dio SCRUM-204.
-    val scheduleView = scheduleViews.firstOrNull { it.id == "list" }
+    val initialView = scheduleViews.firstOrNull { it.id == "list" }
         ?: checkNotNull(scheduleViews.firstOrNull()) { "Nije pronaden nijedan prikaz rasporeda." }
+    var selectedViewId by rememberSaveable { mutableStateOf(initialView.id) }
+    val scheduleView = scheduleViews.firstOrNull { it.id == selectedViewId } ?: initialView
+    val viewStates = rememberSaveableStateHolder()
+    // Svi prikazi dobivaju isti cijeli raspored, bez ponovnog dohvata pri prebacivanju.
+    val trainings = remember(state.trainings) {
+        state.trainings.map { ScheduleTrainingMapper.fromTraining(it) }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)
@@ -55,24 +63,20 @@ fun TrainingScheduleScreen(
                 modifier = Modifier.testTag("schedule_team_name"))
         }
         item {
-            OutlinedButton(
-                onClick = {
-                    val date = state.selectedDate ?: LocalDate.now()
-                    DatePickerDialog(
-                        context,
-                        { _, year, month, day -> onSelectDate(LocalDate.of(year, month + 1, day)) },
-                        date.year, date.monthValue - 1, date.dayOfMonth
-                    ).show()
-                },
-                modifier = Modifier.fillMaxWidth().testTag("schedule_date")
+            Text(stringResource(R.string.training_schedule_view_title),
+                style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                    .testTag("schedule_view_selector"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(state.selectedDate?.format(dateFormat)
-                    ?: stringResource(R.string.training_choose_date))
-            }
-            if (state.selectedDate != null) {
-                TextButton(onClick = { onSelectDate(null) },
-                    modifier = Modifier.testTag("schedule_all_dates")) {
-                    Text(stringResource(R.string.training_schedule_all))
+                scheduleViews.forEach { view ->
+                    FilterChip(
+                        selected = view.id == scheduleView.id,
+                        onClick = { selectedViewId = view.id },
+                        label = { Text(stringResource(view.nameRes)) },
+                        modifier = Modifier.testTag("schedule_view_${view.id}")
+                    )
                 }
             }
         }
@@ -98,17 +102,18 @@ fun TrainingScheduleScreen(
                     modifier = Modifier.testTag("schedule_error"))
             }
             else -> item {
-                // Ekran koristi odabrani prikaz preko zajednickog sucelja.
-                // Prazan popis se takoder salje prikazu jer on sam odlucuje kako ga prikazati.
-                scheduleView.Content(
-                    trainings = state.visibleTrainings.map { ScheduleTrainingMapper.fromTraining(it) },
-                    onTrainingSelected = { selected ->
-                        val training = state.visibleTrainings.find { it.id == selected.id }
-                        if (training != null && onAssignTraining != null) {
-                            onAssignTraining(training)
+                // Svaki prikaz pamti vlastiti odabir datuma i mjeseca dok nije na ekranu.
+                viewStates.SaveableStateProvider(scheduleView.id) {
+                    scheduleView.Content(
+                        trainings = trainings,
+                        onTrainingSelected = { selected ->
+                            val training = state.trainings.find { it.id == selected.id }
+                            if (training != null && onAssignTraining != null) {
+                                onAssignTraining(training)
+                            }
                         }
-                    }
-                )
+                    )
+                }
             }
         }
 

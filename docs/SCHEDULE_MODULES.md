@@ -46,14 +46,22 @@ Svaki `id` mora biti jedinstven; ponovljena oznaka prijavljuje grešku.
 
 Prvi dio SCRUM-204 prosljeđuje cijeli popis iz `AppContainer` kroz `MainActivity`,
 `SquadSyncApp` i `TrainingScheduleRoute` do ekrana `TrainingScheduleScreen`.
-Ekran zasad uzima učitani prikaz s oznakom `list` kao početni prikaz.
+Ekran uzima učitani prikaz s oznakom `list` kao početni prikaz.
 Ako popis nije uključen, uzima prvi dostupni prikaz. Ako nijedan modul nije
 registriran, `AppContainer` prijavljuje jasnu grešku konfiguracije.
 U aplikacijskom Kotlin kodu nema popisa klasa prikaza niti poziva njihovih konstruktora.
 
-Sljedeći dio SCRUM-204 dodaje opcije odabira, prebacivanje prikaza i očuvanje
-podataka i stanja. Završni dio dodaje testove prebacivanja i dokumentira rezultate.
-Trenutačno se i dalje prikazuje početni popis.
+Drugi dio SCRUM-204 dodaje opcije „Način prikaza” iz `id` i `nameRes` pronađenih
+implementacija. Odabrana oznaka sprema se pomoću `rememberSaveable`. Ako spremljeni
+prikaz više nije dostupan, ekran koristi početni dostupni prikaz.
+
+Oba modula dobivaju isti cijeli popis učitanih treninga. Prebacivanje ne poziva
+repozitorij. Filtar datuma pripada modulu popisa, a kalendar sam bira svoj dan.
+`rememberSaveableStateHolder` čuva stanje svakog prikaza prema njegovu `id`, pa
+povratak vraća prethodni odabir dana i mjeseca. Stanje ekrana vezano je uz korisnika
+i momčad. Oba prikaza koriste isti događaj odabira treninga za postojeću navigaciju.
+
+Završni dio SCRUM-204 dodaje šire testove prebacivanja i dokumentira rezultate.
 
 ## Dodavanje novog prikaza
 
@@ -95,3 +103,12 @@ Prvi dio SCRUM-204 provjeren 18. 12. 2026.:
 - Na Pixel 8 emulatoru s API-jem 36 prošlo je 10 postojećih testova ekrana rasporeda
   uz oba pronađena prikaza i 2 testa registracije, bez preskočenih testova.
 - Uspjele su debug izgradnja aplikacije, izgradnja testnog APK-a i lint aplikacije.
+
+Drugi dio SCRUM-204 provjeren 18. 12. 2026.:
+
+- Prošao je 271 jedinični test aplikacije i 5 testova modula popisa. Test filtriranja
+  datuma premješten je iz aplikacije u modul koji sada upravlja filtrom.
+- Na Pixel 8 emulatoru s API-jem 36 prošlo je svih 13 ciljanih Android testova,
+  uključujući prebacivanje prikaza, očuvanje njihovih datuma i provjeru broja dohvata.
+- Uspjele su debug izgradnja aplikacije, izgradnja testnog APK-a i lint aplikacije
+  i modula popisa.

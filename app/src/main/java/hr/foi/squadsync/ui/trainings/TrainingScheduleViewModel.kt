@@ -6,8 +6,6 @@ import hr.foi.squadsync.domain.trainings.Training
 import hr.foi.squadsync.domain.trainings.TrainingError
 import hr.foi.squadsync.domain.trainings.TrainingException
 import hr.foi.squadsync.domain.trainings.TrainingRepository
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -19,15 +17,9 @@ import kotlinx.coroutines.launch
 
 data class TrainingScheduleUiState(
     val trainings: List<Training> = emptyList(),
-    val selectedDate: LocalDate? = null,
     val isLoading: Boolean = true,
     val error: TrainingError? = null
-) {
-    val visibleTrainings: List<Training>
-        get() = trainings.filter {
-            selectedDate == null || it.startsAt.atZone(ZoneId.systemDefault()).toLocalDate() == selectedDate
-        }
-}
+)
 
 class TrainingScheduleViewModel(
     private val repository: TrainingRepository?,
@@ -58,10 +50,6 @@ class TrainingScheduleViewModel(
                 state.update { it.copy(trainings = emptyList(), isLoading = false, error = error) }
             }
         }
-    }
-
-    fun selectDate(date: LocalDate?) {
-        state.update { it.copy(selectedDate = date) }
     }
 
     fun onScreenClosed() {

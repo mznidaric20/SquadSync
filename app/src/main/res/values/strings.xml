@@ -194,7 +194,7 @@
     <string name="training_invalid_time">Odaberi važeći datum i vrijeme u budućnosti.</string>
     <string name="training_data_unavailable">Raspored nije dostupan. Provjeri vezu i pokušaj ponovno.</string>
     <string name="training_schedule_title">Raspored treninga</string>
-    <string name="training_schedule_all">Svi planirani termini</string>
+    <string name="training_schedule_view_title">Način prikaza</string>
     <string name="training_schedule_unavailable">Raspored treninga trenutačno nije dostupan. Pokušaj ponovno.</string>
     <string name="training_schedule_reload">Osvježi raspored</string>
     <string name="training_schedule_back">Natrag</string>

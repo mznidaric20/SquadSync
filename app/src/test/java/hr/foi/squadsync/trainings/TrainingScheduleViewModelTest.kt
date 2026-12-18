@@ -8,7 +8,6 @@ import hr.foi.squadsync.domain.trainings.TrainingRepository
 import hr.foi.squadsync.ui.trainings.TrainingScheduleViewModel
 import java.time.Instant
 import java.time.LocalDateTime
-import java.time.ZoneId
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
@@ -34,18 +33,6 @@ class TrainingScheduleViewModelTest {
         assertEquals("seniori", repository.requestedTeamId)
         assertEquals(listOf(first, second), viewModel.uiState.value.trainings)
         assertFalse(viewModel.uiState.value.isLoading)
-    }
-
-    @Test fun selectedDateFiltersLoadedTrainingsAndCanBeCleared() = runTest {
-        repository.trainings = listOf(first, second)
-        viewModel.refresh()
-        runCurrent()
-        viewModel.selectDate(first.startsAt.atZone(ZoneId.systemDefault()).toLocalDate())
-
-        assertEquals(listOf(first), viewModel.uiState.value.visibleTrainings)
-        viewModel.selectDate(null)
-        assertEquals(listOf(first, second), viewModel.uiState.value.visibleTrainings)
-        assertEquals(1, repository.calls)
     }
 
     @Test fun failedRefreshRemovesOldTrainingsAndAllowsRetry() = runTest {
@@ -96,7 +83,7 @@ class TrainingScheduleViewModelTest {
         viewModel.refresh()
         runCurrent()
 
-        assertTrue(viewModel.uiState.value.visibleTrainings.isEmpty())
+        assertTrue(viewModel.uiState.value.trainings.isEmpty())
         assertEquals(TrainingError.ACCESS_DENIED, viewModel.uiState.value.error)
     }
 }
@@ -106,11 +93,9 @@ private class ScheduleTestRepository : TrainingRepository {
     var error: TrainingError? = null
     var gate: CompletableDeferred<Unit>? = null
     var requestedTeamId: String? = null
-    var calls = 0
 
     override suspend fun getTrainings(teamId: String): List<Training> {
         requestedTeamId = teamId
-        calls++
         gate?.await()
         error?.let { throw TrainingException(it) }
         return trainings
