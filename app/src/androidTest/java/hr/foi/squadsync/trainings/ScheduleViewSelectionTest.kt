@@ -48,18 +48,18 @@ class ScheduleViewSelectionTest {
     }
 
     @Test
-    fun bothViewsReturnTheOriginalTrainingToTheScreenCallback() {
+    fun allViewsReturnTheOriginalTrainingToTheScreenCallback() {
         val selected = mutableListOf<Training>()
         compose.setContent { ScheduleContent { selected.add(it) } }
 
-        click("scheduled_today")
-        click("schedule_view_calendar")
-        click("scheduled_today")
+        views.forEach { view ->
+            click("schedule_view_${view.id}")
+            click("scheduled_today")
+        }
 
         compose.runOnIdle {
-            assertEquals(2, selected.size)
-            assertSame(todayTraining, selected[0])
-            assertSame(todayTraining, selected[1])
+            assertEquals(views.size, selected.size)
+            selected.forEach { assertSame(todayTraining, it) }
         }
     }
 

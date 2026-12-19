@@ -129,6 +129,16 @@ class TrainingScheduleScreenTest {
         clickSchedule("schedule_view_calendar")
         compose.onNodeWithTag("scheduled_calendar_other").assertExists()
         compose.onNodeWithTag("scheduled_today").assertDoesNotExist()
+
+        clickSchedule("schedule_view_weekly")
+        compose.onNodeWithTag("schedule_view_weekly").assertIsSelected()
+        compose.onNodeWithTag("schedule_weekly").assertExists()
+        compose.onNodeWithTag("scheduled_today").assertExists()
+
+        clickSchedule("schedule_view_list")
+        compose.onNodeWithTag("scheduled_first").assertExists()
+        compose.onNodeWithTag("scheduled_later").assertDoesNotExist()
+        compose.onNodeWithTag("scheduled_today").assertDoesNotExist()
         assertEquals(loadsBeforeSwitch, repository.loads)
     }
 

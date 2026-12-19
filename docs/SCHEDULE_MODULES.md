@@ -8,6 +8,7 @@ preko `ScheduleViewLoader` iz modula `schedule-core`.
 app -> schedule-core
 app -> schedule-list -> schedule-core
 app -> schedule-calendar -> schedule-core
+app (debug) -> schedule-weekly -> schedule-core
 ```
 
 ## Kako radi registracija
@@ -30,12 +31,12 @@ U kalendarskom modulu sadrži:
 hr.foi.squadsync.schedule.calendar.CalendarScheduleView
 ```
 
-Klasa mora biti javna i imati javni konstruktor bez argumenata, što obje
+Klasa mora biti javna i imati javni konstruktor bez argumenata, što sve
 postojeće Kotlin klase već imaju. `ServiceLoader` stvara objekte, a aplikacija
 ih koristi kroz zajedničko sučelje.
 
-`app/build.gradle.kts` uključuje oba modula i spaja njihove registracijske
-datoteke pomoću `packaging.resources.merges`. Tako oba retka završe u APK-u.
+`app/build.gradle.kts` uključuje module i spaja njihove registracijske
+datoteke pomoću `packaging.resources.merges`. Tako svi dostupni retci završe u APK-u.
 `schedule-core/consumer-rules.pro` čuva nazive implementacija i njihove
 konstruktore pri R8 optimizaciji.
 
@@ -55,11 +56,11 @@ Ekran prikazuje opcije „Način prikaza” iz `id` i `nameRes` pronađenih
 implementacija. Odabrana oznaka sprema se pomoću `rememberSaveable`. Ako spremljeni
 prikaz više nije dostupan, ekran koristi početni dostupni prikaz.
 
-Oba modula dobivaju isti cijeli popis učitanih treninga. Prebacivanje ne poziva
+Svi moduli dobivaju isti cijeli popis učitanih treninga. Prebacivanje ne poziva
 repozitorij. Filtar datuma pripada modulu popisa, a kalendar sam bira svoj dan.
 `rememberSaveableStateHolder` čuva stanje svakog prikaza prema njegovu `id`, pa
 povratak vraća prethodni odabir dana i mjeseca. Stanje ekrana vezano je uz korisnika
-i momčad. Oba prikaza koriste isti događaj odabira treninga za postojeću navigaciju.
+i momčad. Svi prikazi koriste isti događaj odabira treninga za postojeću navigaciju.
 
 ## Kako isprobati odabir prikaza
 
@@ -68,7 +69,9 @@ i momčad. Oba prikaza koriste isti događaj odabira treninga za postojeću navi
    dana i pristup svim učitanim treninzima te momčadi.
 3. Vrati se na „Popis”. Prethodni filtar datuma ostaje odabran. Isto vrijedi za
    odabrani dan i mjesec pri povratku na „Kalendar”.
-4. Pritisak na trening u oba prikaza šalje odabrani trening postojećoj navigaciji.
+4. U debug aplikaciji odaberi i „Tjedni”. Njegovi gumbi mijenjaju tjedan, a povratak
+   na druge prikaze zadržava njihove filtre.
+5. Pritisak na trening u svakom prikazu šalje odabrani trening postojećoj navigaciji.
    Opcija „Osvježi raspored” zasebno ponovno dohvaća podatke.
 
 ## Dodavanje novog prikaza
@@ -80,26 +83,43 @@ i momčad. Oba prikaza koriste isti događaj odabira treninga za postojeću navi
 3. Uključi modul u `settings.gradle.kts` i ovisnosti aplikacije u `app/build.gradle.kts`.
 
 `ScheduleViewLoader` i aplikacijske Kotlin datoteke ne treba mijenjati.
-Prvi dio SCRUM-205 dodaje samostalni [ogledni tjedni modul](../schedule-weekly/README.md).
-On već implementira i registrira zajednički ugovor. Povezivanje s debug izgradnjom
-aplikacije i provjera automatskog odabira slijede u drugom dijelu.
+
+## Provjera proširivosti tjednim modulom (SCRUM-205)
+
+[Ogledni tjedni modul](../schedule-weekly/README.md) ovisi samo o `schedule-core`
+i registrira klasu `hr.foi.squadsync.schedule.weekly.WeeklyScheduleView`.
+U `settings.gradle.kts` dodan je `include(":schedule-weekly")`, a u ovisnosti
+aplikacije:
+
+```kotlin
+debugImplementation(project(":schedule-weekly"))
+```
+
+Debug APK sadrži tri registracije: `calendar`, `list` i `weekly`. Release APK
+sadrži `calendar` i `list`, jer je treći modul ogledni primjer. Za uključivanje
+modula u sve varijante aplikacije koristi se `implementation`.
+
+Postojeća postavka `packaging.resources.merges` i R8 pravila ne mijenjaju se.
+Nije mijenjan postojeći aplikacijski Kotlin kod, učitavač ni moduli popisa i
+kalendara. Novi izbor na ekranu nastaje iz registracije modula.
 
 ## Provjera
 
 `ScheduleViewDiscoveryTest` na uređaju provjerava da zapakirana aplikacija
-otkriva popis i kalendar s ispravnim nazivima te da `AppContainer` zadržava
+otkriva popis, kalendar i tjedni prikaz s ispravnim nazivima te da `AppContainer` zadržava
 sve otkrivene prikaze dostupnima za prosljeđivanje ekranu.
 
 Postojeći `TrainingScheduleScreenTest` provjerava prebacivanje bez dodatnog dohvata
-i očuvanje zasebnih filtara datuma. `ScheduleViewSelectionTest` dodaje samo dvije
-provjere: obnovu odabranog prikaza i datuma iz spremljenog stanja te vraćanje
-izvornog treninga iz oba prikaza kroz isti callback ekrana.
+i očuvanje zasebnih filtara datuma, uključujući prelazak na tjedni prikaz.
+`ScheduleViewSelectionTest` provjerava obnovu odabranog prikaza i datuma iz
+spremljenog stanja te vraćanje izvornog treninga iz svih pronađenih prikaza
+kroz isti callback ekrana. SCRUM-205 proširuje te postojeće provjere.
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest :schedule-list:testDebugUnitTest
-.\gradlew.bat :app:assembleDebug :app:assembleRelease :app:lintDebug :schedule-core:lintDebug
+.\gradlew.bat :app:testDebugUnitTest :schedule-list:testDebugUnitTest :schedule-weekly:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease :app:lintDebug :schedule-weekly:lintDebug
 .\gradlew.bat :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=hr.foi.squadsync.trainings.ScheduleViewDiscoveryTest"
-.\gradlew.bat :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=hr.foi.squadsync.trainings.ScheduleViewSelectionTest,hr.foi.squadsync.trainings.TrainingScheduleScreenTest#switchingViewsKeepsTheirDatesAndDoesNotReloadTrainings"
+.\gradlew.bat :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=hr.foi.squadsync.trainings.ScheduleViewSelectionTest#allViewsReturnTheOriginalTrainingToTheScreenCallback,hr.foi.squadsync.trainings.TrainingScheduleScreenTest#switchingViewsKeepsTheirDatesAndDoesNotReloadTrainings"
 ```
 
 Za posljednju naredbu treba pokrenut emulator ili spojen Android uređaj.
@@ -136,3 +156,14 @@ Završni dio SCRUM-204 provjeren 18. 12. 2026.:
   postojeći test prebacivanja, ukupno 3 ciljane provjere bez preskočenih testova.
 - Uspjele su izgradnja testnog APK-a, optimizirana release izgradnja aplikacije
   i lint. Release APK sadrži registracije popisa i kalendara.
+
+Završni dio SCRUM-205 provjeren 19. 12. 2026.:
+
+- Prošao je 271 jedinični test aplikacije i 1 test tjednog modula.
+- Na Pixel 8 emulatoru s API-jem 36 prošle su 4 ciljane Android provjere bez
+  preskočenih testova: 2 testa registracije, callback svih prikaza i prebacivanje
+  bez ponovnog dohvata uz očuvanje filtra popisa. Prošireni su postojeći testovi.
+- Uspjele su debug izgradnja aplikacije, izgradnja testnog APK-a, optimizirana
+  release izgradnja te lint aplikacije i tjednog modula.
+- Pregled APK-ova potvrdio je tri registracije u debug verziji i dvije u release
+  verziji. Postojeći aplikacijski Kotlin kod nije mijenjan za dodavanje trećeg prikaza.

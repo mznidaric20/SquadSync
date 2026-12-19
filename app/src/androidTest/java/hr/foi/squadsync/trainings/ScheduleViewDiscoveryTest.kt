@@ -16,9 +16,11 @@ class ScheduleViewDiscoveryTest {
 
         val views = ScheduleViewLoader.load()
 
-        assertEquals(listOf("calendar", "list"), views.map { it.id })
-        assertEquals(mapOf("calendar" to "Kalendar", "list" to "Popis"),
-            views.associate { it.id to context.getString(it.nameRes) })
+        assertEquals(listOf("calendar", "list", "weekly"), views.map { it.id })
+        assertEquals(
+            mapOf("calendar" to "Kalendar", "list" to "Popis", "weekly" to "Tjedni"),
+            views.associate { it.id to context.getString(it.nameRes) }
+        )
     }
 
     @Test
@@ -28,6 +30,6 @@ class ScheduleViewDiscoveryTest {
 
         val container = application.container
 
-        assertEquals(listOf("calendar", "list"), container.scheduleViews.map { it.id })
+        assertEquals(listOf("calendar", "list", "weekly"), container.scheduleViews.map { it.id })
     }
 }
