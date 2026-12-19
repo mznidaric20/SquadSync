@@ -13,6 +13,8 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.serialization.Serializable
 import java.time.Instant
+import hr.foi.squadsync.domain.plans.PlanExercise
+import hr.foi.squadsync.domain.trainings.AssignedTrainingExercise
 
 class SupabaseAssignedTrainingDataSource(
     private val client: SupabaseClient
@@ -38,7 +40,9 @@ class SupabaseAssignedTrainingDataSource(
                 .select(
                     columns = Columns.raw(
                         "id,momcad_id,pocetak,naziv,plan_id," +
-                                "planovi_treninga(naziv)," +
+                                "planovi_treninga(naziv,stavke_plana(" +
+                                "id,redni_broj,serije,ponavljanja,opterecenje_kg," +
+                                "vjezbe(id,naziv)))," +
                                 "sudionici_treninga!inner(sportas_id)"
                     )
                 ) {
@@ -62,7 +66,28 @@ class SupabaseAssignedTrainingDataSource(
                             ?: "Trening",
                         teamId = row.momcad_id,
                         planId = row.plan_id,
-                        startsAt = Instant.parse(row.pocetak)
+                        startsAt = Instant.parse(row.pocetak),
+                        exercises = row.planovi_treninga
+                            ?.stavke_plana
+                            .orEmpty()
+                            .sortedBy { it.redni_broj }
+                            .map { item ->
+                                val exercise = item.vjezbe
+                                    ?: throw AssignedTrainingException(
+                                        AssignedTrainingError.DATA_UNAVAILABLE
+                                    )
+
+                                AssignedTrainingExercise(
+                                    planItemId = item.id,
+                                    exercise = PlanExercise(
+                                        id = exercise.id,
+                                        name = exercise.naziv,
+                                        sets = item.serije,
+                                        repetitions = item.ponavljanja,
+                                        weightKg = item.opterecenje_kg
+                                    )
+                                )
+                            }
                     )
                 }
 
@@ -92,6 +117,23 @@ private data class AssignedTrainingRow(
 
 @Serializable
 private data class AthleteTrainingPlanRow(
+    val naziv: String,
+    val stavke_plana: List<AthletePlanItemRow> = emptyList()
+)
+
+@Serializable
+private data class AthletePlanItemRow(
+    val id: String,
+    val redni_broj: Int,
+    val serije: Int? = null,
+    val ponavljanja: Int? = null,
+    val opterecenje_kg: Double? = null,
+    val vjezbe: AthletePlanExerciseRow? = null
+)
+
+@Serializable
+private data class AthletePlanExerciseRow(
+    val id: String,
     val naziv: String
 )
 

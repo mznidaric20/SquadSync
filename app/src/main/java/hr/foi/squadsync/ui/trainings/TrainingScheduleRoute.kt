@@ -22,7 +22,8 @@ fun TrainingScheduleRoute(
     onCreateTraining: () -> Unit,
     onBack: () -> Unit,
     scheduleView: ScheduleView,
-    onAssignTraining: ((Training) -> Unit)? = null
+    onAssignTraining: ((Training) -> Unit)? = null,
+    onRecordAttendance: ((Training) -> Unit)? = null
 ) {
     val factory = remember(repository, teamId) {
         viewModelFactory {
@@ -47,6 +48,8 @@ fun TrainingScheduleRoute(
         onCreateTraining = onCreateTraining,
         onBack = onBack,
         scheduleView = scheduleView,
-        onAssignTraining = onAssignTraining
+        onAssignTraining = onAssignTraining,
+        onRecordAttendance = onRecordAttendance,
+        onIncludePast = viewModel::includePastTrainings
     )
 }

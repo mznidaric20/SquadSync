@@ -43,6 +43,15 @@ import hr.foi.squadsync.data.trainings.DefaultAssignedTrainingRepository
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
 import hr.foi.squadsync.schedule.core.ScheduleView
 import hr.foi.squadsync.schedule.list.ListScheduleView
+import hr.foi.squadsync.data.remote.SupabaseTrainingResultDataSource
+import hr.foi.squadsync.data.trainings.DefaultTrainingResultRepository
+import hr.foi.squadsync.domain.trainings.TrainingResultRepository
+import hr.foi.squadsync.data.remote.SupabaseTrainingHistoryDataSource
+import hr.foi.squadsync.data.trainings.DefaultTrainingHistoryRepository
+import hr.foi.squadsync.domain.trainings.TrainingHistoryRepository
+import hr.foi.squadsync.domain.attendance.AttendanceRepository
+import hr.foi.squadsync.data.attendance.DefaultAttendanceRepository
+import hr.foi.squadsync.data.remote.SupabaseAttendanceDataSource
 
 class AppContainer(context: Context) {
 
@@ -125,6 +134,10 @@ class AppContainer(context: Context) {
     // Jedino mjesto koje zna koji je prikaz rasporeda odabran, ostatak aplikacije vidi samo sucelje
     val scheduleView: ScheduleView = ListScheduleView()
 
+    val attendanceRepository: AttendanceRepository? = supabaseClient?.let {
+        DefaultAttendanceRepository(authRepository, teamRepository, SupabaseAttendanceDataSource(it))
+    }
+
     val planExerciseRepository: PlanExerciseRepository? = supabaseClient?.let {
         SupabasePlanExerciseRepository(it, authRepository)
     }
@@ -157,5 +170,15 @@ class AppContainer(context: Context) {
                 authRepository = authRepository,
                 dataSource = SupabaseAssignedTrainingDataSource(it)
             )
+        }
+
+    val trainingHistoryRepository: TrainingHistoryRepository? =
+        supabaseClient?.let {
+            DefaultTrainingHistoryRepository(authRepository, SupabaseTrainingHistoryDataSource(it))
+        }
+
+    val trainingResultRepository: TrainingResultRepository? =
+        supabaseClient?.let {
+            DefaultTrainingResultRepository(authRepository, SupabaseTrainingResultDataSource(it))
         }
 }

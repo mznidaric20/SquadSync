@@ -88,6 +88,21 @@ class TrainingScheduleViewModelTest {
         assertNull(viewModel.uiState.value.error)
     }
 
+    @Test fun historyFilterReloadsAndSurvivesReturningFromAttendance() = runTest {
+        viewModel.selectDate(first.startsAt.atZone(ZoneId.systemDefault()).toLocalDate())
+        viewModel.includePastTrainings(true)
+        runCurrent()
+        assertTrue(repository.requestedIncludePast)
+        assertNull(viewModel.uiState.value.selectedDate)
+        viewModel.onScreenClosed()
+        viewModel.refresh()
+        runCurrent()
+        assertTrue(repository.requestedIncludePast)
+        viewModel.includePastTrainings(false)
+        runCurrent()
+        assertFalse(repository.requestedIncludePast)
+    }
+
     @Test fun deniedAccessClearsPreviouslyLoadedTrainings() = runTest {
         repository.trainings = listOf(first)
         viewModel.refresh()
@@ -107,8 +122,10 @@ private class ScheduleTestRepository : TrainingRepository {
     var gate: CompletableDeferred<Unit>? = null
     var requestedTeamId: String? = null
     var calls = 0
+    var requestedIncludePast = false
 
-    override suspend fun getTrainings(teamId: String): List<Training> {
+    override suspend fun getTrainings(teamId: String, includePast: Boolean): List<Training> {
+        requestedIncludePast = includePast
         requestedTeamId = teamId
         calls++
         gate?.await()

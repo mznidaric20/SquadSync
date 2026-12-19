@@ -44,6 +44,12 @@ class RoleAccessPolicyTest {
     }
 
     @Test
+    fun onlyAthletesCanViewTrainingHistory() {
+        assertTrue(RoleAccessPolicy.canAccess(UserRole.ATHLETE, AccessAction.VIEW_TRAINING_HISTORY))
+        assertFalse(RoleAccessPolicy.canAccess(UserRole.COACH, AccessAction.VIEW_TRAINING_HISTORY))
+    }
+
+    @Test
     fun athleteCanViewAssignedTrainings() {
         assertTrue(
             RoleAccessPolicy.canAccess(
