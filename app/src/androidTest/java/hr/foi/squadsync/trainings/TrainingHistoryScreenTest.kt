@@ -14,6 +14,7 @@ import hr.foi.squadsync.data.local.LocalConsentRepository
 import hr.foi.squadsync.data.local.LocalTeamJoinRepository
 import hr.foi.squadsync.domain.trainings.*
 import hr.foi.squadsync.teams.TeamStoryScenario
+import hr.foi.squadsync.schedule.list.ListScheduleView
 import hr.foi.squadsync.ui.auth.SquadSyncApp
 import hr.foi.squadsync.ui.theme.SquadSyncTheme
 import kotlinx.coroutines.CompletableDeferred
@@ -55,7 +56,7 @@ class TrainingHistoryScreenTest {
             activity.setContent {
                 SquadSyncTheme {
                     SquadSyncApp(
-                        scenario.auth, LocalTeamJoinRepository(), LocalConsentRepository(),
+                        scenario.auth, LocalTeamJoinRepository(), LocalConsentRepository(), ListScheduleView(),
                         trainingHistoryRepository = repository
                     )
                 }

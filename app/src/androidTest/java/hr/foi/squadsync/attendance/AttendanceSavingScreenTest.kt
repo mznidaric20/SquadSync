@@ -16,6 +16,7 @@ import hr.foi.squadsync.domain.auth.AuthSession
 import hr.foi.squadsync.domain.trainings.Training
 import hr.foi.squadsync.domain.trainings.TrainingRepository
 import hr.foi.squadsync.teams.TeamStoryScenario
+import hr.foi.squadsync.schedule.list.ListScheduleView
 import hr.foi.squadsync.ui.auth.SquadSyncApp
 import hr.foi.squadsync.ui.theme.SquadSyncTheme
 import java.io.File
@@ -84,7 +85,7 @@ class AttendanceSavingScreenTest {
         }
         compose.setContent {
             SquadSyncTheme(darkTheme = false) {
-                SquadSyncApp(scenario.auth, LocalTeamJoinRepository(), LocalConsentRepository(),
+                SquadSyncApp(scenario.auth, LocalTeamJoinRepository(), LocalConsentRepository(), ListScheduleView(),
                     teamRepository = scenario.repository, trainingRepository = trainings, attendanceRepository = attendance)
             }
         }
@@ -97,6 +98,8 @@ class AttendanceSavingScreenTest {
         waitFor("training_schedule")
     }
     private fun openAttendance(trainingId: String) {
+        // Prvo se odabere trening, zatim ekran nudi radnju evidencije prisutnosti
+        clickSchedule("scheduled_$trainingId")
         clickSchedule("record_attendance_$trainingId")
         waitFor("attendance_unmarked_count")
     }

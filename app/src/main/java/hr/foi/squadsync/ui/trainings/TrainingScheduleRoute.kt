@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import hr.foi.squadsync.domain.trainings.TrainingRepository
 import hr.foi.squadsync.domain.trainings.Training
+import hr.foi.squadsync.schedule.core.ScheduleView
 
 @Composable
 fun TrainingScheduleRoute(
@@ -20,6 +21,7 @@ fun TrainingScheduleRoute(
     repository: TrainingRepository?,
     onCreateTraining: () -> Unit,
     onBack: () -> Unit,
+    scheduleView: ScheduleView,
     onAssignTraining: ((Training) -> Unit)? = null,
     onRecordAttendance: ((Training) -> Unit)? = null
 ) {
@@ -45,6 +47,7 @@ fun TrainingScheduleRoute(
         onReload = viewModel::refresh,
         onCreateTraining = onCreateTraining,
         onBack = onBack,
+        scheduleView = scheduleView,
         onAssignTraining = onAssignTraining,
         onRecordAttendance = onRecordAttendance,
         onIncludePast = viewModel::includePastTrainings

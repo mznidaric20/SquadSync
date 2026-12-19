@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
                         repository = container.authRepository,
                         teamJoinRepository = container.teamJoinRepository,
                         consentRepository = container.consentRepository,
+                        scheduleView = container.scheduleView,
                         createTeamRepository = container.createTeamRepository,
                         teamListRepository = container.teamListRepository,
                         teamRepository = container.teamRepository,

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hr.foi.squadsync.data.local.LocalConsentRepository
+import hr.foi.squadsync.schedule.list.ListScheduleView
 import hr.foi.squadsync.data.local.LocalTeamJoinRepository
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.plans.PlanExercise
@@ -134,6 +135,7 @@ class TrainingPlanScreenTest {
                         repository = scenario.auth,
                         teamJoinRepository = LocalTeamJoinRepository(),
                         consentRepository = LocalConsentRepository(),
+                        scheduleView = ListScheduleView(),
                         teamRepository = scenario.repository,
                         planExerciseRepository = repository
                     )
