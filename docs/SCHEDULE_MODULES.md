@@ -80,7 +80,9 @@ i momčad. Oba prikaza koriste isti događaj odabira treninga za postojeću navi
 3. Uključi modul u `settings.gradle.kts` i ovisnosti aplikacije u `app/build.gradle.kts`.
 
 `ScheduleViewLoader` i aplikacijske Kotlin datoteke ne treba mijenjati.
-Provjera proširivosti zasebnim trećim modulom pripada SCRUM-205.
+Prvi dio SCRUM-205 dodaje samostalni [ogledni tjedni modul](../schedule-weekly/README.md).
+On već implementira i registrira zajednički ugovor. Povezivanje s debug izgradnjom
+aplikacije i provjera automatskog odabira slijede u drugom dijelu.
 
 ## Provjera
 
