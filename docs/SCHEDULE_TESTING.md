@@ -60,7 +60,8 @@ Ukupno je uspješno 29 provjera, bez grešaka i preskočenih testova. Korištene
 postojeće testne funkcije. CI je dopunjen pokretanjem jediničnih testova modula
 popisa i spremanjem njegovih izvještaja u slučaju pada.
 
-## Sljedeći dio SCRUM-206
+## Dokumentacija modularnosti
 
-Drugi commit obuhvaća dokumentaciju DIP-a, strukture modula i dodavanja tjednog
-prikaza u Confluenceu, uz povezane upute u repozitoriju.
+DIP, struktura modula i dodavanje tjednog prikaza opisani su u
+[dokumentaciji modularnosti](SCHEDULE_MODULARITY.md) i na
+[Confluence stranici](https://student-team-codenova.atlassian.net/wiki/spaces/CodeNova/pages/17989634/Modularni+prikazi+rasporeda+SCRUM-206).

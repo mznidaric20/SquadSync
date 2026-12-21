@@ -4,6 +4,10 @@ SCRUM-203 koristi `ServiceLoader` za dohvat implementacija sučelja `ScheduleVie
 Svaki modul registrira vlastitu klasu. `AppContainer` traži dostupne prikaze
 preko `ScheduleViewLoader` iz modula `schedule-core`.
 
+Primjena DIP-a i struktura modula opisane su u
+[dokumentaciji modularnosti](SCHEDULE_MODULARITY.md), objavljenoj i u
+[Confluenceu](https://student-team-codenova.atlassian.net/wiki/spaces/CodeNova/pages/17989634/Modularni+prikazi+rasporeda+SCRUM-206).
+
 ```text
 app -> schedule-core
 app -> schedule-list -> schedule-core
