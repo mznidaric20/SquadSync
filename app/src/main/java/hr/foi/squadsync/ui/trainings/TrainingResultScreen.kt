@@ -88,6 +88,14 @@ fun TrainingResultScreen(
                 state.savedSuccessfully ->
                     Text(stringResource(R.string.training_result_saved))
             }
+            if (state.savedSuccessfully && state.newRecordCount > 0) {
+                Text(
+                    stringResource(R.string.training_result_new_record),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.testTag("training_result_new_record")
+                )
+            }
             Button(
                 onClick = onSave,
                 enabled = state.canSave,

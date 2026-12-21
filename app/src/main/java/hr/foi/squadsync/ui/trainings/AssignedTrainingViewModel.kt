@@ -181,16 +181,17 @@ class AssignedTrainingViewModel(
         val entries = result.exercises.mapNotNull { draft ->
             draft.toValuesOrNull()?.let { draft.planItemId to it }
         }.toMap()
-        updateResult { it.copy(isSaving = true, saveError = null, savedSuccessfully = false) }
+        updateResult { it.copy(isSaving = true, saveError = null, savedSuccessfully = false, newRecordCount = 0) }
         resultJob = viewModelScope.launch {
             try {
                 val savedResults = repository.saveResults(trainingId, entries)
-                saveNewRecords(savedResults)
+                val newRecordCount = saveNewRecords(savedResults)
                 ensureActive()
                 updateResult { current ->
                     current.copy(
                         isSaving = false,
                         savedSuccessfully = true,
+                        newRecordCount = newRecordCount,
                         exercises = current.exercises.map { draft ->
                             if (draft.planItemId in entries) draft.copy(isSaved = true) else draft
                         }
@@ -206,12 +207,14 @@ class AssignedTrainingViewModel(
     }
 
     // Rezultati su vec spremljeni, pa greska kod rekorda ne smije javiti da spremanje nije uspjelo.
-    private suspend fun saveNewRecords(savedResults: List<TrainingExerciseResult>) {
-        val recordRepository = personalRecordRepository ?: return
+    // Vraca broj novih rekorda, da ekran zna treba li prikazati poruku.
+    private suspend fun saveNewRecords(savedResults: List<TrainingExerciseResult>): Int {
+        val recordRepository = personalRecordRepository ?: return 0
         try {
-            recordRepository.saveNewRecords(savedResults)
+            return recordRepository.saveNewRecords(savedResults).size
         } catch (e: PersonalRecordException) {
             // Rekordi ce se izracunati ponovno kad sportas sljedeci put spremi ovaj trening.
+            return 0
         }
     }
 
