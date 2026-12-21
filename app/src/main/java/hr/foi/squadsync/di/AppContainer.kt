@@ -46,6 +46,8 @@ import hr.foi.squadsync.schedule.list.ListScheduleView
 import hr.foi.squadsync.data.remote.SupabaseTrainingResultDataSource
 import hr.foi.squadsync.data.trainings.DefaultTrainingResultRepository
 import hr.foi.squadsync.domain.trainings.TrainingResultRepository
+import hr.foi.squadsync.data.remote.SupabasePersonalRecordRepository
+import hr.foi.squadsync.domain.records.PersonalRecordRepository
 import hr.foi.squadsync.data.remote.SupabaseTrainingHistoryDataSource
 import hr.foi.squadsync.data.trainings.DefaultTrainingHistoryRepository
 import hr.foi.squadsync.domain.trainings.TrainingHistoryRepository
@@ -181,4 +183,8 @@ class AppContainer(context: Context) {
         supabaseClient?.let {
             DefaultTrainingResultRepository(authRepository, SupabaseTrainingResultDataSource(it))
         }
+
+    // Rekordi postoje samo uz Supabase, kao i rezultati iz kojih se racunaju.
+    val personalRecordRepository: PersonalRecordRepository? =
+        supabaseClient?.let { SupabasePersonalRecordRepository(it) }
 }

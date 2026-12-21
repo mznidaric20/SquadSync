@@ -52,6 +52,7 @@ import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
 import hr.foi.squadsync.domain.trainings.TrainingHistoryRepository
 import hr.foi.squadsync.ui.trainings.TrainingHistoryRoute
 import hr.foi.squadsync.domain.trainings.TrainingResultRepository
+import hr.foi.squadsync.domain.records.PersonalRecordRepository
 import hr.foi.squadsync.ui.trainings.AssignedTrainingRoute
 import hr.foi.squadsync.schedule.core.ScheduleView
 import hr.foi.squadsync.ui.attendance.AttendanceRoute
@@ -95,6 +96,7 @@ fun SquadSyncApp(
     exerciseRepository: ExerciseRepository? = null,
     assignedTrainingRepository: AssignedTrainingRepository? = null,
     trainingResultRepository: TrainingResultRepository? = null,
+    personalRecordRepository: PersonalRecordRepository? = null,
     attendanceRepository: AttendanceRepository? = null,
     trainingHistoryRepository: TrainingHistoryRepository? = null
 ) {
@@ -215,6 +217,7 @@ fun SquadSyncApp(
                     assignedTrainingRepository = assignedTrainingRepository,
                     trainingHistoryRepository = trainingHistoryRepository,
                     trainingResultRepository = trainingResultRepository,
+                    personalRecordRepository = personalRecordRepository,
                     attendanceRepository = attendanceRepository
                 )
             }
@@ -275,6 +278,7 @@ private fun AuthenticatedContent(
     assignedTrainingRepository: AssignedTrainingRepository?,
     trainingHistoryRepository: TrainingHistoryRepository?,
     trainingResultRepository: TrainingResultRepository?,
+    personalRecordRepository: PersonalRecordRepository?,
     attendanceRepository: AttendanceRepository?
 ) {
     var teamDestination by rememberSaveable {
@@ -383,6 +387,7 @@ private fun AuthenticatedContent(
                 athleteId = user.id,
                 repository = assignedTrainingRepository,
                 trainingResultRepository = trainingResultRepository,
+                personalRecordRepository = personalRecordRepository,
                 onBack = {
                     teamDestination = TeamDestination.HOME
                 }

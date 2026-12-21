@@ -17,15 +17,17 @@ import hr.foi.squadsync.domain.trainings.AssignedTrainingError
 import hr.foi.squadsync.domain.trainings.AssignedTrainingException
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
 import hr.foi.squadsync.domain.trainings.TrainingResultRepository
+import hr.foi.squadsync.domain.records.PersonalRecordRepository
 
 @Composable
 fun AssignedTrainingRoute(
     athleteId: String,
     repository: AssignedTrainingRepository?,
     trainingResultRepository: TrainingResultRepository?,
+    personalRecordRepository: PersonalRecordRepository? = null,
     onBack: () -> Unit
 ) {
-    val factory = remember(repository, trainingResultRepository) {
+    val factory = remember(repository, trainingResultRepository, personalRecordRepository) {
         viewModelFactory {
             initializer {
                 AssignedTrainingViewModel(
@@ -37,7 +39,8 @@ fun AssignedTrainingRoute(
                             )
                         }
                     },
-                    trainingResultRepository
+                    trainingResultRepository,
+                    personalRecordRepository
                 )
             }
         }
