@@ -29,7 +29,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       # gradlew u gitu nema oznaku izvrsne datoteke, pa je postavljamo ovdje
       - run: chmod +x gradlew
-      - run: ./gradlew :core:build :app:testDebugUnitTest :wear:testDebugUnitTest :schedule-weekly:testDebugUnitTest
+      - run: ./gradlew :core:build :app:testDebugUnitTest :wear:testDebugUnitTest :schedule-list:testDebugUnitTest :schedule-weekly:testDebugUnitTest
       - run: ./gradlew :wear:assembleDebug :schedule-calendar:assembleDebug
       # Android testovi se ovdje samo prevode, a pokrecu se u jobu android-tests
       - run: ./gradlew :app:compileDebugAndroidTestKotlin :schedule-calendar:compileDebugAndroidTestKotlin
@@ -44,6 +44,7 @@ jobs:
             core/build/reports/
             wear/build/reports/
             schedule-calendar/build/reports/
+            schedule-list/build/reports/
             schedule-weekly/build/reports/
 
   android-tests:

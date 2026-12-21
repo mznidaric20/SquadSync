@@ -105,6 +105,9 @@ kalendara. Novi izbor na ekranu nastaje iz registracije modula.
 
 ## Provjera
 
+Završna provjera za SCRUM-206, pokriveni scenariji i naredbe opisani su u
+[uputama za testiranje rasporeda](SCHEDULE_TESTING.md).
+
 `ScheduleViewDiscoveryTest` na uređaju provjerava da zapakirana aplikacija
 otkriva popis, kalendar i tjedni prikaz s ispravnim nazivima te da `AppContainer` zadržava
 sve otkrivene prikaze dostupnima za prosljeđivanje ekranu.
