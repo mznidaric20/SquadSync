@@ -60,8 +60,9 @@ interface ScheduleView {
 
 `id` mora biti jedinstven, a `nameRes` upućuje na naziv prikaza u resursima
 njegova modula. Svi prikazi primaju cijeli učitani raspored iste momčadi.
-Svaki prikaz sam filtrira podatke. Nakon klika aplikacija prema `id` pronalazi
-izvorni `Training` i prosljeđuje ga postojećoj navigaciji.
+Svaki prikaz sam filtrira podatke. Nakon odabira aplikacija prema `id` pronalazi
+izvorni `Training` i nudi dostupne radnje. Dodjela plana i evidencija prisutnosti
+otvaraju postojeće ekrane za odabrani trening.
 
 ## Automatsko učitavanje i odabir
 

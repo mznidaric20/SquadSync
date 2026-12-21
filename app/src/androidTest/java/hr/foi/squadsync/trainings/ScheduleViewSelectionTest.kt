@@ -50,21 +50,31 @@ class ScheduleViewSelectionTest {
     @Test
     fun allViewsReturnTheOriginalTrainingToTheScreenCallback() {
         val selected = mutableListOf<Training>()
-        compose.setContent { ScheduleContent { selected.add(it) } }
+        val attendance = mutableListOf<Training>()
+        compose.setContent {
+            ScheduleContent(onSelected = { selected.add(it) }, onAttendance = { attendance.add(it) })
+        }
 
         views.forEach { view ->
             click("schedule_view_${view.id}")
             click("scheduled_today")
+            click("assign_training_today")
+            click("record_attendance_today")
         }
 
         compose.runOnIdle {
             assertEquals(views.size, selected.size)
             selected.forEach { assertSame(todayTraining, it) }
+            assertEquals(views.size, attendance.size)
+            attendance.forEach { assertSame(todayTraining, it) }
         }
     }
 
     @Composable
-    private fun ScheduleContent(onSelected: (Training) -> Unit = {}) {
+    private fun ScheduleContent(
+        onSelected: (Training) -> Unit = {},
+        onAttendance: ((Training) -> Unit)? = null
+    ) {
         SquadSyncTheme(darkTheme = false) {
             TrainingScheduleScreen(
                 teamName = "Testna momčad",
@@ -76,7 +86,8 @@ class ScheduleViewSelectionTest {
                 onCreateTraining = {},
                 onBack = {},
                 scheduleViews = views,
-                onAssignTraining = onSelected
+                onAssignTraining = onSelected,
+                onRecordAttendance = onAttendance
             )
         }
     }

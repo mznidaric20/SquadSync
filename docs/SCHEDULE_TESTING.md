@@ -65,3 +65,19 @@ popisa i spremanjem njegovih izvještaja u slučaju pada.
 DIP, struktura modula i dodavanje tjednog prikaza opisani su u
 [dokumentaciji modularnosti](SCHEDULE_MODULARITY.md) i na
 [Confluence stranici](https://student-team-codenova.atlassian.net/wiki/spaces/CodeNova/pages/17989634/Modularni+prikazi+rasporeda+SCRUM-206).
+
+## Provjera nakon usklađivanja s dev granom
+
+Prije otvaranja PR-a grana je usklađena s `origin/dev`. Dinamički prikazi
+povezani su s postojećim radnjama dodjele plana i evidencije prisutnosti te
+s opcijom uključivanja prošlih treninga.
+
+- Prošla su sva 352 jedinična testa aplikacije, 5 testova popisa i test tjednog modula.
+- Prošlo je 18 Android testova aplikacije: 11 testova rasporeda, 2 registracije,
+  2 odabira prikaza, 2 dodjele plana i 1 ulaska u evidenciju prisutnosti.
+- Prošla su 4 postojeća UI testa modula popisa iz dev grane.
+- Uspjele su debug izgradnja aplikacije, izgradnje testnih APK-ova i lint aplikacije.
+
+Postojeći test odabira sada provjerava da dodjela plana i evidencija prisutnosti
+dobiju izvorni trening iz sva tri prikaza. Sve provjere prošle su bez grešaka
+i preskočenih testova.

@@ -16,14 +16,16 @@ import hr.foi.squadsync.domain.trainings.AssignedTraining
 import hr.foi.squadsync.domain.trainings.AssignedTrainingError
 import hr.foi.squadsync.domain.trainings.AssignedTrainingException
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
+import hr.foi.squadsync.domain.trainings.TrainingResultRepository
 
 @Composable
 fun AssignedTrainingRoute(
     athleteId: String,
     repository: AssignedTrainingRepository?,
+    trainingResultRepository: TrainingResultRepository?,
     onBack: () -> Unit
 ) {
-    val factory = remember(repository) {
+    val factory = remember(repository, trainingResultRepository) {
         viewModelFactory {
             initializer {
                 AssignedTrainingViewModel(
@@ -34,7 +36,8 @@ fun AssignedTrainingRoute(
                                 AssignedTrainingError.DATA_UNAVAILABLE
                             )
                         }
-                    }
+                    },
+                    trainingResultRepository
                 )
             }
         }
@@ -63,18 +66,35 @@ fun AssignedTrainingRoute(
     }
 
     BackHandler {
-        if (state.selectedTraining != null) {
-            viewModel.closeTraining()
-        } else {
-            onBack()
+        when {
+            state.trainingResult != null ->
+                viewModel.closeTrainingResult()
+
+            state.selectedTraining != null ->
+                viewModel.closeTraining()
+
+            else -> onBack()
         }
     }
 
-    AssignedTrainingScreen(
-        state = state,
-        onReload = viewModel::loadTrainings,
-        onOpenTraining = viewModel::openTraining,
-        onCloseTraining = viewModel::closeTraining,
-        onBack = onBack
-    )
+    val trainingResult = state.trainingResult
+
+    if (trainingResult != null) {
+        TrainingResultScreen(
+            state = trainingResult,
+            onExerciseChanged = viewModel::updateExerciseResult,
+            onBack = viewModel::closeTrainingResult,
+            onSave = viewModel::saveTrainingResult,
+            onRetryLoad = viewModel::retryTrainingResultLoad
+        )
+    } else {
+        AssignedTrainingScreen(
+            state = state,
+            onReload = viewModel::loadTrainings,
+            onOpenTraining = viewModel::openTraining,
+            onCloseTraining = viewModel::closeTraining,
+            onBack = onBack,
+            onOpenTrainingResult = viewModel::openTrainingResult
+        )
+    }
 }

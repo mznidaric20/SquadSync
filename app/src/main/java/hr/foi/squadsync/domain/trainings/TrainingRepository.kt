@@ -11,8 +11,8 @@ data class Training(
 
 interface TrainingRepository {
     suspend fun createTraining(teamId: String, startsAt: LocalDateTime): Training
-    /** Vraca buduce termine odabrane momcadi, poredane po pocetku. */
-    suspend fun getTrainings(teamId: String): List<Training>
+    /** Returns the team's schedule; attendance can also include past trainings. */
+    suspend fun getTrainings(teamId: String, includePast: Boolean = false): List<Training>
 }
 
 enum class TrainingError { SESSION_REQUIRED, ACCESS_DENIED, INVALID_TIME, DATA_UNAVAILABLE }

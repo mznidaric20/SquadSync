@@ -1,4 +1,122 @@
-# Supabase: termini i planovi treninga
+# Supabase: termini, planovi i prisutnost
+
+## SCRUM-93: spremanje evidencije prisutnosti
+
+Prije korištenja spremanja u zajedničkom projektu treba u Supabase SQL Editoru
+pokrenuti [`migrations/20261210000000_save_training_attendance.sql`](migrations/20261210000000_save_training_attendance.sql).
+Aplikacija ne primjenjuje migracije automatski. Skripta dodaje samo funkciju
+`spremi_prisutnost`; koristi postojeće tablice, stupce i RLS pravila.
+
+Stupci `sudionici_treninga` i njezina pravila provjereni su prema rezultatu
+upita zajedničke baze koji je korisnik dostavio 10. 12. 2026. Prisutnost je
+nullable boolean `prisutan`: `true` znači prisutan, `false` odsutan, a `NULL`
+ostaje neoznačeno. Tablica ima jedinstveni par `(termin_id, sportas_id)`, koji
+već koristi postojeća funkcija `dodijeli_trening`.
+
+Funkcija provjerava prijavu i ulogu trenera, pripadnost termina momčadi te
+potpun i jednoznačan popis aktualnih članova. Jedan poziv sprema sve oznake
+ili poništava cijeli unos. Ponovni pokušaj ažurira isti par termina i sportaša;
+ne briše sudionike, njihove ID-eve, bilješke, trajanje, rezultate ili mjerenja.
+Spremanja istog termina serijaliziraju se zaključavanjem termina. Ako dva
+uređaja spreme različite oznake, zadnje uspješno spremanje vrijedi za cijeli popis.
+
+Funkcija radi kao `SECURITY INVOKER`, s praznim `search_path`, i dostupna je
+samo ulozi `authenticated`. Postojeći RLS ostaje odgovoran za ovlasti nad
+retcima. Sportaš može čitati svoje sudjelovanje i ne može spremati prisutnost.
+Pravila su opisana na [Pravilima baze](https://student-team-codenova.atlassian.net/wiki/spaces/CodeNova/pages/10977307).
+
+Na ekranu **Raspored treninga → Evidencija prisutnosti** označi sve članove i
+odaberi **Spremi evidenciju**. Uspjeh se prikazuje tek nakon odgovora baze.
+Ponovni ulazak čita spremljene oznake; njihov pregled ne upozorava na
+nespremljene promjene. Pogreška veze čuva nacrt za ponovni pokušaj. Tijekom
+spremanja onemogućeni su izmjene, izlazak i ponovljeno slanje. Povratak iz
+pozadine ponovno provjerava ovlasti, a lokalne izmjene spaja sa svježim
+vrijednostima neizmijenjenih članova. Ako se članstvo promijeni, evidencija se
+može osvježiti prije novog pokušaja.
+
+**Uključi prošle treninge** omogućuje ponovno otvaranje evidencije nakon
+termina. Zadani raspored i dalje prikazuje buduće termine. Bez Supabase
+konfiguracije spremanje ostaje nedostupno; aplikacija ne prikazuje lažni uspjeh.
+
+SQL je provjeren na zasebnom PostgreSQL-u 18 s dostavljenim stupcima i RLS
+pravilima: 8 provjera unosa, izmjene, ovlasti, ponovnog slanja i poništavanja
+djelomičnog unosa te dodatna provjera trajnosti nakon ponovnog pokretanja baze.
+To ne potvrđuje da je migracija primijenjena u zajedničkom projektu.
+
+Ponovna lokalna SQL provjera zahtijeva praznu, izoliranu bazu `attendance_test`:
+
+```powershell
+psql -X -h 127.0.0.1 -p 55493 -U attendance_test -d attendance_test -f supabase/tests/attendance.sql
+# Nakon ponovnog pokretanja te testne baze:
+psql -X -h 127.0.0.1 -p 55493 -U attendance_test -d attendance_test -f supabase/tests/attendance_persistence.sql
+```
+
+API testovi koriste pravi Supabase klijent i Ktor MockEngine. Android testovi
+koriste stvarne repozitorije s izoliranim izvorom podataka te provjeravaju
+spremanje, ponovni pokušaj, ponovno otvaranje i izmjenu. Pregled prošlih
+treninga pokrivaju jedinični testovi. Testovi ne upisuju podatke u zajednički Supabase.
+
+Za SCRUM-93 zadržano je 11 novih jediničnih testova, 2 Android testa i 9 SQL
+provjera, uključujući trajnost nakon ponovnog pokretanja baze. Ostali testovi
+projekta ostaju nepromijenjeni.
+
+## SCRUM-109 – Povijest treninga (SCRUM-105)
+
+Iz korijena projekta pokreni `node supabase/test_scrum_105_history.mjs` (Node.js 20+)
+nakon pripreme varijabli ispod. Skripta šalje samo GET zahtjeve na `/rest/v1/`.
+Pokreći ga samo na potvrđenom izoliranom Supabase projektu s već pripremljenim
+podacima. Skripta ne izvršava migracije i ne stvara korisnike, termine ni rezultate.
+PGlite iz SCRUM-84 ne pokriva PostgREST relacije ni aktivna pravila projekta.
+
+Oba testna sportaša moraju biti sudionici sva četiri termina s dostupnim planom
+i vježbama. Koristi različite rezultate za isti termin i stavku plana kod A i B.
+Potrebna je barem jedna zajednička stavka s različitim vrijednostima.
+Oba računa moraju moći čitati vlastiti profil, sudjelovanja i planove.
+Odaberi termine koji su unutar prvog odgovora API-ja za povijest.
+Skripta, kao i aplikacija, traži popis bez ograničenja na četiri ID-a, a za
+usporedbu očekivanog redoslijeda izdvaja testne termine lokalno.
+
+Koristi postojeće sesije testnih sportaša. Skripta ne prijavljuje korisnike niti
+osvježava tokene. Učitaj vrijednosti iz upravitelja tajni u okruženje procesa.
+Ne spremaj ih u projekt, naredbeni redak, snimke zaslona ili izvještaje.
+Nakon testa ukloni varijable ili zatvori privremenu sesiju terminala.
+
+| Varijabla | Vrijednost |
+|---|---|
+| `SCRUM105_ISOLATED` | `yes` tek nakon provjere izolacije projekta |
+| `SCRUM105_URL` | Provjereni korijenski HTTPS URL testnog projekta (HTTP samo za localhost ili 127.0.0.1) |
+| `SCRUM105_PUBLISHABLE_KEY` | Ključ s prefiksom `sb_publishable_` iz istog projekta. Administratorski i stari JWT ključevi nisu podržani. |
+| `SCRUM105_TOKEN_A`, `SCRUM105_TOKEN_B` | Važeći pristupni JWT-ovi dvaju sportaša bez prefiksa Bearer, s ulogom authenticated i izdavateljem `<korijenski URL>/auth/v1` |
+| `SCRUM105_SHARED` | UUID novijeg prošlog termina s rezultatima obaju sportaša |
+| `SCRUM105_ONLY_A` | UUID starijeg prošlog termina s rezultatima samo sportaša A |
+| `SCRUM105_EMPTY` | UUID prošlog termina bez rezultata |
+| `SCRUM105_FUTURE` | UUID budućeg termina s rezultatima obaju sportaša |
+
+UUID-ove zapiši malim slovima. Potvrda izolacije je ručna. Provjeri projekt
+prije postavljanja varijable ISOLATED. Lokalno čitanje JWT polja služi za
+provjeru konfiguracije, dok potpis tokena provjerava poslužitelj.
+
+Očekuje se jedna završna poruka PASS i izlazni kod 0. Kod 1 označava grešku
+konfiguracije, zahtjeva ili provjere. Test provjerava redoslijed i
+članstvo u povijesti, povezivanje stavki plana s rezultatima te izolaciju u
+oba smjera, uključujući izravan dohvat rezultata bez filtra vlasnika.
+Provjerava učinak SELECT pravila za testne račune. Ne pregledava katalog SQL
+pravila i ne provjerava pisanje. Prazan termin znači da za ta dva sportaša
+nema vidljivih rezultata. Podatke ostalih korisnika skripta ne može potvrditi.
+
+## SCRUM-84: izolirani SQL testovi
+
+Iz korijena repozitorija u PowerShellu instaliraj PGlite 0.6.3 u privremenu mapu i pokreni test:
+
+```powershell
+$scrum84TestDir = Join-Path $env:TEMP 'squadsync-scrum84-pglite'
+npm.cmd install --prefix "$scrum84TestDir" --no-save --no-audit --no-fund @electric-sql/pglite@0.6.3
+node supabase/test_scrum_84_results.mjs "$scrum84TestDir/node_modules/@electric-sql/pglite"
+```
+
+Test koristi bazu u memoriji i ispisuje `PASS` za svaku skupinu provjera.
+Pokriva prekid migracije nad nepraznom tablicom, RLS, atomski upis, ponovljeno
+spremanje, dvije stavke iste vježbe i vezu s osobnim rekordima.
 
 ## SCRUM-190: spremanje plana treninga
 

@@ -223,5 +223,5 @@ private class FakeTrainingRepository : TrainingRepository {
         return Training("test-training", teamId, startsAt.toInstant(ZoneOffset.UTC))
     }
 
-    override suspend fun getTrainings(teamId: String): List<Training> = emptyList()
+    override suspend fun getTrainings(teamId: String, includePast: Boolean): List<Training> = emptyList()
 }

@@ -49,8 +49,13 @@ import androidx.lifecycle.ViewModelProvider
 import android.app.Activity
 import androidx.compose.ui.platform.LocalContext
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
+import hr.foi.squadsync.domain.trainings.TrainingHistoryRepository
+import hr.foi.squadsync.ui.trainings.TrainingHistoryRoute
+import hr.foi.squadsync.domain.trainings.TrainingResultRepository
 import hr.foi.squadsync.ui.trainings.AssignedTrainingRoute
 import hr.foi.squadsync.schedule.core.ScheduleView
+import hr.foi.squadsync.ui.attendance.AttendanceRoute
+import hr.foi.squadsync.domain.attendance.AttendanceRepository
 
 private enum class AuthDestination {
     LOGIN,
@@ -64,12 +69,14 @@ private enum class TeamDestination {
     MEMBERS,
     CREATE_TRAINING,
     TRAINING_SCHEDULE,
+    TRAINING_ATTENDANCE,
     SELECT_SCHEDULE_TEAM,
     CREATE_TRAINING_PLAN,
     TRAINING_PLANS,
     ASSIGN_TRAINING,
     EXERCISES,
-    ASSIGNED_TRAININGS
+    ASSIGNED_TRAININGS,
+    TRAINING_HISTORY
 }
 
 @Composable
@@ -86,7 +93,10 @@ fun SquadSyncApp(
     trainingPlanRepository: TrainingPlanRepository? = null,
     trainingAssignmentRepository: TrainingAssignmentRepository? = null,
     exerciseRepository: ExerciseRepository? = null,
-    assignedTrainingRepository: AssignedTrainingRepository? = null
+    assignedTrainingRepository: AssignedTrainingRepository? = null,
+    trainingResultRepository: TrainingResultRepository? = null,
+    attendanceRepository: AttendanceRepository? = null,
+    trainingHistoryRepository: TrainingHistoryRepository? = null
 ) {
     val factory = remember(repository) {
         authViewModelFactory(repository)
@@ -202,7 +212,10 @@ fun SquadSyncApp(
                     trainingPlanRepository = trainingPlanRepository,
                     trainingAssignmentRepository = trainingAssignmentRepository,
                     exerciseRepository = exerciseRepository,
-                    assignedTrainingRepository = assignedTrainingRepository
+                    assignedTrainingRepository = assignedTrainingRepository,
+                    trainingHistoryRepository = trainingHistoryRepository,
+                    trainingResultRepository = trainingResultRepository,
+                    attendanceRepository = attendanceRepository
                 )
             }
         }
@@ -259,7 +272,10 @@ private fun AuthenticatedContent(
     trainingPlanRepository: TrainingPlanRepository?,
     trainingAssignmentRepository: TrainingAssignmentRepository?,
     exerciseRepository: ExerciseRepository?,
-    assignedTrainingRepository: AssignedTrainingRepository?
+    assignedTrainingRepository: AssignedTrainingRepository?,
+    trainingHistoryRepository: TrainingHistoryRepository?,
+    trainingResultRepository: TrainingResultRepository?,
+    attendanceRepository: AttendanceRepository?
 ) {
     var teamDestination by rememberSaveable {
         mutableStateOf(TeamDestination.HOME)
@@ -323,6 +339,7 @@ private fun AuthenticatedContent(
                     TeamDestination.MY_TEAMS
                 }
                 TeamDestination.ASSIGN_TRAINING -> TeamDestination.TRAINING_SCHEDULE
+                TeamDestination.TRAINING_ATTENDANCE -> TeamDestination.TRAINING_SCHEDULE
                 else -> TeamDestination.HOME
             }
             formMessage = null
@@ -351,12 +368,21 @@ private fun AuthenticatedContent(
             )
         }
 
+        user.role == UserRole.ATHLETE && teamDestination == TeamDestination.TRAINING_HISTORY -> {
+            TrainingHistoryRoute(
+                athleteId = user.id,
+                repository = trainingHistoryRepository,
+                onBack = { teamDestination = TeamDestination.HOME }
+            )
+        }
+
         user.role == UserRole.ATHLETE &&
                 teamDestination == TeamDestination.ASSIGNED_TRAININGS -> {
 
             AssignedTrainingRoute(
                 athleteId = user.id,
                 repository = assignedTrainingRepository,
+                trainingResultRepository = trainingResultRepository,
                 onBack = {
                     teamDestination = TeamDestination.HOME
                 }
@@ -492,6 +518,38 @@ private fun AuthenticatedContent(
                     }
                 } else {
                     null
+                },
+                onRecordAttendance = if (teamRepository != null) {
+                    { training ->
+                        selectedTrainingId = training.id
+                        selectedTrainingDate = training.startsAt
+                            .atZone(ZoneId.systemDefault())
+                            .format(DateTimeFormatter.ofPattern("dd.MM.yyyy. - HH:mm"))
+                        teamDestination = TeamDestination.TRAINING_ATTENDANCE
+                    }
+                } else {
+                    null
+                }
+            )
+        }
+
+        coach &&
+                teamDestination == TeamDestination.TRAINING_ATTENDANCE &&
+                selectedTeamId != null &&
+                selectedTrainingId != null &&
+                teamRepository != null -> {
+            AttendanceRoute(
+                coachId = user.id,
+                teamId = selectedTeamId!!,
+                trainingId = selectedTrainingId!!,
+                teamName = selectedTeamName,
+                trainingDate = selectedTrainingDate,
+                repository = teamRepository,
+                attendanceRepository = attendanceRepository,
+                onBack = {
+                    selectedTrainingId = null
+                    selectedTrainingDate = ""
+                    teamDestination = TeamDestination.TRAINING_SCHEDULE
                 }
             )
         }
@@ -658,6 +716,11 @@ private fun AuthenticatedContent(
                     onAssignedTrainingsClick = {
                         if (user.role == UserRole.ATHLETE) {
                             teamDestination = TeamDestination.ASSIGNED_TRAININGS
+                        }
+                    },
+                    onTrainingHistoryClick = {
+                        if (user.role == UserRole.ATHLETE) {
+                            teamDestination = TeamDestination.TRAINING_HISTORY
                         }
                     }
                 )

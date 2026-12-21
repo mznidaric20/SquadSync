@@ -56,6 +56,7 @@ class TrainingPlanAssignmentScreenTest {
         clickAssignment("assignment_back")
         waitFor("training_schedule")
         clickIn("training_schedule", "scheduled_${data.training.id}")
+        clickIn("training_schedule", "assign_training_${data.training.id}")
         waitFor("assignment_plan_$planId")
         clickAssignment("assignment_plan_$planId", click = false)
         compose.onNodeWithTag("assignment_plan_$planId").assertIsSelected().assertIsNotEnabled()
@@ -115,6 +116,7 @@ class TrainingPlanAssignmentScreenTest {
         compose.onNodeWithTag("show_schedule_${scenario.first.id}").performScrollTo().performClick()
         waitFor("training_schedule")
         clickIn("training_schedule", "scheduled_${data.training.id}")
+        clickIn("training_schedule", "assign_training_${data.training.id}")
         waitFor("assignment_plan_$planId")
         compose.onNodeWithText("Plan za dodjelu").assertExists()
     }
@@ -169,7 +171,7 @@ private class PlanAssignmentTestData(teamId: String) : PlanExerciseRepository, T
     override suspend fun getPlans(): List<SavedTrainingPlan> = plans.toList()
     override suspend fun getPlans(session: AuthSession): List<TrainingPlan> =
         plans.map { TrainingPlan(it.id, it.name) }
-    override suspend fun getByTeam(session: AuthSession, teamId: String): List<Training> =
+    override suspend fun getByTeam(session: AuthSession, teamId: String, includePast: Boolean): List<Training> =
         listOf(training).filter { it.teamId == teamId }
     override suspend fun save(session: AuthSession, training: Training) {
         error("Test koristi unaprijed pripremljen termin")

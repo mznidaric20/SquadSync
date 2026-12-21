@@ -75,7 +75,8 @@ i momčad. Svi prikazi koriste isti događaj odabira treninga za postojeću navi
    odabrani dan i mjesec pri povratku na „Kalendar”.
 4. U debug aplikaciji odaberi i „Tjedni”. Njegovi gumbi mijenjaju tjedan, a povratak
    na druge prikaze zadržava njihove filtre.
-5. Pritisak na trening u svakom prikazu šalje odabrani trening postojećoj navigaciji.
+5. Odaberi trening pa radnju dodjele plana ili evidencije prisutnosti, ako je dostupna.
+   Svaki prikaz koristi postojeću navigaciju za odabrani trening.
    Opcija „Osvježi raspored” zasebno ponovno dohvaća podatke.
 
 ## Dodavanje novog prikaza

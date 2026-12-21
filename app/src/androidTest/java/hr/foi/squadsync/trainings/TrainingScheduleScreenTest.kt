@@ -337,7 +337,7 @@ private class ScheduleScreenRepository : TrainingRepository {
     var creates = 0
     var loads = 0
 
-    override suspend fun getTrainings(teamId: String): List<Training> {
+    override suspend fun getTrainings(teamId: String, includePast: Boolean): List<Training> {
         loads++
         gate?.await()
         error?.let { throw TrainingException(it) }

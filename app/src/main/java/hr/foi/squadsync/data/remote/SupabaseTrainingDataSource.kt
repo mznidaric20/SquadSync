@@ -23,14 +23,14 @@ class SupabaseTrainingDataSource(private val client: SupabaseClient) : TrainingD
         }
     }
 
-    override suspend fun getByTeam(session: AuthSession, teamId: String): List<Training> =
+    override suspend fun getByTeam(session: AuthSession, teamId: String, includePast: Boolean): List<Training> =
         withSession(session) {
             client.from("termini_treninga").select(
                 columns = Columns.list("id", "momcad_id", "pocetak")
             ) {
                 filter {
                     eq("momcad_id", teamId)
-                    gte("pocetak", Instant.now().toString())
+                    if (!includePast) gte("pocetak", Instant.now().toString())
                 }
                 order("pocetak", Order.ASCENDING)
             }.decodeList<TerminTreningaRow>().map { row ->

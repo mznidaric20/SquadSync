@@ -2,6 +2,7 @@ package hr.foi.squadsync.ui.trainings
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +31,8 @@ import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.trainings.TrainingError
 import hr.foi.squadsync.schedule.core.ScheduleView
 import hr.foi.squadsync.domain.trainings.Training
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun TrainingScheduleScreen(
@@ -39,7 +42,9 @@ fun TrainingScheduleScreen(
     onCreateTraining: () -> Unit,
     onBack: () -> Unit,
     scheduleViews: List<ScheduleView>,
-    onAssignTraining: ((Training) -> Unit)? = null
+    onAssignTraining: ((Training) -> Unit)? = null,
+    onRecordAttendance: ((Training) -> Unit)? = null,
+    onIncludePast: (Boolean) -> Unit = {}
 ) {
     val initialView = scheduleViews.firstOrNull { it.id == "list" }
         ?: checkNotNull(scheduleViews.firstOrNull()) { "Nije pronaden nijedan prikaz rasporeda." }
@@ -49,6 +54,9 @@ fun TrainingScheduleScreen(
     // Svi prikazi dobivaju isti cijeli raspored, bez ponovnog dohvata pri prebacivanju.
     val trainings = remember(state.trainings) {
         state.trainings.map { ScheduleTrainingMapper.fromTraining(it) }
+    }
+    var selectedTrainingId by rememberSaveable(selectedViewId, state.trainings) {
+        mutableStateOf<String?>(null)
     }
 
     LazyColumn(
@@ -61,6 +69,17 @@ fun TrainingScheduleScreen(
                 style = MaterialTheme.typography.headlineLarge)
             Text(teamName, style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.testTag("schedule_team_name"))
+        }
+        if (onRecordAttendance != null) {
+            item {
+                OutlinedButton(onClick = {
+                    selectedTrainingId = null
+                    onIncludePast(!state.includePast)
+                }, enabled = !state.isLoading,
+                    modifier = Modifier.fillMaxWidth().testTag("schedule_include_past")) {
+                    Text(stringResource(if (state.includePast) R.string.training_hide_past else R.string.training_include_past))
+                }
+            }
         }
         item {
             Text(stringResource(R.string.training_schedule_view_title),
@@ -101,30 +120,70 @@ fun TrainingScheduleScreen(
                 Text(stringResource(messageRes), color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.testTag("schedule_error"))
             }
-            else -> item {
-                // Svaki prikaz pamti vlastiti odabir datuma i mjeseca dok nije na ekranu.
-                viewStates.SaveableStateProvider(scheduleView.id) {
-                    scheduleView.Content(
-                        trainings = trainings,
-                        onTrainingSelected = { selected ->
-                            val training = state.trainings.find { it.id == selected.id }
-                            if (training != null && onAssignTraining != null) {
-                                onAssignTraining(training)
-                            }
-                        }
-                    )
+            else -> {
+                item {
+                    // Svaki prikaz pamti vlastiti odabir datuma i mjeseca dok nije na ekranu.
+                    viewStates.SaveableStateProvider(scheduleView.id) {
+                        scheduleView.Content(
+                            trainings = trainings,
+                            onTrainingSelected = { selected -> selectedTrainingId = selected.id }
+                        )
+                    }
+                }
+                val selectedTraining = state.trainings.find { it.id == selectedTrainingId }
+                if (selectedTraining != null && (onAssignTraining != null || onRecordAttendance != null)) {
+                    item {
+                        SelectedTrainingActions(selectedTraining, onAssignTraining, onRecordAttendance)
+                    }
                 }
             }
         }
 
         item {
-            OutlinedButton(onClick = onReload, enabled = !state.isLoading,
+            OutlinedButton(onClick = {
+                selectedTrainingId = null
+                onReload()
+            }, enabled = !state.isLoading,
                 modifier = Modifier.fillMaxWidth().testTag("schedule_reload")) {
                 Text(stringResource(R.string.training_schedule_reload))
             }
             OutlinedButton(onClick = onBack,
                 modifier = Modifier.fillMaxWidth().testTag("schedule_back")) {
                 Text(stringResource(R.string.training_schedule_back))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SelectedTrainingActions(
+    training: Training,
+    onAssignTraining: ((Training) -> Unit)?,
+    onRecordAttendance: ((Training) -> Unit)?
+) {
+    val dateTime = training.startsAt.atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("dd.MM.yyyy. - HH:mm"))
+
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("selected_training_actions"),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(stringResource(R.string.training_schedule_selected, dateTime),
+            style = MaterialTheme.typography.titleMedium)
+        if (onAssignTraining != null) {
+            OutlinedButton(
+                onClick = { onAssignTraining(training) },
+                modifier = Modifier.fillMaxWidth().testTag("assign_training_${training.id}")
+            ) {
+                Text(stringResource(R.string.assignment_title))
+            }
+        }
+        if (onRecordAttendance != null) {
+            OutlinedButton(
+                onClick = { onRecordAttendance(training) },
+                modifier = Modifier.fillMaxWidth().testTag("record_attendance_${training.id}")
+            ) {
+                Text(stringResource(R.string.attendance_title))
             }
         }
     }

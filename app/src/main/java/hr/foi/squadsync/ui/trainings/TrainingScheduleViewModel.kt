@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 
 data class TrainingScheduleUiState(
     val trainings: List<Training> = emptyList(),
+    val includePast: Boolean = false,
     val isLoading: Boolean = true,
     val error: TrainingError? = null
 )
@@ -31,6 +32,7 @@ class TrainingScheduleViewModel(
 
     fun refresh() {
         request?.cancel()
+        val includePast = state.value.includePast
         state.update { it.copy(trainings = emptyList(), isLoading = true, error = null) }
         val trainingRepository = repository
         if (trainingRepository == null) {
@@ -39,7 +41,7 @@ class TrainingScheduleViewModel(
         }
         request = viewModelScope.launch {
             try {
-                val trainings = trainingRepository.getTrainings(teamId)
+                val trainings = trainingRepository.getTrainings(teamId, includePast)
                 currentCoroutineContext().ensureActive()
                 state.update { it.copy(trainings = trainings, isLoading = false) }
             } catch (e: CancellationException) {
@@ -50,6 +52,12 @@ class TrainingScheduleViewModel(
                 state.update { it.copy(trainings = emptyList(), isLoading = false, error = error) }
             }
         }
+    }
+
+    fun includePastTrainings(include: Boolean) {
+        if (state.value.includePast == include) return
+        state.update { it.copy(includePast = include) }
+        refresh()
     }
 
     fun onScreenClosed() {
