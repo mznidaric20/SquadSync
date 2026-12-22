@@ -24,11 +24,6 @@ class SupabasePersonalRecordRepository(private val client: SupabaseClient) : Per
         }
         val userId = currentUserId()
         try {
-            // Ako sportas ponovno sprema isti trening, stari rekordi tih rezultata se brisu i racunaju iznova.
-            client.from("osobni_rekordi").delete {
-                filter { isIn("rezultat_id", savedResults.map { it.id }) }
-            }
-
             val previousResults = client.from("rezultati_vjezbi").select {
                 filter {
                     eq("sportas_id", userId)
@@ -37,6 +32,12 @@ class SupabasePersonalRecordRepository(private val client: SupabaseClient) : Per
             }.decodeList<PrijasnjiRezultatRow>().map { toResult(it) }
 
             val newRecords = PersonalRecordDetector.detect(savedResults, previousResults)
+
+            // Ako sportas ponovno sprema isti trening, stari rekordi tih rezultata se brisu i upisuju iznova.
+            // Brise se tek nakon izracuna, da greska pri citanju ne obrise rekorde bez potrebe.
+            client.from("osobni_rekordi").delete {
+                filter { isIn("rezultat_id", savedResults.map { it.id }) }
+            }
             if (newRecords.isNotEmpty()) {
                 client.from("osobni_rekordi").insert(
                     newRecords.map { NoviRekordRow(rezultat_id = it.resultId, vrsta = toDatabaseType(it.type)) }
