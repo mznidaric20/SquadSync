@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
 import hr.foi.squadsync.domain.trainings.TrainingHistoryRepository
 import hr.foi.squadsync.ui.trainings.TrainingHistoryRoute
+import hr.foi.squadsync.ui.records.PersonalRecordsRoute
 import hr.foi.squadsync.domain.trainings.TrainingResultRepository
 import hr.foi.squadsync.domain.records.PersonalRecordRepository
 import hr.foi.squadsync.ui.trainings.AssignedTrainingRoute
@@ -77,7 +78,8 @@ private enum class TeamDestination {
     ASSIGN_TRAINING,
     EXERCISES,
     ASSIGNED_TRAININGS,
-    TRAINING_HISTORY
+    TRAINING_HISTORY,
+    PERSONAL_RECORDS
 }
 
 @Composable
@@ -369,6 +371,14 @@ private fun AuthenticatedContent(
                 planRepository = trainingPlanRepository,
                 onSaved = { teamDestination = TeamDestination.TRAINING_PLANS },
                 onBack = { teamDestination = TeamDestination.TRAINING_PLANS }
+            )
+        }
+
+        user.role == UserRole.ATHLETE && teamDestination == TeamDestination.PERSONAL_RECORDS -> {
+            PersonalRecordsRoute(
+                athleteId = user.id,
+                repository = personalRecordRepository,
+                onBack = { teamDestination = TeamDestination.HOME }
             )
         }
 
@@ -726,6 +736,11 @@ private fun AuthenticatedContent(
                     onTrainingHistoryClick = {
                         if (user.role == UserRole.ATHLETE) {
                             teamDestination = TeamDestination.TRAINING_HISTORY
+                        }
+                    },
+                    onPersonalRecordsClick = {
+                        if (user.role == UserRole.ATHLETE) {
+                            teamDestination = TeamDestination.PERSONAL_RECORDS
                         }
                     }
                 )
