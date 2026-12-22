@@ -2,10 +2,13 @@ package hr.foi.squadsync.ui.trainings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import hr.foi.squadsync.domain.records.PersonalRecordException
+import hr.foi.squadsync.domain.records.PersonalRecordRepository
 import hr.foi.squadsync.domain.trainings.AssignedTraining
 import hr.foi.squadsync.domain.trainings.AssignedTrainingError
 import hr.foi.squadsync.domain.trainings.AssignedTrainingException
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
+import hr.foi.squadsync.domain.trainings.TrainingExerciseResult
 import hr.foi.squadsync.domain.trainings.TrainingResultError
 import hr.foi.squadsync.domain.trainings.TrainingResultException
 import hr.foi.squadsync.domain.trainings.TrainingResultRepository
@@ -33,7 +36,8 @@ data class AssignedTrainingUiState(
 
 class AssignedTrainingViewModel(
     private val repository: AssignedTrainingRepository,
-    private val trainingResultRepository: TrainingResultRepository? = null
+    private val trainingResultRepository: TrainingResultRepository? = null,
+    private val personalRecordRepository: PersonalRecordRepository? = null
 ) : ViewModel() {
 
     private val _uiState =
@@ -177,15 +181,17 @@ class AssignedTrainingViewModel(
         val entries = result.exercises.mapNotNull { draft ->
             draft.toValuesOrNull()?.let { draft.planItemId to it }
         }.toMap()
-        updateResult { it.copy(isSaving = true, saveError = null, savedSuccessfully = false) }
+        updateResult { it.copy(isSaving = true, saveError = null, savedSuccessfully = false, newRecordCount = 0) }
         resultJob = viewModelScope.launch {
             try {
-                repository.saveResults(trainingId, entries)
+                val savedResults = repository.saveResults(trainingId, entries)
+                val newRecordCount = saveNewRecords(savedResults)
                 ensureActive()
                 updateResult { current ->
                     current.copy(
                         isSaving = false,
                         savedSuccessfully = true,
+                        newRecordCount = newRecordCount,
                         exercises = current.exercises.map { draft ->
                             if (draft.planItemId in entries) draft.copy(isSaved = true) else draft
                         }
@@ -197,6 +203,18 @@ class AssignedTrainingViewModel(
                 ensureActive()
                 updateResult { it.copy(isSaving = false, saveError = e.toTrainingResultError()) }
             }
+        }
+    }
+
+    // Rezultati su vec spremljeni, pa greska kod rekorda ne smije javiti da spremanje nije uspjelo.
+    // Vraca broj novih rekorda, da ekran zna treba li prikazati poruku.
+    private suspend fun saveNewRecords(savedResults: List<TrainingExerciseResult>): Int {
+        val recordRepository = personalRecordRepository ?: return 0
+        try {
+            return recordRepository.saveNewRecords(savedResults).size
+        } catch (e: PersonalRecordException) {
+            // Rekordi ce se izracunati ponovno kad sportas sljedeci put spremi ovaj trening.
+            return 0
         }
     }
 

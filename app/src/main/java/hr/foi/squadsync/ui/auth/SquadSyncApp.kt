@@ -51,7 +51,9 @@ import androidx.compose.ui.platform.LocalContext
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
 import hr.foi.squadsync.domain.trainings.TrainingHistoryRepository
 import hr.foi.squadsync.ui.trainings.TrainingHistoryRoute
+import hr.foi.squadsync.ui.records.PersonalRecordsRoute
 import hr.foi.squadsync.domain.trainings.TrainingResultRepository
+import hr.foi.squadsync.domain.records.PersonalRecordRepository
 import hr.foi.squadsync.ui.trainings.AssignedTrainingRoute
 import hr.foi.squadsync.schedule.core.ScheduleView
 import hr.foi.squadsync.ui.attendance.AttendanceRoute
@@ -76,7 +78,8 @@ private enum class TeamDestination {
     ASSIGN_TRAINING,
     EXERCISES,
     ASSIGNED_TRAININGS,
-    TRAINING_HISTORY
+    TRAINING_HISTORY,
+    PERSONAL_RECORDS
 }
 
 @Composable
@@ -95,6 +98,7 @@ fun SquadSyncApp(
     exerciseRepository: ExerciseRepository? = null,
     assignedTrainingRepository: AssignedTrainingRepository? = null,
     trainingResultRepository: TrainingResultRepository? = null,
+    personalRecordRepository: PersonalRecordRepository? = null,
     attendanceRepository: AttendanceRepository? = null,
     trainingHistoryRepository: TrainingHistoryRepository? = null
 ) {
@@ -215,6 +219,7 @@ fun SquadSyncApp(
                     assignedTrainingRepository = assignedTrainingRepository,
                     trainingHistoryRepository = trainingHistoryRepository,
                     trainingResultRepository = trainingResultRepository,
+                    personalRecordRepository = personalRecordRepository,
                     attendanceRepository = attendanceRepository
                 )
             }
@@ -275,6 +280,7 @@ private fun AuthenticatedContent(
     assignedTrainingRepository: AssignedTrainingRepository?,
     trainingHistoryRepository: TrainingHistoryRepository?,
     trainingResultRepository: TrainingResultRepository?,
+    personalRecordRepository: PersonalRecordRepository?,
     attendanceRepository: AttendanceRepository?
 ) {
     var teamDestination by rememberSaveable {
@@ -368,6 +374,14 @@ private fun AuthenticatedContent(
             )
         }
 
+        user.role == UserRole.ATHLETE && teamDestination == TeamDestination.PERSONAL_RECORDS -> {
+            PersonalRecordsRoute(
+                athleteId = user.id,
+                repository = personalRecordRepository,
+                onBack = { teamDestination = TeamDestination.HOME }
+            )
+        }
+
         user.role == UserRole.ATHLETE && teamDestination == TeamDestination.TRAINING_HISTORY -> {
             TrainingHistoryRoute(
                 athleteId = user.id,
@@ -383,6 +397,7 @@ private fun AuthenticatedContent(
                 athleteId = user.id,
                 repository = assignedTrainingRepository,
                 trainingResultRepository = trainingResultRepository,
+                personalRecordRepository = personalRecordRepository,
                 onBack = {
                     teamDestination = TeamDestination.HOME
                 }
@@ -721,6 +736,11 @@ private fun AuthenticatedContent(
                     onTrainingHistoryClick = {
                         if (user.role == UserRole.ATHLETE) {
                             teamDestination = TeamDestination.TRAINING_HISTORY
+                        }
+                    },
+                    onPersonalRecordsClick = {
+                        if (user.role == UserRole.ATHLETE) {
+                            teamDestination = TeamDestination.PERSONAL_RECORDS
                         }
                     }
                 )

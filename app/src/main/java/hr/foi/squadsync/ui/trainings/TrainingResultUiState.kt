@@ -78,7 +78,8 @@ data class TrainingResultUiState(
     val loadError: TrainingResultError? = null,
     val isSaving: Boolean = false,
     val saveError: TrainingResultError? = null,
-    val savedSuccessfully: Boolean = false
+    val savedSuccessfully: Boolean = false,
+    val newRecordCount: Int = 0
 ) {
     val canEdit: Boolean
         get() = !isLoading && loadError == null && !isSaving

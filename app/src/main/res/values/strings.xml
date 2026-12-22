@@ -298,6 +298,7 @@
     <string name="training_result_loading">Učitavanje rezultata…</string>
     <string name="training_result_saving">Spremanje rezultata…</string>
     <string name="training_result_saved">Rezultati su spremljeni.</string>
+    <string name="training_result_new_record">Novi osobni rekord!</string>
     <string name="training_result_load_failed">Rezultati se nisu mogli učitati.</string>
     <string name="training_result_save_failed">Rezultati se nisu mogli spremiti. Pokušaj ponovno.</string>
     <string name="training_result_saved_values_required">Za prethodno spremljeni rezultat ostavi barem jednu vrijednost.</string>
@@ -337,4 +338,12 @@
     <string name="training_include_past">Uključi prošle treninge</string>
     <string name="training_hide_past">Sakrij prošle treninge</string>
     <string name="training_schedule_all_history">Svi termini</string>
+
+    <!-- SCRUM-111 Osobni rekordi -->
+    <string name="personal_records_title">Osobni rekordi</string>
+    <string name="personal_records_description">Tvoji najbolji rezultati po vježbama, od najnovijeg.</string>
+    <string name="personal_records_empty">Još nemaš osobnih rekorda. Upiši rezultate treninga.</string>
+    <string name="personal_records_unavailable">Rekordi se nisu mogli učitati. Pokušaj ponovno.</string>
+    <string name="personal_records_weight">Najveći teret: %1$s kg</string>
+    <string name="personal_records_repetitions">Najviše ponavljanja: %1$d</string>
 </resources>
