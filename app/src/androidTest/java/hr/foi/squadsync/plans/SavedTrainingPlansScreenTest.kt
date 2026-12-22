@@ -164,7 +164,7 @@ class SavedTrainingPlansScreenTest {
                         repository = scenario.auth,
                         teamJoinRepository = LocalTeamJoinRepository(),
                         consentRepository = LocalConsentRepository(),
-                        scheduleView = ListScheduleView(),
+                        scheduleViews = listOf(ListScheduleView()),
                         teamRepository = scenario.repository,
                         planExerciseRepository = repository,
                         trainingPlanRepository = repository

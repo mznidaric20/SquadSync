@@ -85,7 +85,7 @@ class AttendanceSavingScreenTest {
         }
         compose.setContent {
             SquadSyncTheme(darkTheme = false) {
-                SquadSyncApp(scenario.auth, LocalTeamJoinRepository(), LocalConsentRepository(), ListScheduleView(),
+                SquadSyncApp(scenario.auth, LocalTeamJoinRepository(), LocalConsentRepository(), listOf(ListScheduleView()),
                     teamRepository = scenario.repository, trainingRepository = trainings, attendanceRepository = attendance)
             }
         }

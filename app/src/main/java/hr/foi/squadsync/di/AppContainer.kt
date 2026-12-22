@@ -42,7 +42,7 @@ import hr.foi.squadsync.data.remote.SupabaseAssignedTrainingDataSource
 import hr.foi.squadsync.data.trainings.DefaultAssignedTrainingRepository
 import hr.foi.squadsync.domain.trainings.AssignedTrainingRepository
 import hr.foi.squadsync.schedule.core.ScheduleView
-import hr.foi.squadsync.schedule.list.ListScheduleView
+import hr.foi.squadsync.schedule.core.ScheduleViewLoader
 import hr.foi.squadsync.data.remote.SupabaseTrainingResultDataSource
 import hr.foi.squadsync.data.trainings.DefaultTrainingResultRepository
 import hr.foi.squadsync.domain.trainings.TrainingResultRepository
@@ -133,8 +133,10 @@ class AppContainer(context: Context) {
         DefaultTrainingRepository(authRepository, teamRepository, SupabaseTrainingDataSource(it))
     }
 
-    // Jedino mjesto koje zna koji je prikaz rasporeda odabran, ostatak aplikacije vidi samo sucelje
-    val scheduleView: ScheduleView = ListScheduleView()
+    // Module otkrivamo preko zajednickog ugovora, bez navodenja njihovih klasa.
+    val scheduleViews: List<ScheduleView> = ScheduleViewLoader.load().also { views ->
+        check(views.isNotEmpty()) { "Nije pronaden nijedan prikaz rasporeda." }
+    }
 
     val attendanceRepository: AttendanceRepository? = supabaseClient?.let {
         DefaultAttendanceRepository(authRepository, teamRepository, SupabaseAttendanceDataSource(it))

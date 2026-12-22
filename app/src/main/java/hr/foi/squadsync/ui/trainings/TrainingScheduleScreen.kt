@@ -1,55 +1,63 @@
 package hr.foi.squadsync.ui.trainings
 
-import android.app.DatePickerDialog
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import hr.foi.squadsync.R
 import hr.foi.squadsync.domain.trainings.TrainingError
 import hr.foi.squadsync.schedule.core.ScheduleView
-import java.time.LocalDate
+import hr.foi.squadsync.domain.trainings.Training
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import hr.foi.squadsync.domain.trainings.Training
 
 @Composable
 fun TrainingScheduleScreen(
     teamName: String,
     state: TrainingScheduleUiState,
-    onSelectDate: (LocalDate?) -> Unit,
     onReload: () -> Unit,
     onCreateTraining: () -> Unit,
     onBack: () -> Unit,
-    scheduleView: ScheduleView,
+    scheduleViews: List<ScheduleView>,
     onAssignTraining: ((Training) -> Unit)? = null,
     onRecordAttendance: ((Training) -> Unit)? = null,
     onIncludePast: (Boolean) -> Unit = {}
 ) {
-    val context = LocalContext.current
-    val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy.")
-    // Prikaz samo javlja koji je trening odabran, a radnje za taj trening nudi ekran.
-    // Tako nova radnja ne trazi promjenu sucelja ScheduleView ni postojecih prikaza.
-    var selectedTrainingId by rememberSaveable { mutableStateOf<String?>(null) }
+    val initialView = scheduleViews.firstOrNull { it.id == "list" }
+        ?: checkNotNull(scheduleViews.firstOrNull()) { "Nije pronaden nijedan prikaz rasporeda." }
+    var selectedViewId by rememberSaveable { mutableStateOf(initialView.id) }
+    val scheduleView = scheduleViews.firstOrNull { it.id == selectedViewId } ?: initialView
+    val viewStates = rememberSaveableStateHolder()
+    // Svi prikazi dobivaju isti cijeli raspored, bez ponovnog dohvata pri prebacivanju.
+    val trainings = remember(state.trainings) {
+        state.trainings.map { ScheduleTrainingMapper.fromTraining(it) }
+    }
+    var selectedTrainingId by rememberSaveable(selectedViewId, state.trainings) {
+        mutableStateOf<String?>(null)
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)
@@ -64,31 +72,30 @@ fun TrainingScheduleScreen(
         }
         if (onRecordAttendance != null) {
             item {
-                OutlinedButton(onClick = { onIncludePast(!state.includePast) }, enabled = !state.isLoading,
+                OutlinedButton(onClick = {
+                    selectedTrainingId = null
+                    onIncludePast(!state.includePast)
+                }, enabled = !state.isLoading,
                     modifier = Modifier.fillMaxWidth().testTag("schedule_include_past")) {
                     Text(stringResource(if (state.includePast) R.string.training_hide_past else R.string.training_include_past))
                 }
             }
         }
         item {
-            OutlinedButton(
-                onClick = {
-                    val date = state.selectedDate ?: LocalDate.now()
-                    DatePickerDialog(
-                        context,
-                        { _, year, month, day -> onSelectDate(LocalDate.of(year, month + 1, day)) },
-                        date.year, date.monthValue - 1, date.dayOfMonth
-                    ).show()
-                },
-                modifier = Modifier.fillMaxWidth().testTag("schedule_date")
+            Text(stringResource(R.string.training_schedule_view_title),
+                style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                    .testTag("schedule_view_selector"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(state.selectedDate?.format(dateFormat)
-                    ?: stringResource(R.string.training_choose_date))
-            }
-            if (state.selectedDate != null) {
-                TextButton(onClick = { onSelectDate(null) },
-                    modifier = Modifier.testTag("schedule_all_dates")) {
-                    Text(stringResource(if (state.includePast) R.string.training_schedule_all_history else R.string.training_schedule_all))
+                scheduleViews.forEach { view ->
+                    FilterChip(
+                        selected = view.id == scheduleView.id,
+                        onClick = { selectedViewId = view.id },
+                        label = { Text(stringResource(view.nameRes)) },
+                        modifier = Modifier.testTag("schedule_view_${view.id}")
+                    )
                 }
             }
         }
@@ -115,29 +122,28 @@ fun TrainingScheduleScreen(
             }
             else -> {
                 item {
-                    // Ekran zna samo za sucelje; koji je prikaz odabran odlucuje AppContainer.
-                    // Prazan popis se takoder salje prikazu jer on sam odlucuje kako ga prikazati.
-                    scheduleView.Content(
-                        trainings = state.visibleTrainings.map { ScheduleTrainingMapper.fromTraining(it) },
-                        onTrainingSelected = { selected -> selectedTrainingId = selected.id }
-                    )
+                    // Svaki prikaz pamti vlastiti odabir datuma i mjeseca dok nije na ekranu.
+                    viewStates.SaveableStateProvider(scheduleView.id) {
+                        scheduleView.Content(
+                            trainings = trainings,
+                            onTrainingSelected = { selected -> selectedTrainingId = selected.id }
+                        )
+                    }
                 }
-                // Ako odabrani trening vise nije vidljiv (npr. promijenjen datum), radnje se ne prikazuju
-                val selectedTraining = state.visibleTrainings.find { it.id == selectedTrainingId }
+                val selectedTraining = state.trainings.find { it.id == selectedTrainingId }
                 if (selectedTraining != null && (onAssignTraining != null || onRecordAttendance != null)) {
                     item {
-                        SelectedTrainingActions(
-                            training = selectedTraining,
-                            onAssignTraining = onAssignTraining,
-                            onRecordAttendance = onRecordAttendance
-                        )
+                        SelectedTrainingActions(selectedTraining, onAssignTraining, onRecordAttendance)
                     }
                 }
             }
         }
 
         item {
-            OutlinedButton(onClick = onReload, enabled = !state.isLoading,
+            OutlinedButton(onClick = {
+                selectedTrainingId = null
+                onReload()
+            }, enabled = !state.isLoading,
                 modifier = Modifier.fillMaxWidth().testTag("schedule_reload")) {
                 Text(stringResource(R.string.training_schedule_reload))
             }

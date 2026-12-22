@@ -1,0 +1,8 @@
+<resources>
+    <string name="schedule_weekly_name">Tjedni</string>
+    <string name="schedule_weekly_range">Tjedan: %1$s – %2$s</string>
+    <string name="schedule_weekly_previous">Prethodni tjedan</string>
+    <string name="schedule_weekly_next">Sljedeći tjedan</string>
+    <string name="schedule_weekly_empty">Nema zakazanih treninga za odabrani tjedan.</string>
+    <string name="schedule_weekly_training">Trening</string>
+</resources>

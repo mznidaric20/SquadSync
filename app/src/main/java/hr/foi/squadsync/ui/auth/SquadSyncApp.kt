@@ -87,7 +87,7 @@ fun SquadSyncApp(
     repository: AuthRepository,
     teamJoinRepository: TeamJoinRepository,
     consentRepository: ConsentRepository,
-    scheduleView: ScheduleView,
+    scheduleViews: List<ScheduleView>,
     createTeamRepository: CreateTeamRepository? = null,
     teamListRepository: SupabaseTeamListRepository? = null,
     teamRepository: TeamRepository? = null,
@@ -211,7 +211,7 @@ fun SquadSyncApp(
                     createTeamRepository = createTeamRepository,
                     teamRepository = teamListRepository ?: teamRepository,
                     trainingRepository = trainingRepository,
-                    scheduleView = scheduleView,
+                    scheduleViews = scheduleViews,
                     planExerciseRepository = planExerciseRepository,
                     trainingPlanRepository = trainingPlanRepository,
                     trainingAssignmentRepository = trainingAssignmentRepository,
@@ -272,7 +272,7 @@ private fun AuthenticatedContent(
     createTeamRepository: CreateTeamRepository?,
     teamRepository: TeamRepository?,
     trainingRepository: TrainingRepository?,
-    scheduleView: ScheduleView,
+    scheduleViews: List<ScheduleView>,
     planExerciseRepository: PlanExerciseRepository?,
     trainingPlanRepository: TrainingPlanRepository?,
     trainingAssignmentRepository: TrainingAssignmentRepository?,
@@ -510,7 +510,7 @@ private fun AuthenticatedContent(
                 teamId = selectedTeamId!!,
                 teamName = selectedTeamName,
                 repository = trainingRepository,
-                scheduleView = scheduleView,
+                scheduleViews = scheduleViews,
                 onCreateTraining = {
                     createFromSchedule = true
                     teamDestination = TeamDestination.CREATE_TRAINING

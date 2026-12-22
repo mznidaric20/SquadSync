@@ -56,7 +56,7 @@ class TrainingHistoryScreenTest {
             activity.setContent {
                 SquadSyncTheme {
                     SquadSyncApp(
-                        scenario.auth, LocalTeamJoinRepository(), LocalConsentRepository(), ListScheduleView(),
+                        scenario.auth, LocalTeamJoinRepository(), LocalConsentRepository(), listOf(ListScheduleView()),
                         trainingHistoryRepository = repository
                     )
                 }

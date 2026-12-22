@@ -3,6 +3,7 @@ package hr.foi.squadsync.ui.trainings
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -21,7 +22,7 @@ fun TrainingScheduleRoute(
     repository: TrainingRepository?,
     onCreateTraining: () -> Unit,
     onBack: () -> Unit,
-    scheduleView: ScheduleView,
+    scheduleViews: List<ScheduleView>,
     onAssignTraining: ((Training) -> Unit)? = null,
     onRecordAttendance: ((Training) -> Unit)? = null
 ) {
@@ -40,16 +41,17 @@ fun TrainingScheduleRoute(
     }
     BackHandler(onBack = onBack)
 
-    TrainingScheduleScreen(
-        teamName = teamName,
-        state = state,
-        onSelectDate = viewModel::selectDate,
-        onReload = viewModel::refresh,
-        onCreateTraining = onCreateTraining,
-        onBack = onBack,
-        scheduleView = scheduleView,
-        onAssignTraining = onAssignTraining,
-        onRecordAttendance = onRecordAttendance,
-        onIncludePast = viewModel::includePastTrainings
-    )
+    key(coachId, teamId) {
+        TrainingScheduleScreen(
+            teamName = teamName,
+            state = state,
+            onReload = viewModel::refresh,
+            onCreateTraining = onCreateTraining,
+            onBack = onBack,
+            scheduleViews = scheduleViews,
+            onAssignTraining = onAssignTraining,
+            onRecordAttendance = onRecordAttendance,
+            onIncludePast = viewModel::includePastTrainings
+        )
+    }
 }

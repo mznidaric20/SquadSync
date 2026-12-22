@@ -29,11 +29,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       # gradlew u gitu nema oznaku izvrsne datoteke, pa je postavljamo ovdje
       - run: chmod +x gradlew
-      - run: ./gradlew :core:build :app:testDebugUnitTest :wear:testDebugUnitTest
-      - run: ./gradlew :wear:assembleDebug
+      - run: ./gradlew :core:build :app:testDebugUnitTest :wear:testDebugUnitTest :schedule-list:testDebugUnitTest :schedule-weekly:testDebugUnitTest
+      - run: ./gradlew :wear:assembleDebug :schedule-calendar:assembleDebug
       # Android testovi se ovdje samo prevode, a pokrecu se u jobu android-tests
-      - run: ./gradlew :app:compileDebugAndroidTestKotlin
-      - run: ./gradlew :app:lintDebug :wear:lintDebug
+      - run: ./gradlew :app:compileDebugAndroidTestKotlin :schedule-calendar:compileDebugAndroidTestKotlin
+      - run: ./gradlew :app:lintDebug :wear:lintDebug :schedule-calendar:lintDebug :schedule-weekly:lintDebug
       # izvjestaji se spremaju samo ako neki prethodni korak padne
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -43,6 +43,9 @@ jobs:
             app/build/reports/
             core/build/reports/
             wear/build/reports/
+            schedule-calendar/build/reports/
+            schedule-list/build/reports/
+            schedule-weekly/build/reports/
 
   android-tests:
     name: Android tests
@@ -66,7 +69,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       # APK-ove prevodimo prije paljenja emulatora da gradnja ne usporava Android.
       - name: Build app and test APKs
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :schedule-calendar:assembleDebugAndroidTest
       # Akcija pali emulator, pokrene testove i na kraju ga ugasi
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -75,10 +78,12 @@ jobs:
           arch: x86_64
           profile: pixel_6
           ram-size: 4096M
-          script: ./gradlew :app:connectedDebugAndroidTest
+          script: ./gradlew :app:connectedDebugAndroidTest :schedule-calendar:connectedDebugAndroidTest
       # izvjestaji se spremaju samo ako neki prethodni korak padne
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: android-test-reports
-          path: app/build/reports/
+          path: |
+            app/build/reports/
+            schedule-calendar/build/reports/

@@ -51,6 +51,9 @@ android {
         compose = true
         buildConfig = true
     }
+    packaging {
+        resources.merges += "META-INF/services/hr.foi.squadsync.schedule.core.ScheduleView"
+    }
 }
 
 dependencies {
@@ -71,6 +74,7 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
     implementation(project(":schedule-core"))
     implementation(project(":schedule-list"))
+    implementation(project(":schedule-calendar"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.ktor.client.mock)
@@ -78,6 +82,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    debugImplementation(project(":schedule-weekly"))
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

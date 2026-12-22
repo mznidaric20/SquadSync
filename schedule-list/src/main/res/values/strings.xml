@@ -2,4 +2,6 @@
     <string name="schedule_list_name">Popis</string>
     <string name="schedule_list_training">Trening</string>
     <string name="schedule_list_empty">Nema planiranih treninga.</string>
+    <string name="schedule_list_choose_date">Odaberi datum</string>
+    <string name="schedule_list_all_dates">Svi planirani termini</string>
 </resources>

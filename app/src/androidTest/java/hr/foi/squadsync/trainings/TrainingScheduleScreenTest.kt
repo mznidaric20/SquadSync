@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.view.View
 import android.widget.DatePicker
 import android.widget.TimePicker
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -18,7 +20,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import hr.foi.squadsync.data.local.LocalConsentRepository
-import hr.foi.squadsync.schedule.list.ListScheduleView
+import hr.foi.squadsync.schedule.core.ScheduleViewLoader
 import hr.foi.squadsync.data.local.LocalTeamJoinRepository
 import hr.foi.squadsync.domain.auth.SessionState
 import hr.foi.squadsync.domain.trainings.Training
@@ -32,6 +34,7 @@ import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -67,7 +70,7 @@ class TrainingScheduleScreenTest {
         waitFor("my_teams")
     }
 
-    @Test fun calendarFiltersOneDayAndAllDatesRestoresTheList() {
+    @Test fun listDateFilterShowsOneDayAndAllDatesRestoresTheList() {
         repository.trainings.addAll(listOf(first, later))
         showApp()
         openSchedule(scenario.first.id)
@@ -84,6 +87,59 @@ class TrainingScheduleScreenTest {
         clickSchedule("schedule_all_dates")
         compose.onNodeWithTag("training_schedule").performScrollToNode(hasTestTag("scheduled_later"))
         compose.onNodeWithTag("scheduled_later").assertIsDisplayed()
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test fun switchingViewsKeepsTheirDatesAndDoesNotReloadTrainings() {
+        val today = LocalDate.now()
+        val calendarDate = today.withDayOfMonth(if (today.dayOfMonth == 1) 2 else 1)
+        val todayTraining = training("today", scenario.first.id, today, 9)
+        val calendarTraining = training("calendar_other", scenario.first.id, calendarDate, 9)
+        repository.trainings.addAll(listOf(first, later, todayTraining, calendarTraining))
+        showApp()
+        openSchedule(scenario.first.id)
+        waitFor("scheduled_first")
+        compose.onNodeWithTag("schedule_view_list").assertIsSelected()
+        clickSchedule("schedule_date")
+        selectDate(date)
+        compose.onNodeWithTag("scheduled_today").assertDoesNotExist()
+        val loadsBeforeSwitch = repository.loads
+
+        clickSchedule("schedule_view_calendar")
+        compose.onNodeWithTag("schedule_view_calendar").assertIsSelected()
+        compose.onNodeWithTag("schedule_calendar").assertExists()
+        // Filtar popisa ne smije sakriti danasnji trening u kalendaru.
+        compose.onNodeWithTag("scheduled_today").assertExists()
+
+        val locale = InstrumentationRegistry.getInstrumentation().targetContext.resources.configuration.locales[0]
+        val millis = calendarDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val description = DatePickerDefaults.dateFormatter().formatDate(millis, locale, true)!!
+        compose.onNode(hasText(description, substring = true) and hasClickAction())
+            .performScrollTo().performClick()
+        compose.onNodeWithTag("scheduled_calendar_other").assertExists()
+        compose.onNodeWithTag("scheduled_today").assertDoesNotExist()
+
+        clickSchedule("schedule_view_list")
+        compose.onNodeWithTag("schedule_view_list").assertIsSelected()
+        compose.onNodeWithTag("scheduled_first").assertExists()
+        compose.onNodeWithTag("scheduled_later").assertDoesNotExist()
+        compose.onNodeWithTag("scheduled_today").assertDoesNotExist()
+        compose.onNodeWithTag("schedule_all_dates").assertExists()
+
+        clickSchedule("schedule_view_calendar")
+        compose.onNodeWithTag("scheduled_calendar_other").assertExists()
+        compose.onNodeWithTag("scheduled_today").assertDoesNotExist()
+
+        clickSchedule("schedule_view_weekly")
+        compose.onNodeWithTag("schedule_view_weekly").assertIsSelected()
+        compose.onNodeWithTag("schedule_weekly").assertExists()
+        compose.onNodeWithTag("scheduled_today").assertExists()
+
+        clickSchedule("schedule_view_list")
+        compose.onNodeWithTag("scheduled_first").assertExists()
+        compose.onNodeWithTag("scheduled_later").assertDoesNotExist()
+        compose.onNodeWithTag("scheduled_today").assertDoesNotExist()
+        assertEquals(loadsBeforeSwitch, repository.loads)
     }
 
     @Test fun emptyScheduleShowsAnExplicitMessage() {
@@ -213,9 +269,10 @@ class TrainingScheduleScreenTest {
     }
 
     private fun showApp(source: TrainingRepository? = repository) {
+        val scheduleViews = ScheduleViewLoader.load()
         compose.setContent {
             SquadSyncTheme(darkTheme = false) {
-                SquadSyncApp(scenario.auth, LocalTeamJoinRepository(), LocalConsentRepository(), ListScheduleView(),
+                SquadSyncApp(scenario.auth, LocalTeamJoinRepository(), LocalConsentRepository(), scheduleViews,
                     teamRepository = scenario.repository, trainingRepository = source)
             }
         }
@@ -278,8 +335,10 @@ private class ScheduleScreenRepository : TrainingRepository {
     var error: TrainingError? = null
     var gate: CompletableDeferred<Unit>? = null
     var creates = 0
+    var loads = 0
 
     override suspend fun getTrainings(teamId: String, includePast: Boolean): List<Training> {
+        loads++
         gate?.await()
         error?.let { throw TrainingException(it) }
         // Testni repozitorij postuje isti ugovor kao stvarni repozitorij.

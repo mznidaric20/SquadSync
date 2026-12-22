@@ -115,7 +115,6 @@ class TrainingPlanAssignmentScreenTest {
         waitFor("show_schedule_${scenario.first.id}")
         compose.onNodeWithTag("show_schedule_${scenario.first.id}").performScrollTo().performClick()
         waitFor("training_schedule")
-        // Prvo se odabere trening, zatim ekran nudi radnju dodjele
         clickIn("training_schedule", "scheduled_${data.training.id}")
         clickIn("training_schedule", "assign_training_${data.training.id}")
         waitFor("assignment_plan_$planId")
@@ -141,7 +140,7 @@ class TrainingPlanAssignmentScreenTest {
                     repository = scenario.auth,
                     teamJoinRepository = LocalTeamJoinRepository(),
                     consentRepository = LocalConsentRepository(),
-                    scheduleView = ListScheduleView(),
+                    scheduleViews = listOf(ListScheduleView()),
                     teamRepository = scenario.repository,
                     planExerciseRepository = data,
                     trainingPlanRepository = data,
